@@ -39,6 +39,8 @@ export type Comparison = {
     withoutPrep: Record<Player, number>;
     /** Games the user started with a different first move than their prep */
     otherOpenings: Record<Player, number>;
+    /** Games with a move in the opening that the app can't play */
+    unreadableGames: number;
     /** Average number of the user's own moves that were in prep */
     movesInPrep: number;
 };
@@ -95,6 +97,7 @@ export const compareGames = (
     const otherOpenings = { white: 0, black: 0 };
     const exits = new Map<string, GameExit>();
     let checkedGames = 0;
+    let unreadableGames = 0;
     let movesInPrep = 0;
 
     for (const game of games.toSorted((a, b) => b.playedAt - a.playedAt)) {
@@ -106,7 +109,14 @@ export const compareGames = (
         }
 
         // One move further than the longest line shows how the game left it
-        const nodes = replay(game.moves.slice(0, depth + 1));
+        const opening = game.moves.slice(0, depth + 1);
+        const nodes = replay(opening);
+
+        // Otherwise it would look like the game ended in prep
+        if (nodes.length <= opening.length) {
+            unreadableGames++;
+            continue;
+        }
 
         // The last one, because a different order of moves can leave the prep
         // for a while and then come back to it
@@ -170,6 +180,7 @@ export const compareGames = (
         checkedGames,
         withoutPrep,
         otherOpenings,
+        unreadableGames,
         movesInPrep: checkedGames > 0 ? movesInPrep / checkedGames : 0,
     };
 };

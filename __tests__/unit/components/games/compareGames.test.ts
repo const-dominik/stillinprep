@@ -144,6 +144,7 @@ describe("compareGames", () => {
             checkedGames: 0,
             withoutPrep: { white: 0, black: 2 },
             otherOpenings: { white: 1, black: 0 },
+            unreadableGames: 0,
             movesInPrep: 0,
         });
 
@@ -156,5 +157,20 @@ describe("compareGames", () => {
         expect(black.exits.map(summary)).toMatchObject([
             { kind: "unanswered", line: "", played: ["d4"] },
         ]);
+    });
+
+    it("counts games it can't read instead of calling them prepared", () => {
+        const comparison = compareGames(
+            [
+                game("white", 0, "e4 e5 Nf3 ??? Bc4"),
+                game("white", 0, "e4 e5 Ke3"),
+                // the prep ends before the move that can't be read
+                game("white", 0, "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 ???"),
+            ],
+            [italian]
+        );
+        expect(comparison.unreadableGames).toBe(2);
+        expect(comparison.checkedGames).toBe(1);
+        expect(comparison.exits).toHaveLength(1);
     });
 });

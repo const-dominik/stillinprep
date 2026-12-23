@@ -15,7 +15,11 @@ const countGames = (count: number) =>
     count === 1 ? "1 game" : `${count} games`;
 
 /** Games that say nothing about the prep, and why. */
-const getSkipped = ({ withoutPrep, otherOpenings }: Comparison) => {
+const getSkipped = ({
+    withoutPrep,
+    otherOpenings,
+    unreadableGames,
+}: Comparison) => {
     const notes = [];
     for (const [color, name] of [
         ["white", "White"],
@@ -31,6 +35,11 @@ const getSkipped = ({ withoutPrep, otherOpenings }: Comparison) => {
                 `${countGames(otherOpenings[color])} as ${name} where you chose an opening that isn't in your repertoires`
             );
         }
+    }
+    if (unreadableGames > 0) {
+        notes.push(
+            `${countGames(unreadableGames)} with moves the app couldn't read`
+        );
     }
     return notes;
 };

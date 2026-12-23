@@ -106,6 +106,14 @@ it("lists the gaps, links to them, and remembers the games", async () => {
             playedAt: 1,
             moves: ["e4", "c5", "Nf3"],
         },
+        {
+            url: "https://lichess.org/b",
+            color: "white",
+            opponent: "erin",
+            points: 0,
+            playedAt: 2,
+            moves: ["e4", "???"],
+        },
     ]);
 
     const { unmount } = render(<GamesPage />);
@@ -120,6 +128,9 @@ it("lists the gaps, links to them, and remembers the games", async () => {
         screen.getByRole("heading", { name: "You have no answer to 1...c5" })
     ).toBeVisible();
     expect(screen.getByText("1 point dropped")).toBeVisible();
+    expect(
+        screen.getByText("1 game with moves the app couldn't read")
+    ).toBeVisible();
     expect(fetchGames).toHaveBeenLastCalledWith(
         { site: "lichess", username: "dana", speed: "all" },
         expect.anything(),
