@@ -6,14 +6,18 @@
     min-height: var(--control-height);
     padding: 0 0.75rem;
     border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
     color: var(--text);
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
 
     &:disabled {
+        border-color: var(--text-muted);
         color: var(--text-muted);
+    }
+
+    &:hover:not(:disabled) {
+        background: var(--surface-hover);
     }
 }
 
@@ -23,17 +27,17 @@
     color: var(--bg);
 
     &:disabled {
-        border-color: var(--line);
-        background: var(--line);
+        border-color: var(--text-muted);
+        background: none;
     }
 
     &:hover:not(:disabled) {
-        border-color: #fff;
-        background: #fff;
+        border-color: var(--text-secondary);
+        background: var(--text-secondary);
     }
 
     &:active:not(:disabled) {
-        background: var(--text-secondary);
+        background: var(--text-muted);
     }
 }
 
@@ -48,11 +52,14 @@
     flex: none;
     width: var(--control-height);
     height: var(--control-height);
-    border-radius: var(--radius);
     color: var(--text-secondary);
     font-size: 1rem;
 
-    &:hover {
+    &:disabled {
+        opacity: 0.45;
+    }
+
+    &:hover:not(:disabled) {
         background: var(--surface-hover);
         color: var(--text);
     }
@@ -64,7 +71,6 @@
     height: var(--control-height);
     padding: 0 0.625rem;
     border: 1px solid var(--line-strong);
-    border-radius: var(--radius);
     background: var(--bg);
 
     &::placeholder {
@@ -72,7 +78,7 @@
     }
 
     &:hover {
-        border-color: var(--text-muted);
+        border-color: var(--text);
     }
 
     &:focus-visible {
@@ -96,50 +102,36 @@
 
 .segments {
     display: flex;
-    gap: 2px;
-    padding: 2px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    gap: 1.25rem;
 }
 
 .segment {
     display: flex;
-    flex: 1;
-    justify-content: center;
     align-items: center;
     gap: 0.375rem;
-    min-height: calc(var(--control-height) - 6px);
-    padding: 0 0.625rem;
-    border-radius: 4px;
+    min-height: var(--control-height);
     color: var(--text-secondary);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
 
-    &:hover {
+    &:hover:not(:disabled) {
         color: var(--text);
     }
 
     &[aria-pressed="true"] {
-        background: var(--line);
         color: var(--text);
-    }
-
-    &:hover:not(:disabled) {
-        background: var(--surface-hover);
-    }
-
-    &:active:not(:disabled) {
-        background: var(--line);
+        text-decoration-line: underline;
     }
 }
 
+// a section of the page under a heavy rule, like in a printed book
 .panel {
     display: flex;
     flex-direction: column;
     min-width: 0;
     min-height: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    overflow: hidden;
+    border: 0;
+    border-top: 2px solid var(--line-strong);
 }
 
 .panel-header {
@@ -149,16 +141,19 @@
     gap: 0.5rem;
     flex: none;
     min-height: 40px;
-    padding: 0.25rem 0.375rem 0.25rem 0.75rem;
+    padding: 0.25rem 0;
 }
 
 .panel-title {
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-family: var(--font-title);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
 }
 
 .note {
-    padding: 0.25rem 0.75rem 0.75rem;
+    padding: 0.25rem 0 0.75rem;
     color: var(--text-secondary);
 }
 

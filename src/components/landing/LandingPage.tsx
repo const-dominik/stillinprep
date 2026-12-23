@@ -1,4 +1,5 @@
 import Logo from "@/components/ui/Logo";
+import ThemeButton from "@/components/ui/ThemeButton";
 import ui from "@/components/ui/ui.module.scss";
 import Link from "next/link";
 import Demo from "./Demo";
@@ -9,9 +10,12 @@ const LandingPage = () => {
         <div className={styles.page}>
             <header className={styles.header}>
                 <Logo />
-                <Link href="/login" className={ui.button} prefetch={true}>
-                    Log in
-                </Link>
+                <div className={styles.account}>
+                    <ThemeButton />
+                    <Link href="/login" className={ui.button} prefetch={true}>
+                        Log in
+                    </Link>
+                </div>
             </header>
             <main>
                 <Demo>

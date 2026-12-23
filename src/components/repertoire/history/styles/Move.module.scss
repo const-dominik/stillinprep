@@ -1,17 +1,15 @@
 .move {
-    flex: 1;
     min-height: var(--control-height);
-    padding: 0 0.625rem;
-    border-radius: 4px;
+    padding: 0 0.2rem;
     font-family: var(--font-notation);
-    text-align: left;
 
     &:hover {
         background: var(--surface-hover);
     }
 
-    &:focus-visible {
-        outline-offset: -2px;
+    // a finger needs more than the text to hit
+    @media (pointer: coarse) {
+        min-width: 32px;
     }
 }
 
@@ -26,47 +24,7 @@
 .current-analysis {
     &,
     &:hover {
-        background: var(--prep-bg);
-        color: var(--prep);
-    }
-}
-
-.delete-move {
-    position: absolute;
-    top: 0;
-    right: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 32px;
-    height: 100%;
-    border-radius: 4px;
-    color: var(--text-secondary);
-
-    &:hover {
-        color: var(--danger);
-    }
-}
-
-.cell {
-    position: relative;
-    display: flex;
-    min-width: 0;
-
-    @media (hover: hover) {
-        &:not(:hover, :focus-within) .delete-move {
-            opacity: 0;
-        }
-    }
-
-    // no hover on touch: offered on the current move, which a tap selects
-    @media (hover: none) {
-        .delete-move {
-            width: 44px;
-        }
-
-        &:not(:has([aria-current])) .delete-move {
-            display: none;
-        }
+        background: var(--marker);
+        font-weight: 700;
     }
 }

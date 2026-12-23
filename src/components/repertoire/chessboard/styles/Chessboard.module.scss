@@ -3,8 +3,7 @@
     flex: none;
     width: calc(8 * var(--sq));
     height: calc(8 * var(--sq));
-    border-radius: 4px;
-    overflow: hidden;
+    box-shadow: var(--board-frame);
 }
 
 .row {
@@ -12,9 +11,9 @@
     height: var(--sq);
 }
 
-// the move you just solved a puzzle with lights up in the repertoire's color
+// the move you just solved a puzzle with turns pen blue
 .solved {
-    --square-last: rgb(47 170 146 / 75%);
+    --square-last: rgb(70 125 235 / 50%);
 }
 
 .drawing {

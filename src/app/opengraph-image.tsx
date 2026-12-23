@@ -8,7 +8,8 @@ export const alt = `${SITE_TITLE}. A board with the Caro-Kann Defense.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const SQUARE = 66;
+const SQUARE = 64;
+const INK = "#14110f";
 
 // Caro-Kann, the same opening as on the landing page
 const LINE = ["e2e4", "c7c6", "d2d4", "d7d5", "f2f3"];
@@ -31,6 +32,9 @@ const loadPiece = async (letter: string) => {
     return `data:image/svg+xml;base64,${svg.toString("base64")}`;
 };
 
+const loadFont = (file: string) =>
+    readFile(join(process.cwd(), "src/assets/fonts", file));
+
 const Image = async () => {
     const pieces = new Map(
         await Promise.all(
@@ -49,23 +53,30 @@ const Image = async () => {
                 alignItems: "center",
                 justifyContent: "space-between",
                 padding: "0 51px 0 72px",
-                background: "#0b0c0c",
-                color: "#ecefee",
+                background: "#ffffff",
+                color: INK,
+                fontFamily: "Source Serif 4",
             }}
         >
             <div
                 style={{ display: "flex", flexDirection: "column", width: 480 }}
             >
-                <div style={{ fontSize: 80, letterSpacing: -3 }}>
+                <div style={{ fontFamily: "Old Standard TT", fontSize: 84 }}>
                     {SITE_NAME}
                 </div>
-                <div style={{ fontSize: 36, color: "#a3aba8", marginTop: 20 }}>
+                <div style={{ fontSize: 37, color: "#4b4843", marginTop: 20 }}>
                     Free chess opening trainer. Find the holes in your
                     repertoire before your opponents do.
                 </div>
             </div>
             <div
-                style={{ display: "flex", flexWrap: "wrap", width: SQUARE * 8 }}
+                style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    // the border counts towards the width
+                    width: SQUARE * 8 + 6,
+                    border: `3px solid ${INK}`,
+                }}
             >
                 {getSquares().map((letter, i) => {
                     const [row, column] = [Math.floor(i / 8), i % 8];
@@ -79,10 +90,10 @@ const Image = async () => {
                                 width: SQUARE,
                                 height: SQUARE,
                                 background: isLast
-                                    ? "#e1cb9f"
+                                    ? "#ffee8c"
                                     : isDark
-                                      ? "#6f8f88"
-                                      : "#dce4e1",
+                                      ? "#cfd0cb"
+                                      : "#ffffff",
                             }}
                         >
                             {letter && (
@@ -98,7 +109,23 @@ const Image = async () => {
                 })}
             </div>
         </div>,
-        size
+        {
+            ...size,
+            fonts: [
+                {
+                    name: "Source Serif 4",
+                    data: await loadFont(
+                        "source-serif-4-latin-400-normal.woff"
+                    ),
+                },
+                {
+                    name: "Old Standard TT",
+                    data: await loadFont(
+                        "old-standard-tt-latin-700-normal.woff"
+                    ),
+                },
+            ],
+        }
     );
 };
 

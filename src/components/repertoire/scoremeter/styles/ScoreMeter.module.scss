@@ -6,9 +6,7 @@
     width: var(--eval, 10px);
     height: calc(8 * var(--sq));
     border: 1px solid var(--line-strong);
-    border-radius: 3px;
-    background: var(--surface);
-    overflow: hidden;
+    background: var(--square-ink);
 }
 
 // the bar turns with the board, so your side is always at the bottom

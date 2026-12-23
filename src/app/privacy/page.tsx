@@ -72,8 +72,9 @@ const PrivacyPolicy = () => (
         </p>
         <p>
             In your browser, we keep cookies that sign you in and keep you
-            signed in for up to 30 days, and your choice to hide the arrows on
-            the board. We don&apos;t use advertising cookies.
+            signed in for up to 30 days, your choice to hide the arrows on the
+            board, and your choice of light or dark mode. We don&apos;t use
+            advertising cookies.
         </p>
 
         <h2>3. How We Use Information</h2>

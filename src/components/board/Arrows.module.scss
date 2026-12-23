@@ -8,8 +8,11 @@
 }
 
 .arrow {
-    opacity: 0.8;
-    stroke-width: 0;
+    opacity: 0.9;
+
+    // a paper edge keeps the ink apart from the hatched squares
+    stroke: var(--square-light);
+    stroke-width: 0.04;
 }
 
 .prep {
@@ -26,11 +29,11 @@
 
 .drawn {
     fill: var(--arrow-drawn);
-    stroke: var(--arrow-drawn);
 }
 
 // after the tones, because an outline has no fill
 .circle {
     fill: none;
+    stroke: var(--arrow-drawn);
     stroke-width: 0.07;
 }

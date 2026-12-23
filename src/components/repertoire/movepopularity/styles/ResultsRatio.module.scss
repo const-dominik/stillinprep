@@ -7,31 +7,33 @@
 
 .bar {
     display: flex;
-    height: 16px;
-    border-radius: 3px;
-    font-size: 0.6875rem;
+    height: 18px;
+    font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
     line-height: 1;
     overflow: hidden;
+
+    // the black part needs an edge on a dark page
+    outline: 1px solid var(--line);
 }
 
 .white {
     @extend %part;
 
     background: var(--square-light);
-    color: var(--bg);
+    color: var(--square-ink);
 }
 
 .draw {
     @extend %part;
 
-    background: #7e8986;
-    color: var(--bg);
+    background: var(--square-dark);
+    color: var(--square-ink);
 }
 
 .black {
     @extend %part;
 
-    background: #2d3331;
-    color: var(--text);
+    background: var(--square-ink);
+    color: var(--square-light);
 }

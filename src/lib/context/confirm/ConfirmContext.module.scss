@@ -2,8 +2,7 @@
     width: min(400px, calc(100vw - 2rem));
     margin: auto;
     padding: 1.25rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
+    border: 2px solid var(--line-strong);
     background: var(--surface);
     color: var(--text);
 
@@ -14,7 +13,7 @@
 
 .message {
     margin-bottom: 1.25rem;
-    font-size: 1rem;
+    font-size: 1.125rem;
 }
 
 .actions {

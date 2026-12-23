@@ -14,7 +14,6 @@
     align-items: center;
     width: 100%;
     min-height: var(--control-height);
-    padding: 0 0.75rem;
 
     &:hover {
         background: var(--surface-hover);
@@ -32,6 +31,6 @@
 }
 
 .calculating {
-    padding: 0.375rem 0.75rem;
+    padding: 0.375rem 0;
     color: var(--text-secondary);
 }

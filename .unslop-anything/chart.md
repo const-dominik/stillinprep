@@ -1,11 +1,9 @@
 # Design notes
 
-Dark, quiet and flat, in the spirit of Linear and Vercel. The board is the only large, bright thing on a screen.
+A chess opening book: white pages, black ink, ruled sections, and a board printed with hatched dark squares. Dark mode is the same book by night, with the board on dimmed paper.
 
-- Tokens live in `src/styles/globals.scss`. Teal (`--prep`) only means "this move is in your repertoire". Amber (`--gap`) only means "a common reply you have no answer to". Neither is decoration.
-- Moves and evaluations are set in Geist Mono, everything else in Geist.
+- Tokens live in `src/styles/globals.scss`, each with a light and a dark value in `light-dark()`. The page follows the device until someone uses the theme button.
+- Blue pen (`--prep`) only means "this move is in your repertoire". Red pen (`--gap`) only means "a common reply you have no answer to", or an error. Yellow marker (`--marker`) only means "you are here". Green arrows are the ones you draw yourself.
+- Titles are set in Old Standard TT, everything else in Source Serif 4.
+- No rounded corners, boxes or shadows. Sections are separated by rules.
 - Breakpoints: 1080px (panels move under the board) and 640px (phone).
-
-## Kept on purpose
-
-- Geist: it was already the project's font, and the brief asked for a Vercel look.

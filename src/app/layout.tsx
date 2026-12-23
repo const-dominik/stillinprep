@@ -1,17 +1,20 @@
 import Statistics from "@/components/Statistics";
 import { getAppUrl, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "@/styles/globals.scss";
-import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata } from "next";
+import { Old_Standard_TT, Source_Serif_4 } from "next/font/google";
 
-const geistSans = Geist({
-    variable: "--font-geist-sans",
-    subsets: ["latin"],
+const sourceSerif = Source_Serif_4({
+    variable: "--font-source-serif",
+    subsets: ["latin", "latin-ext"],
 });
 
-const geistMono = Geist_Mono({
-    variable: "--font-geist-mono",
-    subsets: ["latin"],
+const oldStandard = Old_Standard_TT({
+    variable: "--font-old-standard",
+    subsets: ["latin", "latin-ext"],
+    weight: ["400", "700"],
+    style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
@@ -41,11 +44,6 @@ export const metadata: Metadata = {
     twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = {
-    themeColor: "#0b0c0c",
-    colorScheme: "dark",
-};
-
 export default function RootLayout({
     children,
 }: Readonly<{
@@ -54,9 +52,12 @@ export default function RootLayout({
     return (
         <html
             lang="en"
-            className={`${geistSans.variable} ${geistMono.variable}`}
+            className={`${sourceSerif.variable} ${oldStandard.variable}`}
+            // the script below sets data-theme before React starts
+            suppressHydrationWarning
         >
             <body>
+                <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
                 {children}
                 <Statistics />
             </body>

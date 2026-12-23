@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import styles from "./Logo.module.scss";
 
@@ -10,7 +9,7 @@ const Logo = ({
     compact?: boolean;
 }) => (
     <Link href={href} className={styles.logo} prefetch={true}>
-        <Image src="/logo/mark.webp" alt="" width={14} height={24} />
+        <span className={styles.mark} aria-hidden="true" />
         <span className={compact ? styles["compact-name"] : undefined}>
             Still in Prep
         </span>

@@ -8,7 +8,9 @@
 
 .picture {
     grid-column: 1 / -1;
-    border-radius: 4px;
+
+    --board-frame: 0 0 0 1px var(--text);
+
     outline: 2px solid transparent;
     outline-offset: 3px;
     transition: outline-color 120ms;
@@ -25,7 +27,7 @@
 .link {
     display: block;
     overflow-wrap: anywhere;
-    font-size: 0.9375rem;
+    font-size: 1.0625rem;
     font-weight: 600;
     text-decoration: none;
 
@@ -45,13 +47,13 @@
     margin-top: 0.125rem;
     color: var(--text-secondary);
     font-family: var(--font-notation);
-    font-size: 0.75rem;
+    font-size: 0.9375rem;
 }
 
 .sharing {
     margin-top: 0.25rem;
     color: var(--text-secondary);
-    font-size: 0.8125rem;
+    font-size: 0.9375rem;
 }
 
 // above the link, which covers the whole tile

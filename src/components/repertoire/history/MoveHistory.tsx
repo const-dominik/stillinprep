@@ -5,6 +5,7 @@ import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useDrawings } from "@/lib/context/drawings/DrawingsContext";
 import BoardTools from "./BoardTools";
+import DeleteMove from "./DeleteMove";
 import { getGroupedMoves } from "./logic";
 import Move from "./Move";
 import SavedLines from "./SavedLines";
@@ -35,7 +36,12 @@ const MoveHistory = (
             <div className={ui["panel-header"]}>
                 <h2 className={ui["panel-title"]}>Moves</h2>
                 <div className={styles.tools}>
-                    {mode !== "puzzle" && <BoardTools />}
+                    {mode !== "puzzle" && (
+                        <>
+                            <BoardTools />
+                            <DeleteMove setLine={setLine} />
+                        </>
+                    )}
                     <TreeNavigator />
                 </div>
             </div>
@@ -54,15 +60,11 @@ const MoveHistory = (
                         </span>
                         <Move
                             move={whiteMove}
-                            setLine={setLine}
-                            mode={mode}
                             isAnalysisNode={whiteMove === analysisNode}
                         />
                         {blackMove && (
                             <Move
                                 move={blackMove}
-                                setLine={setLine}
-                                mode={mode}
                                 isAnalysisNode={blackMove === analysisNode}
                             />
                         )}

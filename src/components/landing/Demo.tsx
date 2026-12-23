@@ -105,7 +105,7 @@ const steps: Step[] = [
     },
     {
         title: "Find the holes",
-        text: "Common replies you have no answer to show up in amber, so you know what to learn next.",
+        text: "Common replies you have no answer to show up in red, so you know what to learn next.",
         position: AFTER_F3,
         arrows: [
             { from: [3, 3], to: [4, 4], tone: "prep" },

@@ -4,6 +4,7 @@ import { signOut } from "next-auth/react";
 import Link from "next/link";
 import styles from "./AppHeader.module.scss";
 import Logo from "./Logo";
+import ThemeButton from "./ThemeButton";
 
 const sections = [
     { id: "repertoires", href: "/repertoire", label: "Repertoires" },
@@ -33,13 +34,16 @@ const AppHeader = ({
             ))}
         </nav>
         {title && <h1 className={styles.title}>{title}</h1>}
-        <button
-            type="button"
-            className={styles["log-out"]}
-            onClick={() => signOut({ redirectTo: "/" })}
-        >
-            Log out
-        </button>
+        <div className={styles.account}>
+            <ThemeButton />
+            <button
+                type="button"
+                className={styles["log-out"]}
+                onClick={() => signOut({ redirectTo: "/" })}
+            >
+                Log out
+            </button>
+        </div>
     </header>
 );
 

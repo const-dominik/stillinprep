@@ -1,13 +1,15 @@
 .container {
     flex: none;
-    padding: 0.625rem 0.75rem 0.5rem;
+    padding: 0.625rem 0 0.5rem;
 }
 
 .header {
     float: left;
     width: 100%;
     padding-bottom: 0.25rem;
-    font-weight: 600;
+    font-family: var(--font-title);
+    font-size: 1.25rem;
+    font-weight: 700;
 }
 
 .option {

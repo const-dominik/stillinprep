@@ -15,6 +15,7 @@ import {
     useId,
 } from "react";
 import { type FieldError, type UseFormRegisterReturn } from "react-hook-form";
+import { FaGithub } from "react-icons/fa6";
 import formStyles from "./styles/formStyling.module.scss";
 import styles from "./Utils.module.scss";
 
@@ -139,7 +140,13 @@ export const FormStatus = ({
     </>
 );
 
-const providerNames = { google: "Google", github: "GitHub" };
+const providers = {
+    google: {
+        name: "Google",
+        icon: <Image src="/auth/google.svg" alt="" width={16} height={16} />,
+    },
+    github: { name: "GitHub", icon: <FaGithub aria-hidden="true" /> },
+};
 
 export const LoginWith = ({ provider }: { provider: "google" | "github" }) => (
     <button
@@ -147,8 +154,8 @@ export const LoginWith = ({ provider }: { provider: "google" | "github" }) => (
         className={ui.button}
         onClick={() => signIn(provider)}
     >
-        <Image src={`/auth/${provider}.svg`} alt="" width={16} height={16} />
-        Continue with {providerNames[provider]}
+        {providers[provider].icon}
+        Continue with {providers[provider].name}
     </button>
 );
 
