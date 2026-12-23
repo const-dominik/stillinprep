@@ -31,7 +31,10 @@ export const metadata: Metadata = {
         "Stockfish",
         "Lichess",
     ],
+    // "./" is the address of the page itself
+    alternates: { canonical: "./" },
     openGraph: {
+        url: "./",
         type: "website",
         siteName: SITE_NAME,
         locale: "en_US",
@@ -40,7 +43,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-    themeColor: "#0a0a0b",
+    themeColor: "#0b0c0c",
     colorScheme: "dark",
 };
 

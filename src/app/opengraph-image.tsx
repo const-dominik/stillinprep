@@ -1,14 +1,46 @@
+import { playUciLine } from "@/components/utils/uci";
 import { SITE_NAME } from "@/lib/site";
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 export const alt = `${SITE_NAME} - Chess opening repertoire builder`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const SQUARES = Array.from({ length: 64 }, (_, i) => i);
+const SQUARE = 66;
 
-const Image = () =>
-    new ImageResponse(
+// Caro-Kann, the same opening as on the landing page
+const LINE = ["e2e4", "c7c6", "d2d4", "d7d5", "f2f3"];
+const LAST_MOVE = ["5,5", "6,5"];
+
+/** One entry per square: a FEN letter, or null when it's empty. */
+const getSquares = () =>
+    playUciLine(LINE)!
+        .getFEN()
+        .split(" ")[0]
+        .replaceAll("/", "")
+        .replace(/\d/g, (count) => ".".repeat(Number(count)))
+        .split("")
+        .map((letter) => (letter === "." ? null : letter));
+
+const loadPiece = async (letter: string) => {
+    const color = letter === letter.toUpperCase() ? "w" : "b";
+    const file = `${color}${letter.toUpperCase()}.svg`;
+    const svg = await readFile(join(process.cwd(), "public/pieces", file));
+    return `data:image/svg+xml;base64,${svg.toString("base64")}`;
+};
+
+const Image = async () => {
+    const pieces = new Map(
+        await Promise.all(
+            [..."pnbrqkPNBRQK"].map(
+                async (letter) => [letter, await loadPiece(letter)] as const
+            )
+        )
+    );
+
+    return new ImageResponse(
         <div
             style={{
                 width: "100%",
@@ -16,36 +48,58 @@ const Image = () =>
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                padding: "0 80px",
-                background: "#0a0a0b",
-                color: "#f4f4f5",
+                padding: "0 51px 0 72px",
+                background: "#0b0c0c",
+                color: "#ecefee",
             }}
         >
             <div
-                style={{ display: "flex", flexDirection: "column", width: 560 }}
+                style={{ display: "flex", flexDirection: "column", width: 480 }}
             >
-                <div style={{ fontSize: 76 }}>{SITE_NAME}</div>
-                <div style={{ fontSize: 34, color: "#a1a1aa", marginTop: 20 }}>
-                    Build your chess openings, find the gaps, and drill them.
+                <div style={{ fontSize: 80, letterSpacing: -3 }}>
+                    {SITE_NAME}
+                </div>
+                <div style={{ fontSize: 36, color: "#a3aba8", marginTop: 20 }}>
+                    Find the holes in your openings before your opponents do.
                 </div>
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", width: 400 }}>
-                {SQUARES.map((i) => {
-                    const isDark = (Math.floor(i / 8) + i) % 2 === 1;
+            <div
+                style={{ display: "flex", flexWrap: "wrap", width: SQUARE * 8 }}
+            >
+                {getSquares().map((letter, i) => {
+                    const [row, column] = [Math.floor(i / 8), i % 8];
+                    const isDark = (row + column) % 2 === 1;
+                    const isLast = LAST_MOVE.includes(`${row},${column}`);
                     return (
                         <div
                             key={i}
                             style={{
-                                width: 50,
-                                height: 50,
-                                background: isDark ? "#27272a" : "#71717a",
+                                display: "flex",
+                                width: SQUARE,
+                                height: SQUARE,
+                                background: isLast
+                                    ? "#e1cb9f"
+                                    : isDark
+                                      ? "#6f8f88"
+                                      : "#dce4e1",
                             }}
-                        />
+                        >
+                            {letter && (
+                                 
+                                <img
+                                    alt=""
+                                    src={pieces.get(letter)}
+                                    width={SQUARE}
+                                    height={SQUARE}
+                                />
+                            )}
+                        </div>
                     );
                 })}
             </div>
         </div>,
         size
     );
+};
 
 export default Image;
