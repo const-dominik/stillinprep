@@ -1,10 +1,20 @@
 .container {
     --side: clamp(240px, 22vw, 320px);
-    --sq: min(
+    --fit: min(
         (100dvh - var(--header-height) - 3rem) / 8,
         (100vw - 2 * var(--side) - 7rem) / 8,
         110px
     );
+    --sq: var(--fit);
+
+    // Whole, even squares: with a fraction of a pixel their stripes would come
+    // out thicker on some squares than on others.
+    // Phone screens are too sharp for that to show.
+    @media (width >= 1080px) {
+        @supports (width: round(down, 1px, 1px)) {
+            --sq: round(down, var(--fit), 2px);
+        }
+    }
 
     display: grid;
     grid-template-columns: var(--side) auto var(--side);
@@ -15,7 +25,7 @@
     padding: 1.25rem 1.75rem 1rem;
 
     @media (width < 1080px) {
-        --sq: min((100vw - 1.75rem - 14px) / 8, 76px);
+        --fit: min((100vw - 42px) / 8, 76px);
 
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: none;
