@@ -1,7 +1,7 @@
 "use client";
 
 import Arrows from "@/components/board/Arrows";
-import { useArrows } from "@/components/board/MoveHint";
+import { isSameMove, useArrows } from "@/components/board/MoveHint";
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import {
     closestCenter,
@@ -19,6 +19,7 @@ import { Pieces, Puzzle, PuzzleFeedback } from "@/lib/types/types";
 import { pieceAssets } from "@/lib/utils";
 import { useId, useRef, useState } from "react";
 import { useChessboard } from "./logic/useChessboard";
+import { useDrawing } from "./logic/useDrawing";
 
 /** Says no, every time: the message alone looks the same twice in a row. */
 const shake = (element: HTMLElement | null) => {
@@ -53,8 +54,16 @@ const Chessboard = ({
     const [draggedPiece, setDraggedPiece] = useState<Pieces | null>(null);
     const { currentNode, lastNode } = usePosition();
     const moveArrows = useArrows(currentNode);
+    const drawing = useDrawing(currentNode, color === "black");
     // the arrows would give the puzzle away
     const arrows = mode === "puzzle" ? [] : moveArrows;
+    // what you drew covers the arrow of the same move
+    const visibleArrows = [
+        ...arrows.filter(
+            (arrow) => !drawing.arrows.some((drawn) => isSameMove(drawn, arrow))
+        ),
+        ...drawing.arrows,
+    ];
 
     const handleDragStart = (e: DragStartEvent) => {
         if (
@@ -97,11 +106,14 @@ const Chessboard = ({
         >
             <div
                 ref={boardRef}
-                className={
-                    feedback === "correct"
-                        ? `${styles.board} ${styles.solved}`
-                        : styles.board
-                }
+                className={[
+                    styles.board,
+                    feedback === "correct" && styles.solved,
+                    drawing.isDrawMode && styles.drawing,
+                ]
+                    .filter(Boolean)
+                    .join(" ")}
+                {...drawing.handlers}
             >
                 {board.map((row, rowIndex) => {
                     const y = color === "black" ? 7 - rowIndex : rowIndex;
@@ -115,7 +127,7 @@ const Chessboard = ({
                         </div>
                     );
                 })}
-                <Arrows arrows={arrows} flipped={color === "black"} />
+                <Arrows arrows={visibleArrows} flipped={color === "black"} />
             </div>
             <DragOverlay
                 adjustScale={false}

@@ -3,6 +3,8 @@
 import ui from "@/components/ui/ui.module.scss";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
+import { useDrawings } from "@/lib/context/drawings/DrawingsContext";
+import DrawTools from "./DrawTools";
 import { getGroupedMoves } from "./logic";
 import Move from "./Move";
 import SavedLines from "./SavedLines";
@@ -14,6 +16,8 @@ const MoveHistory = (
 ) => {
     const { lastNode, setLastNode, setCurrentNode, analysisNode } =
         usePosition();
+
+    const hasFailed = useDrawings()?.hasFailed;
 
     const groupedMoves = getGroupedMoves(lastNode);
 
@@ -30,7 +34,10 @@ const MoveHistory = (
         <section className={`${ui.panel} ${styles["history-container"]}`}>
             <div className={ui["panel-header"]}>
                 <h2 className={ui["panel-title"]}>Moves</h2>
-                <TreeNavigator />
+                <div className={styles.tools}>
+                    {mode !== "puzzle" && <DrawTools />}
+                    <TreeNavigator />
+                </div>
             </div>
             <div className={styles["move-history"]} data-move-list>
                 {groupedMoves.length === 0 && (
@@ -62,6 +69,12 @@ const MoveHistory = (
                     </div>
                 ))}
             </div>
+            {hasFailed && (
+                <p className={ui.note} role="alert">
+                    Your last drawing wasn&apos;t saved. Check your connection,
+                    then draw it again.
+                </p>
+            )}
             {mode !== "puzzle" && <SavedLines setLine={setLine} />}
         </section>
     );

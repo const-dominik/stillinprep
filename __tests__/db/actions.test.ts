@@ -1,5 +1,6 @@
 import { playUciLine } from "@/components/utils/uci";
 import { completeProfile } from "@/lib/actions/completeProfile";
+import { saveDrawing } from "@/lib/actions/drawings";
 import { addMove, manageLeaves } from "@/lib/actions/move";
 import { changePassword, resetPassword } from "@/lib/actions/passwordRecovery";
 import {
@@ -22,6 +23,7 @@ import { authAdapter } from "@/lib/server/auth-adapter";
 import { sendMail } from "@/lib/server/mail";
 import { getRepertoirePreviews } from "@/lib/server/previews";
 import { findSessionUser, verifyCredentials } from "@/lib/server/users";
+import { getPositionKey } from "@/lib/utils";
 import neo4j from "neo4j-driver";
 
 // The tests wipe the database, so they never use the app's own settings
@@ -308,6 +310,44 @@ describe("repertoires", () => {
         ]);
         await deleteRepertoire(id);
         expect((await getRepertoire(id)).success).toBe(false);
+    });
+
+    it("keeps drawings with their own repertoire", async () => {
+        const positionOf = (...line: string[]) =>
+            getPositionKey(playUciLine(line)!.getFEN());
+        const [start, e4] = [positionOf(), positionOf("e2e4")];
+
+        const owner = await createUser("dana");
+        const [id, other] = [await newRepertoire(), await newRepertoire()];
+        await addMove(id, ["e2e4"]);
+        await addMove(other, ["e2e4"]);
+
+        expect((await load(id)).drawings).toEqual({});
+        await saveDrawing(id, start, ["e2e4", "d4"]);
+        await saveDrawing(id, e4, ["g1f3"]);
+        await saveDrawing(id, e4, ["g1f3", "f1c4"]);
+        expect((await load(id)).drawings).toEqual({
+            [start]: ["e2e4", "d4"],
+            [e4]: ["g1f3", "f1c4"],
+        });
+        expect((await load(other)).drawings).toEqual({});
+
+        expect((await saveDrawing(id, e4, ["e9"])).success).toBe(false);
+        expect((await saveDrawing(id, "nonsense", ["e4"])).success).toBe(false);
+
+        await createUser("stranger");
+        expect((await saveDrawing(id, e4, [])).success).toBe(false);
+        expect((await saveDrawing(id, e4, ["a1"])).success).toBe(false);
+
+        signInAs(owner);
+        expect((await saveDrawing(id, e4, [])).success).toBe(true);
+        expect((await saveDrawing(id, e4, [])).success).toBe(true);
+        expect((await load(id)).drawings).toEqual({ [start]: ["e2e4", "d4"] });
+
+        await deleteRepertoire(id);
+        await deleteRepertoire(other);
+        expect(await readQuery("MATCH (d:Drawing) RETURN d")).toEqual([]);
+        expect(await getRepertoires()).toMatchObject({ value: { owned: [] } });
     });
 
     it("previews the first moves of one line per repertoire", async () => {

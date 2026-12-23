@@ -16,3 +16,12 @@
 .solved {
     --square-last: rgb(47 170 146 / 75%);
 }
+
+.drawing {
+    cursor: crosshair;
+    touch-action: none;
+
+    * {
+        cursor: inherit;
+    }
+}

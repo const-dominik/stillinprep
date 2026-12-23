@@ -4,8 +4,9 @@ import styles from "./Arrows.module.scss";
 export type Arrow = {
     from: PiecePosition;
     to: PiecePosition;
-    /** prep: in the repertoire, gap: no answer to it, hint: a move pointed at */
-    tone: "prep" | "gap" | "hint";
+    /** prep: in the repertoire, gap: no answer to it, hint: a move pointed at,
+     * drawn: drawn by the user, a circle when it stays on its square */
+    tone: "prep" | "gap" | "hint" | "drawn";
 };
 
 const SHAFT = 0.085;
@@ -44,6 +45,19 @@ const Arrows = ({
             {arrows.map(({ from, to, tone }) => {
                 const [x, y] = [center(from[1]), center(from[0])];
                 const [dx, dy] = [center(to[1]) - x, center(to[0]) - y];
+
+                if (dx === 0 && dy === 0) {
+                    return (
+                        <circle
+                            key={`${from}${tone}`}
+                            className={`${styles.circle} ${styles[tone]}`}
+                            cx={x}
+                            cy={y}
+                            r={0.45}
+                        />
+                    );
+                }
+
                 const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
 
                 return (

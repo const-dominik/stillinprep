@@ -8,6 +8,7 @@ import StockfishAnalysis from "@/components/repertoire/stockfish/StockfishAnalys
 import { ConfirmProvider } from "@/lib/context/confirm/ConfirmContext";
 
 import { PositionProvider } from "@/lib/context/current-position/PositionContext";
+import { DrawingsProvider } from "@/lib/context/drawings/DrawingsContext";
 import {
     RepertoireProvider,
     useRepertoire,
@@ -39,10 +40,12 @@ const RepertoireWithProviders = ({
                 <PositionProvider>
                     <StockfishProvider>
                         <MoveHintProvider>
-                            <Repertoire
-                                name={repertoireData.name}
-                                isPublic={isPublic}
-                            />
+                            <DrawingsProvider>
+                                <Repertoire
+                                    name={repertoireData.name}
+                                    isPublic={isPublic}
+                                />
+                            </DrawingsProvider>
                         </MoveHintProvider>
                     </StockfishProvider>
                 </PositionProvider>
@@ -78,8 +81,8 @@ const Repertoire = ({
             />
             {isPublic && (
                 <p className={styles["public-info"]}>
-                    You can only view this repertoire. Try any move you like,
-                    but it won&apos;t be saved.
+                    You can only view this repertoire. Try any move or drawing
+                    you like, but it won&apos;t be saved.
                 </p>
             )}
             <main className={styles.layout}>

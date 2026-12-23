@@ -14,6 +14,7 @@ import {
     RepertoireCreatedSchema,
     RepertoireEditDataSchema,
     RepertoireFieldArgs,
+    SavedDrawings,
     SharedRepertoireData,
 } from "../schema";
 import {
@@ -167,7 +168,10 @@ export const getRepertoire = async (
 
     try {
         const [record] = await readQuery<
-            Omit<DbRepertoire, "paths"> & { lines: unknown }
+            Omit<DbRepertoire, "paths" | "drawings"> & {
+                lines: unknown;
+                drawings: unknown;
+            }
         >(
             `MATCH (r:Repertoire { id: $repertoireId })
             OPTIONAL MATCH (:User { id: $userId })
@@ -181,6 +185,8 @@ export const getRepertoire = async (
             }
             RETURN
                 lines,
+                [(r)-[:HAS_DRAWING]->(d:Drawing) |
+                    d { .positionKey, .shapes }] AS drawings,
                 r.name AS name,
                 r.timeControls AS timeControls,
                 r.ratings AS ratings,
@@ -193,11 +199,19 @@ export const getRepertoire = async (
 
         if (!record) return { success: false, error: "No record." };
 
-        const { lines, ...repertoire } = record;
+        const { lines, drawings, ...repertoire } = record;
 
         return {
             success: true,
-            value: { ...repertoire, paths: LinesSchema.parse(lines) },
+            value: {
+                ...repertoire,
+                paths: LinesSchema.parse(lines),
+                drawings: Object.fromEntries(
+                    SavedDrawings.parse(drawings).map(
+                        ({ positionKey, shapes }) => [positionKey, shapes]
+                    )
+                ),
+            },
         };
     } catch (e) {
         console.error("Loading a repertoire failed:", e);
@@ -259,7 +273,8 @@ export const deleteRepertoire = async (
     try {
         await writeQuery(
             `MATCH (:User { id: $userId })-[:OWNS]->(r:Repertoire { id: $id })
-            DETACH DELETE r`,
+            OPTIONAL MATCH (r)-[:HAS_DRAWING]->(d:Drawing)
+            DETACH DELETE d, r`,
             { id: IdSchema.parse(id), userId: user.id }
         );
         return { success: true };

@@ -115,8 +115,13 @@ export type RepertoireData = {
     ratings: LiDbAvgRating[];
     depth: number;
     paths: Line[];
+    drawings: Drawings;
+    canEdit: boolean;
     color: "white" | "black";
 };
+
+/** Arrows and circles, by the key of their position (getPositionKey). */
+export type Drawings = Record<string, string[]>;
 
 export type PositionContextValue = {
     currentNode: MovesTreeNode;

@@ -44,7 +44,7 @@ export const MoveHintProvider = ({ children }: { children: ReactNode }) => {
     );
 };
 
-const isSameMove = (a: Arrow, b: Arrow) =>
+export const isSameMove = (a: Arrow, b: Arrow) =>
     `${a.from}|${a.to}` === `${b.from}|${b.to}`;
 
 /** The arrows for a position: prepared moves, gaps, and the move pointed at. */

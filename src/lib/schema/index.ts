@@ -33,6 +33,20 @@ export const LineArgs = z.object({
         .max(400),
 });
 
+export const DrawingArgs = z.object({
+    repertoireId: IdSchema,
+    // the first four fields of a FEN
+    positionKey: z
+        .string()
+        .max(90)
+        .regex(/^[1-8pnbrqk/]+ [wb] [kq-]+ [a-h1-8-]+$/i),
+    shapes: z.array(z.string().regex(/^[a-h][1-8]([a-h][1-8])?$/)).max(100),
+});
+
+export const SavedDrawings = z.array(
+    z.object({ positionKey: z.string(), shapes: z.array(z.string()) })
+);
+
 const moveIdSchema = z.string().regex(/^[0-9a-f]{64}$/);
 
 export const LeavesArgs = z.object({

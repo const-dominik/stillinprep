@@ -4,7 +4,7 @@ import {
     PublicRepertoireData,
     SharedRepertoireData,
 } from "../schema";
-import { Line } from "./types";
+import { Drawings, Line } from "./types";
 
 export type DbRepertoire = {
     paths: Line[];
@@ -14,6 +14,7 @@ export type DbRepertoire = {
     color: "white" | "black";
     name?: string;
     canEdit?: boolean;
+    drawings?: Drawings;
 };
 
 export type DbGlobalRepertoire = {

@@ -9,6 +9,7 @@
 
 .arrow {
     opacity: 0.8;
+    stroke-width: 0;
 }
 
 .prep {
@@ -21,4 +22,15 @@
 
 .hint {
     fill: var(--arrow-hint);
+}
+
+.drawn {
+    fill: var(--arrow-drawn);
+    stroke: var(--arrow-drawn);
+}
+
+// after the tones, because an outline has no fill
+.circle {
+    fill: none;
+    stroke-width: 0.07;
 }
