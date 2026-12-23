@@ -18,18 +18,8 @@ const LandingPage = () => {
                 </div>
             </header>
             <main>
-                <Demo>
-                    <div className={styles.pitch}>
-                        <h1>
-                            Find the holes in your chess openings before your
-                            opponents do
-                        </h1>
-                        <p>
-                            Still in Prep is a free chess opening trainer. Save
-                            the lines you play, and it shows which common
-                            replies you have no answer to, then drills you on
-                            the ones you do.
-                        </p>
+                <Demo
+                    action={
                         <Link
                             href="/register"
                             className={`${ui.button} ${ui.primary} ${styles.start}`}
@@ -37,6 +27,18 @@ const LandingPage = () => {
                         >
                             Create an account
                         </Link>
+                    }
+                >
+                    <div className={styles.pitch}>
+                        <h1>
+                            Find the holes in your chess openings before your
+                            opponents do
+                        </h1>
+                        <p>
+                            A free chess opening trainer. Save the lines you
+                            play, see which common replies you have no answer
+                            to, and drill the rest.
+                        </p>
                     </div>
                 </Demo>
                 <dl className={styles.questions}>

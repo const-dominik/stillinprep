@@ -8,14 +8,12 @@ describe("Demo component", () => {
     beforeEach(() => {
         jest.useFakeTimers();
         window.matchMedia = jest.fn().mockReturnValue({ matches: false });
-        // jsdom has no layout, so nothing to scroll
-        Element.prototype.scrollBy = jest.fn();
     });
 
     afterEach(() => jest.useRealTimers());
 
     const renderDemo = () => {
-        const { container } = render(<Demo>Intro</Demo>);
+        const { container } = render(<Demo action="Action">Intro</Demo>);
         // each move is scheduled once the one before it is on the board
         for (let i = 0; i < 12; i++) act(() => jest.advanceTimersByTime(300));
         return () => container.querySelector(".timer");
@@ -33,14 +31,10 @@ describe("Demo component", () => {
         expect(step(/Find the holes/)).toHaveAttribute("aria-pressed", "true");
     });
 
-    it("stops once a step is picked, until it's played again", () => {
+    it("stops once a step is picked", () => {
         const getTimer = renderDemo();
 
         fireEvent.click(step(/Look up any position/));
         expect(getTimer()).toBeNull();
-
-        fireEvent.click(step(/^Play$/));
-        expect(getTimer()).not.toBeNull();
-        expect(step(/^Pause$/)).toBeInTheDocument();
     });
 });

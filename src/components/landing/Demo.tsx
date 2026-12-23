@@ -6,14 +6,12 @@ import { PrepMove } from "@/components/repertoire/InPrep";
 import ResultsRatio from "@/components/repertoire/movepopularity/ResultsRatio";
 import moveStyles from "@/components/repertoire/movepopularity/styles/MoveItem.module.scss";
 import ui from "@/components/ui/ui.module.scss";
-import { ReactNode, useEffect, useRef, useState } from "react";
-import { LuCheck, LuPause, LuPlay } from "react-icons/lu";
+import { ReactNode, useEffect, useState } from "react";
 import styles from "./Demo.module.scss";
 import { AFTER_E5, AFTER_F3, AFTER_NF3, line } from "./line";
 
 const MOVE_DELAY = 260;
 const THINKING_TIME = 1600;
-const SCROLL_REST = 120;
 
 // Lichess results after 4...e5, taken from the app
 const popularMoves = [
@@ -28,9 +26,7 @@ const popularMoves = [
 const PopularMoves = () => (
     <>
         <div className={ui["panel-header"]}>
-            <h3 className={ui["panel-title"]}>
-                Caro-Kann Defense: Maróczy Variation
-            </h3>
+            <h3 className={ui["panel-title"]}>Caro-Kann, Maróczy Variation</h3>
         </div>
         <ul>
             {popularMoves.map(({ san, share, games, white, black }) => (
@@ -80,18 +76,20 @@ const PuzzleCard = ({ solved }: { solved: boolean }) => (
         <div className={ui["panel-header"]}>
             <h3 className={ui["panel-title"]}>White to move</h3>
         </div>
-        <div className={styles.puzzle}>
-            <p className={solved ? styles.solved : undefined}>
-                {solved ? (
-                    <>
-                        <LuCheck aria-hidden="true" /> 5.Nf3. Correct,
-                        that&apos;s your line.
-                    </>
-                ) : (
-                    "What did you prepare here?"
-                )}
-            </p>
-        </div>
+        <ul>
+            <li className={styles.reply}>
+                <span>Black played</span>
+                <span>4...e5</span>
+            </li>
+            <li className={styles.reply}>
+                <span>You prepared</span>
+                {solved ? <PrepMove san="5.Nf3" inPrep /> : <span>?</span>}
+            </li>
+            <li className={styles.reply}>
+                <span>Result</span>
+                {solved && <span className={styles.solved}>Correct</span>}
+            </li>
+        </ul>
     </>
 );
 
@@ -114,7 +112,7 @@ const steps: Step[] = [
     },
     {
         title: "Find the holes",
-        text: "Common replies you have no answer to show up in red, so you know what to learn next.",
+        text: "Common replies you have no answer to show up in red.",
         position: AFTER_F3,
         arrows: [
             { from: [3, 3], to: [4, 4], tone: "prep" },
@@ -125,7 +123,7 @@ const steps: Step[] = [
     },
     {
         title: "Drill your own lines",
-        text: "Puzzles ask for the move you saved. Spaced repetition brings back the ones you missed.",
+        text: "Puzzles ask for the moves you saved and bring back the ones you missed.",
         position: AFTER_NF3,
         arrows: [],
         label: "Board after 4...e5, where the prepared move Nf3 is played",
@@ -134,14 +132,18 @@ const steps: Step[] = [
 
 /**
  * The hero of the landing page: three steps that share one board. They take
- * turns by themselves until someone picks one. On a phone they're a strip to
- * swipe through.
+ * turns by themselves until someone picks one.
  */
-const Demo = ({ children }: { children: ReactNode }) => {
+const Demo = ({
+    children,
+    action,
+}: {
+    children: ReactNode;
+    /** Stays at the bottom of the screen on a phone */
+    action: ReactNode;
+}) => {
     const [stepIndex, setStepIndex] = useState(0);
     const [isPlaying, setIsPlaying] = useState(true);
-    const stepsRef = useRef<HTMLOListElement>(null);
-    const scrollTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
     const [{ played, isForward }, setPlayed] = useState({
         played: 0,
         isForward: true,
@@ -172,36 +174,9 @@ const Demo = ({ children }: { children: ReactNode }) => {
         return () => clearTimeout(timeout);
     }, [played, position]);
 
-    // Keeps the current step in view on a phone, without moving the page
-    useEffect(() => {
-        const list = stepsRef.current;
-        const step = list?.children[stepIndex];
-        if (!list || !step) return;
-
-        const { left } = step.getBoundingClientRect();
-        list.scrollBy({ left: left - list.getBoundingClientRect().left });
-    }, [stepIndex]);
-
-    useEffect(() => () => clearTimeout(scrollTimeout.current), []);
-
     const pickStep = (index: number) => {
         setStepIndex(index);
         setIsPlaying(false);
-    };
-
-    // Once the strip comes to rest, the step it was swiped to is the current one
-    const handleScroll = () => {
-        clearTimeout(scrollTimeout.current);
-        scrollTimeout.current = setTimeout(() => {
-            const list = stepsRef.current;
-            if (!list) return;
-            const distance = list.scrollWidth - list.clientWidth;
-            if (distance <= 0) return;
-            const index = Math.round(
-                (list.scrollLeft / distance) * (steps.length - 1)
-            );
-            if (index !== stepIndex) pickStep(index);
-        }, SCROLL_REST);
     };
 
     const { board, move } = line[played];
@@ -212,52 +187,35 @@ const Demo = ({ children }: { children: ReactNode }) => {
 
     return (
         <div className={styles.hero}>
-            <div className={styles.intro}>{children}</div>
-            <div className={styles.tour}>
-                <ol
-                    ref={stepsRef}
-                    className={styles.steps}
-                    onScroll={handleScroll}
-                >
-                    {steps.map(({ title, text }, index) => (
-                        <li key={title}>
-                            <button
-                                type="button"
-                                className={styles.step}
-                                aria-pressed={index === stepIndex}
-                                onClick={() => pickStep(index)}
-                            >
-                                <strong>{title}</strong>
-                                <span>{text}</span>
-                            </button>
-                            {isPlaying && hasArrived && index === stepIndex && (
-                                // the bar is also the timer: hovering pauses
-                                // both, and with reduced motion neither runs
-                                <span
-                                    className={styles.timer}
-                                    onAnimationEnd={() =>
-                                        setStepIndex(
-                                            (stepIndex + 1) % steps.length
-                                        )
-                                    }
-                                />
-                            )}
-                        </li>
-                    ))}
-                </ol>
-                <button
-                    type="button"
-                    className={styles.play}
-                    onClick={() => setIsPlaying(!isPlaying)}
-                >
-                    {isPlaying ? (
-                        <LuPause aria-hidden="true" />
-                    ) : (
-                        <LuPlay aria-hidden="true" />
-                    )}
-                    {isPlaying ? "Pause" : "Play"}
-                </button>
+            <div className={styles.intro}>
+                {children}
+                <div className={styles.action}>{action}</div>
             </div>
+            <ol className={styles.steps}>
+                {steps.map(({ title, text }, index) => (
+                    <li key={title}>
+                        <button
+                            type="button"
+                            className={styles.step}
+                            aria-pressed={index === stepIndex}
+                            onClick={() => pickStep(index)}
+                        >
+                            <strong>{title}</strong>
+                            <span>{text}</span>
+                        </button>
+                        {isPlaying && hasArrived && index === stepIndex && (
+                            // the bar is also the timer: hovering pauses
+                            // both, and with reduced motion neither runs
+                            <span
+                                className={styles.timer}
+                                onAnimationEnd={() =>
+                                    setStepIndex((stepIndex + 1) % steps.length)
+                                }
+                            />
+                        )}
+                    </li>
+                ))}
+            </ol>
             <div className={styles.example}>
                 <StaticBoard
                     board={board}
