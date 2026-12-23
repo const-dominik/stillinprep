@@ -1,6 +1,7 @@
 import ui from "@/components/ui/ui.module.scss";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useCallback, useEffect } from "react";
+import { LuArrowLeft, LuArrowRight } from "react-icons/lu";
 import { getNextOnPath } from "./logic";
 import styles from "./styles/TreeNavigator.module.scss";
 
@@ -50,7 +51,7 @@ const TreeNavigator = () => {
                 title="Previous move (left arrow key)"
                 onClick={moveLeft}
             >
-                ←
+                <LuArrowLeft aria-hidden="true" />
             </button>
             <button
                 type="button"
@@ -59,7 +60,7 @@ const TreeNavigator = () => {
                 title="Next move (right arrow key)"
                 onClick={moveRight}
             >
-                →
+                <LuArrowRight aria-hidden="true" />
             </button>
         </div>
     );

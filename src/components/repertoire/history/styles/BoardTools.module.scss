@@ -1,15 +1,41 @@
-.clear {
-    min-height: var(--control-height);
-    padding: 0 0.25rem;
+.tools {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.25rem;
+    padding: 0 0.25rem 0 0.75rem;
+    border-bottom: 1px solid var(--line);
     color: var(--text-secondary);
-    white-space: nowrap;
+}
+
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--control-height);
+    margin-right: auto;
+    cursor: pointer;
+}
+
+.tool {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: var(--control-height);
+    padding: 0 0.5rem;
 
     &:hover {
         color: var(--text);
     }
+
+    &[aria-pressed="true"] {
+        background: var(--arrow-drawn);
+        color: #fff;
+    }
 }
 
-.draw[aria-pressed="true"] {
-    background: var(--arrow-drawn);
-    color: #fff;
+.hint {
+    flex-basis: 100%;
+    padding: 0.25rem 0 0.5rem;
 }

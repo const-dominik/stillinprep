@@ -20,12 +20,12 @@ describe("Tree navigator", () => {
             </TestProviders>
         );
 
-        const rightArrow = screen.getByText("→");
+        const rightArrow = screen.getByRole("button", { name: "Next move" });
         fireEvent.click(rightArrow);
 
         expect(setCurrentNode).toHaveBeenCalledWith(Nf3);
 
-        const leftArrow = screen.getByText("←");
+        const leftArrow = screen.getByRole("button", { name: "Previous move" });
         fireEvent.click(leftArrow);
 
         expect(setCurrentNode).toHaveBeenCalledWith(e4);
@@ -47,7 +47,7 @@ describe("Tree navigator", () => {
             </TestProviders>
         );
 
-        const rightArrow = screen.getByText("→");
+        const rightArrow = screen.getByRole("button", { name: "Next move" });
         fireEvent.click(rightArrow);
 
         expect(setCurrentNode).not.toHaveBeenCalled();
@@ -70,7 +70,7 @@ describe("Tree navigator", () => {
             </TestProviders>
         );
 
-        const leftArrow = screen.getByText("←");
+        const leftArrow = screen.getByRole("button", { name: "Previous move" });
         fireEvent.click(leftArrow);
 
         expect(setCurrentNode).not.toHaveBeenCalled();

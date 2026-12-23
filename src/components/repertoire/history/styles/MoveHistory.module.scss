@@ -48,15 +48,4 @@
 .tools {
     display: flex;
     align-items: center;
-    min-width: 0;
-
-    // six of them have to fit next to the title
-    button {
-        flex: 0 1 var(--control-height);
-        min-width: 0;
-    }
-
-    button[data-label] {
-        flex: none;
-    }
 }

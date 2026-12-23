@@ -46,7 +46,8 @@ test("Drawing arrows on the board", async ({ page }) => {
 
     await test.step("Draw mode uses the main button", async () => {
         const drawMode = page.getByRole("button", {
-            name: "Draw on the board",
+            name: "Draw",
+            exact: true,
         });
         await drawMode.click();
         await drag(page, [6, 4], [4, 4], "left");

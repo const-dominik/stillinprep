@@ -13,8 +13,7 @@ const sourceSerif = Source_Serif_4({
 const oldStandard = Old_Standard_TT({
     variable: "--font-old-standard",
     subsets: ["latin", "latin-ext"],
-    weight: ["400", "700"],
-    style: ["normal", "italic"],
+    weight: "700",
 });
 
 export const metadata: Metadata = {

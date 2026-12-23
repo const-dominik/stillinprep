@@ -17,12 +17,15 @@ who sees them without the logo should still know which app it is.
   direction, from bottom left to top right. `--hatch` is for the board itself,
   because it has paper between the lines.
 - They go where there is nothing to read:
-    - a strip under the header, and one row above the footer of the landing page
     - in a title bar, from the title to the buttons, and next to the titles of the
       contents page
     - empty rows of the moves table
     - the ground behind a page that is a single sheet, such as logging in
     - draws in a results bar, between White's paper and Black's ink
+- A short row of stripes ends with a slanted cut, so no stripe is chopped off. Don't
+  use them as a long band across a page.
+- The distance between them is a whole number of pixels across, or some stripes look
+  thicker than others.
 - Next to a board or behind a sheet they are softer (`--line-soft`), so the board
   stays the darkest thing on the page.
 - Never put them behind text, on a button, or on something you can pick. Yellow
@@ -40,15 +43,15 @@ who sees them without the logo should still know which app it is.
 
 ## Fonts
 
-| Use                                 | Font                    | Token                          |
-| ----------------------------------- | ----------------------- | ------------------------------ |
-| Page titles, panel titles, the name | Old Standard TT, bold   | `--font-title`                 |
-| Name of the open repertoire         | Old Standard TT, italic | `--font-title`                 |
-| Text, buttons, moves and numbers    | Source Serif 4          | `--font-ui`, `--font-notation` |
+| Use                                 | Font                  | Token                          |
+| ----------------------------------- | --------------------- | ------------------------------ |
+| Page titles, panel titles, the name | Old Standard TT, bold | `--font-title`                 |
+| Text, buttons, moves and numbers    | Source Serif 4        | `--font-ui`, `--font-notation` |
 
 - Text is at least 0.9375rem, and usually 1rem to 1.125rem. Only coordinates and
   the numbers inside a results bar are smaller.
 - Numbers that line up in a column use `tabular-nums`.
+- No italics.
 - Titles are written like sentences, with one capital at the start. No all caps.
 - The share image can't load web fonts, so it has its own copies in
   `src/assets/fonts`. Change both together.
@@ -78,14 +81,14 @@ Text has a contrast of at least 4.5 to 1 in both themes.
 - Light squares are paper and dark squares are hatched. Small boards use the finer
   hatching, and thumbnails use flat gray.
 - The board stays on paper in dark mode, only dimmer. Its pieces don't change.
-- It has a thin and a thick line around it (`--board-frame`).
+- It has one line around it (`--board-frame`).
 - It's the biggest thing on its page. On a desktop it's in the center, with panels
   on both sides. On a phone it comes first and the panels follow.
 
 ## Lines, panels and space
 
 - No rounded corners, shadows or gradients as decoration.
-- The striped strip goes under the header. Single lines separate sections of a page.
+- Single lines go under the header and between the sections of a page.
 - Panels next to a board are framed, with a solid title bar (`panel`,
   `panel-header` and `panel-title` in `src/components/ui/ui.module.scss`). Rows are
   separated by `--line-soft`.
@@ -108,6 +111,8 @@ Text has a contrast of at least 4.5 to 1 in both themes.
 
 ## Words
 
+- An icon without a word next to it is only for things everyone knows: a trash can,
+  arrows for the previous and next move, a gear. Anything else gets a word.
 - Short, plain sentences. Buttons say what they do: "Create an account", "Load your
   games".
 - Use a player's words: line, reply, gap, prep. Explain "repertoire" once, on the

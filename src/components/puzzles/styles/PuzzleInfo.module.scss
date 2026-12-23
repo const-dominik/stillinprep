@@ -9,15 +9,10 @@
     padding: 0.75rem;
 }
 
-.whose-turn {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
+// a square as tall as the capitals next to it
 .side {
-    width: 14px;
-    height: 14px;
+    width: 1cap;
+    height: 1cap;
     border: 1px solid var(--text);
 }
 

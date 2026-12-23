@@ -36,15 +36,11 @@ const MoveHistory = (
             <div className={ui["panel-header"]}>
                 <h2 className={ui["panel-title"]}>Moves</h2>
                 <div className={styles.tools}>
-                    {mode !== "puzzle" && (
-                        <>
-                            <BoardTools />
-                            <DeleteMove setLine={setLine} />
-                        </>
-                    )}
+                    {mode !== "puzzle" && <DeleteMove setLine={setLine} />}
                     <TreeNavigator />
                 </div>
             </div>
+            {mode !== "puzzle" && <BoardTools />}
             <div className={styles["move-history"]} data-move-list>
                 {groupedMoves.length === 0 && (
                     <p className={ui.note}>
@@ -62,6 +58,7 @@ const MoveHistory = (
                             move={whiteMove}
                             isAnalysisNode={whiteMove === analysisNode}
                         />
+                        {!blackMove && <span />}
                         {blackMove && (
                             <Move
                                 move={blackMove}

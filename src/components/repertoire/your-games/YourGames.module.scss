@@ -3,6 +3,11 @@
 
     @media (width >= 1080px) {
         min-height: 9rem;
+
+        // the form is taller than the space next to the board
+        &:has(.form) {
+            flex: none;
+        }
     }
 }
 

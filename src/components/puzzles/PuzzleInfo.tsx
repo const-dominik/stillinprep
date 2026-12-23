@@ -58,9 +58,7 @@ const PuzzleInfo = ({
         <section className={`${ui.panel} ${styles.container}`}>
             {isPlaying && (
                 <div className={ui["panel-header"]}>
-                    <h2
-                        className={`${ui["panel-title"]} ${styles["whose-turn"]}`}
-                    >
+                    <h2 className={ui["panel-title"]}>
                         <span
                             className={`${styles.side} ${styles[puzzle.color]}`}
                             aria-hidden="true"

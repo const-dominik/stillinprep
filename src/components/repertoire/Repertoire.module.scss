@@ -3,7 +3,7 @@
     --eval: 10px;
 
     // The board takes whatever the width or the height allows, whichever is
-    // less, with 7px around it for its frame.
+    // less, with 2px around it for its frame.
     --sq: min(
         (100dvh - var(--header-height) - 3rem) / 8,
         (100vw - 2 * var(--side) - 7rem - var(--eval)) / 8,

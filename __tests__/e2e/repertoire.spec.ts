@@ -169,8 +169,8 @@ test("Test repertoire and move history", async ({ page }) => {
         const e4Text = getLocatorWithText("move-history", "e4", page);
         const e5Text = getLocatorWithText("move-history", "e5", page);
 
-        const leftArrow = getLocatorWithText("tree-navigator", "←", page);
-        const rightArrow = getLocatorWithText("tree-navigator", "→", page);
+        const leftArrow = page.getByRole("button", { name: "Previous move" });
+        const rightArrow = page.getByRole("button", { name: "Next move" });
 
         const [e4, e5, f3] = await Promise.all([
             getSquareBySelector(page, [4, 4]),
