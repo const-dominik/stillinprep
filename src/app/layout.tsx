@@ -1,4 +1,4 @@
-import { getAppUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { getAppUrl, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site";
 import "@/styles/globals.scss";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -18,15 +18,15 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
     metadataBase: new URL(getAppUrl()),
     title: {
-        default: `${SITE_NAME} - Chess opening repertoire builder`,
-        template: `%s | ${SITE_NAME}`,
+        default: SITE_TITLE,
+        template: `%s | ${SITE_NAME}, chess opening trainer`,
     },
     description: SITE_DESCRIPTION,
     applicationName: SITE_NAME,
     keywords: [
+        "chess opening trainer",
+        "chess opening repertoire",
         "chess openings",
-        "opening repertoire",
-        "chess trainer",
         "spaced repetition",
         "Stockfish",
         "Lichess",

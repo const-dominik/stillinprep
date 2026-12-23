@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
     title: "Create an account",
+    description:
+        "Create a free Still in Prep account to build a chess opening repertoire and practice it.",
     alternates: { canonical: "/register" },
 };
 

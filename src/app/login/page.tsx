@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
     title: "Log in",
+    description: "Log in to your chess opening repertoires on Still in Prep.",
     alternates: { canonical: "/login" },
 };
 

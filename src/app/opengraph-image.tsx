@@ -1,10 +1,10 @@
 import { playUciLine } from "@/components/utils/uci";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_TITLE } from "@/lib/site";
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export const alt = `${SITE_NAME} - Chess opening repertoire builder`;
+export const alt = `${SITE_TITLE}. A board with the Caro-Kann Defense.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -60,7 +60,8 @@ const Image = async () => {
                     {SITE_NAME}
                 </div>
                 <div style={{ fontSize: 36, color: "#a3aba8", marginTop: 20 }}>
-                    Find the holes in your openings before your opponents do.
+                    Free chess opening trainer. Find the holes in your
+                    repertoire before your opponents do.
                 </div>
             </div>
             <div
@@ -85,7 +86,6 @@ const Image = async () => {
                             }}
                         >
                             {letter && (
-                                 
                                 <img
                                     alt=""
                                     src={pieces.get(letter)}

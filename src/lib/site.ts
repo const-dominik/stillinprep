@@ -1,7 +1,9 @@
 export const SITE_NAME = "Still in Prep";
 
+export const SITE_TITLE = `${SITE_NAME}: free chess opening trainer`;
+
 export const SITE_DESCRIPTION =
-    "Build a chess opening repertoire, find its gaps with Stockfish and Lichess data, and drill it with spaced repetition.";
+    "Still in Prep is a free chess opening trainer. Build your opening repertoire, find the replies you have no answer to, and practice your lines with spaced repetition.";
 
 /** Where the public site lives. Without www it only redirects here. */
 export const SITE_URL = "https://www.stillinprep.com";

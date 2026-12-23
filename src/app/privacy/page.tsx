@@ -4,6 +4,8 @@ import styles from "./privacy.module.scss";
 
 export const metadata: Metadata = {
     title: "Privacy policy",
+    description:
+        "What data Still in Prep, a chess opening trainer, collects and how it is used.",
     alternates: { canonical: "/privacy" },
 };
 
