@@ -28,7 +28,9 @@ const PuzzleModeChoice = ({
 
     return (
         <fieldset className={`${ui.panel} ${styles.container}`}>
-            <legend className={styles.header}>Practice from</legend>
+            <legend className={`${ui["panel-header"]} ${styles.header}`}>
+                <span className={ui["panel-title"]}>Practice from</span>
+            </legend>
             {options.map(({ value, label }) => (
                 <label key={value} className={styles.option}>
                     <input

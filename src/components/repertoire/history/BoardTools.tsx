@@ -21,6 +21,7 @@ const BoardTools = () => {
                 <button
                     type="button"
                     className={styles.clear}
+                    data-label
                     aria-label="Clear drawing"
                     onClick={() => clear(currentNode)}
                 >

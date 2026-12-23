@@ -57,69 +57,75 @@ const PuzzleInfo = ({
     return (
         <section className={`${ui.panel} ${styles.container}`}>
             {isPlaying && (
-                <h2 className={styles["whose-turn"]}>
-                    <span
-                        className={`${styles.side} ${styles[puzzle.color]}`}
-                        aria-hidden="true"
-                    />
-                    {puzzle.color === "white" ? "White" : "Black"} to move
-                </h2>
+                <div className={ui["panel-header"]}>
+                    <h2
+                        className={`${ui["panel-title"]} ${styles["whose-turn"]}`}
+                    >
+                        <span
+                            className={`${styles.side} ${styles[puzzle.color]}`}
+                            aria-hidden="true"
+                        />
+                        {puzzle.color === "white" ? "White" : "Black"} to move
+                    </h2>
+                </div>
             )}
-            {hasLines && streak > 1 && (
-                <p className={styles.streak}>
-                    {/* a new key replays the animation when the number grows */}
-                    <strong key={streak}>{streak}</strong> in a row
+            <div className={styles.body}>
+                {hasLines && streak > 1 && (
+                    <p className={styles.streak}>
+                        {/* a new key replays the animation when the number grows */}
+                        <strong key={streak}>{streak}</strong> in a row
+                    </p>
+                )}
+                <p
+                    className={`${styles.feedback} ${isPlaying ? (styles[feedback] ?? "") : ""}`}
+                    role="status"
+                >
+                    {isPlaying && feedback === "correct" && (
+                        <LuCheck aria-hidden="true" />
+                    )}
+                    {isPlaying && feedback === "wrong" && (
+                        <LuX aria-hidden="true" />
+                    )}
+                    {getMessage()}
                 </p>
-            )}
-            <p
-                className={`${styles.feedback} ${isPlaying ? (styles[feedback] ?? "") : ""}`}
-                role="status"
-            >
-                {isPlaying && feedback === "correct" && (
-                    <LuCheck aria-hidden="true" />
+                {!hasLines && (
+                    <Link
+                        href="/repertoire"
+                        className={`${ui.button} ${ui.primary}`}
+                    >
+                        Go to your repertoires
+                    </Link>
                 )}
-                {isPlaying && feedback === "wrong" && (
-                    <LuX aria-hidden="true" />
+                {failed && (
+                    <button
+                        type="button"
+                        className={`${ui.button} ${ui.primary}`}
+                        onClick={retry}
+                    >
+                        Try again
+                    </button>
                 )}
-                {getMessage()}
-            </p>
-            {!hasLines && (
-                <Link
-                    href="/repertoire"
-                    className={`${ui.button} ${ui.primary}`}
-                >
-                    Go to your repertoires
-                </Link>
-            )}
-            {failed && (
-                <button
-                    type="button"
-                    className={`${ui.button} ${ui.primary}`}
-                    onClick={retry}
-                >
-                    Try again
-                </button>
-            )}
-            {isPlaying && (
-                <button
-                    type="button"
-                    className={`${ui.button} ${ui.primary}`}
-                    disabled={feedback !== "correct"}
-                    onClick={nextPuzzle}
-                >
-                    Next puzzle
-                </button>
-            )}
-            {hasLines && (
-                <label className={styles["auto-puzzle"]}>
-                    <input
-                        type="checkbox"
-                        checked={autoSkip}
-                        onChange={() => setAutoSkip((skip) => !skip)}
-                    />
-                    Go to the next puzzle automatically
-                </label>
-            )}
+                {isPlaying && (
+                    <button
+                        type="button"
+                        className={`${ui.button} ${ui.primary}`}
+                        disabled={feedback !== "correct"}
+                        onClick={nextPuzzle}
+                    >
+                        Next puzzle
+                    </button>
+                )}
+                {hasLines && (
+                    <label className={styles["auto-puzzle"]}>
+                        <input
+                            type="checkbox"
+                            checked={autoSkip}
+                            onChange={() => setAutoSkip((skip) => !skip)}
+                        />
+                        Go to the next puzzle automatically
+                    </label>
+                )}
+            </div>
         </section>
     );
 };

@@ -1,10 +1,11 @@
 .popular-move {
     display: grid;
-    grid-template-columns: 4.25rem 2.25rem minmax(0, 1fr) auto;
+    grid-template-columns: 3.75rem 2.25rem minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.5rem;
     width: 100%;
     min-height: var(--control-height);
+    padding: 0 0.75rem;
     text-align: left;
 
     &:hover {

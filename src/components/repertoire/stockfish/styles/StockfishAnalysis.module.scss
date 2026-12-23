@@ -4,8 +4,11 @@
 
 .stockfish-lines-list {
     // three rows, so the panel below doesn't jump while the engine thinks
-    min-height: calc(3 * var(--control-height) + 0.375rem);
-    padding-bottom: 0.375rem;
+    min-height: calc(3 * var(--control-height) + 2px);
+
+    li + li {
+        border-top: 1px solid var(--line-soft);
+    }
 }
 
 .stockfish-line {
@@ -14,6 +17,7 @@
     align-items: center;
     width: 100%;
     min-height: var(--control-height);
+    padding: 0 0.75rem;
 
     &:hover {
         background: var(--surface-hover);
@@ -31,6 +35,6 @@
 }
 
 .calculating {
-    padding: 0.375rem 0;
+    padding: 0.375rem 0.75rem;
     color: var(--text-secondary);
 }

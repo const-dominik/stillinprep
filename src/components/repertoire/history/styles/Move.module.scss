@@ -1,15 +1,15 @@
 .move {
     min-height: var(--control-height);
-    padding: 0 0.2rem;
+    padding: 0 0.75rem;
     font-family: var(--font-notation);
+    text-align: left;
 
     &:hover {
         background: var(--surface-hover);
     }
 
-    // a finger needs more than the text to hit
-    @media (pointer: coarse) {
-        min-width: 32px;
+    &:focus-visible {
+        outline-offset: -2px;
     }
 }
 

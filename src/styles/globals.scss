@@ -15,7 +15,13 @@
     --surface: var(--bg);
     --surface-hover: light-dark(#eeefec, #282622);
     --line: light-dark(#14110f, #6e6a61);
+    --line-soft: light-dark(#c9c8c4, #3a3731); // between rows of a table
     --line-strong: light-dark(#14110f, #a39e93);
+
+    // the title bar of a panel, printed the other way around
+    --bar: light-dark(#14110f, #ebe8e1);
+    --bar-text: light-dark(#fff, #14110f);
+    --bar-hover: light-dark(#3b3631, #cbc7bd);
 
     // text
     --text: light-dark(#14110f, #ebe8e1);

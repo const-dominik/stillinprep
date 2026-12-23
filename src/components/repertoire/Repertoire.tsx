@@ -102,11 +102,11 @@ const Repertoire = ({
                 </div>
                 <div className={styles["research-side"]}>
                     <StockfishAnalysis />
-                    <YourGames />
                     <MovePopularity
                         settings={settings}
                         setSettings={setSettings}
                     />
+                    <YourGames />
                 </div>
             </main>
         </>

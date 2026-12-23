@@ -1,5 +1,5 @@
 .layout {
-    --side: clamp(272px, 23vw, 340px);
+    --side: clamp(292px, 23vw, 340px);
     --eval: 10px;
 
     // The board takes whatever the width or the height allows, whichever is
@@ -11,7 +11,7 @@
     );
 
     display: grid;
-    grid-template-columns: auto var(--side) var(--side);
+    grid-template-columns: var(--side) auto var(--side);
     grid-template-rows: calc(8 * var(--sq));
     justify-content: center;
     align-items: start;
@@ -32,7 +32,7 @@
 .stage {
     display: flex;
     gap: 0.875rem;
-    grid-area: 1 / 1;
+    grid-area: 1 / 2;
 }
 
 .repertoire-side,
@@ -45,11 +45,11 @@
 }
 
 .repertoire-side {
-    grid-area: 1 / 2;
+    grid-area: 1 / 3;
 }
 
 .research-side {
-    grid-area: 1 / 3;
+    grid-area: 1 / 1;
 }
 
 @media (width < 1080px) {

@@ -27,9 +27,11 @@ const popularMoves = [
 
 const PopularMoves = () => (
     <>
-        <h3 className={styles["panel-title"]}>
-            Caro-Kann Defense: Maróczy Variation
-        </h3>
+        <div className={ui["panel-header"]}>
+            <h3 className={ui["panel-title"]}>
+                Caro-Kann Defense: Maróczy Variation
+            </h3>
+        </div>
         <ul>
             {popularMoves.map(({ san, share, games, white, black }) => (
                 <li key={san} className={moveStyles["popular-move"]}>
@@ -55,7 +57,9 @@ const replies = [
 
 const Gaps = () => (
     <>
-        <h3 className={styles["panel-title"]}>Replies to 3.f3</h3>
+        <div className={ui["panel-header"]}>
+            <h3 className={ui["panel-title"]}>Replies to 3.f3</h3>
+        </div>
         <ul>
             {replies.map(({ san, answer }) => (
                 <li key={san} className={styles.reply}>
@@ -72,19 +76,23 @@ const Gaps = () => (
 );
 
 const PuzzleCard = ({ solved }: { solved: boolean }) => (
-    <div className={styles.puzzle}>
-        <h3>White to move</h3>
-        <p className={solved ? styles.solved : undefined}>
-            {solved ? (
-                <>
-                    <LuCheck aria-hidden="true" /> 5.Nf3. Correct, that&apos;s
-                    your line.
-                </>
-            ) : (
-                "What did you prepare here?"
-            )}
-        </p>
-    </div>
+    <>
+        <div className={ui["panel-header"]}>
+            <h3 className={ui["panel-title"]}>White to move</h3>
+        </div>
+        <div className={styles.puzzle}>
+            <p className={solved ? styles.solved : undefined}>
+                {solved ? (
+                    <>
+                        <LuCheck aria-hidden="true" /> 5.Nf3. Correct,
+                        that&apos;s your line.
+                    </>
+                ) : (
+                    "What did you prepare here?"
+                )}
+            </p>
+        </div>
+    </>
 );
 
 type Step = {
