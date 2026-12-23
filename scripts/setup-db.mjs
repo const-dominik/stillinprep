@@ -22,17 +22,59 @@ const driver = neo4j.driver(
     neo4j.auth.basic(NEO4J_USERNAME, NEO4J_PASSWORD)
 );
 
+const run = (query, params = {}) =>
+    driver.executeQuery(query, params, {
+        database: NEO4J_DATABASE || undefined,
+    });
+
+// The previous login adapter created plain indexes on some of these properties.
+// Neo4j refuses to add a uniqueness constraint until such an index is gone.
+const findBlockingIndexes = async (statement) => {
+    const [, label, property] =
+        statement.match(/FOR \(\w+:(\w+)\) REQUIRE \w+\.(\w+) IS UNIQUE/) ?? [];
+    if (!label) return [];
+
+    const { records } = await run(
+        `SHOW INDEXES YIELD name, type, labelsOrTypes, properties, owningConstraint
+        WHERE type = "RANGE" AND owningConstraint IS NULL
+            AND labelsOrTypes = [$label] AND properties = [$property]
+        RETURN name`,
+        { label, property }
+    );
+    return records.map((record) => ({
+        name: `\`${record.get("name").replaceAll("`", "``")}\``,
+        label,
+        property,
+    }));
+};
+
+const applyStatement = async (statement) => {
+    const replaced = await findBlockingIndexes(statement);
+    for (const { name } of replaced) await run(`DROP INDEX ${name} IF EXISTS`);
+
+    try {
+        await run(statement);
+    } catch (e) {
+        // For example duplicate values: put the old index back.
+        for (const { name, label, property } of replaced) {
+            await run(
+                `CREATE INDEX ${name} IF NOT EXISTS FOR (n:${label}) ON (n.${property})`
+            );
+        }
+        throw e;
+    }
+    return replaced.length > 0;
+};
+
 let failures = 0;
 
 for (const statement of statements) {
     const name = statement.split(" ")[2];
     try {
-        await driver.executeQuery(
-            statement,
-            {},
-            { database: NEO4J_DATABASE || undefined }
+        const replaced = await applyStatement(statement);
+        console.log(
+            `ok      ${name}${replaced ? " (replaced old index)" : ""}`
         );
-        console.log(`ok      ${name}`);
     } catch (e) {
         failures++;
         console.error(`failed  ${name}: ${e.message}`);
