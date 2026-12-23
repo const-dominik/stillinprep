@@ -2,7 +2,6 @@
 
 import { DbRepertoires } from "@/lib/types/backend-types";
 import { SessionUser } from "@/lib/types/types";
-import Link from "next/link";
 import { useState } from "react";
 import FakeRepertoireOption from "../repertoire-option/FakeRepertoireOption";
 import GetCreateForm from "../repertoire-option/GetCreateForm";
@@ -68,12 +67,7 @@ const OwnedList = ({
                 setSearch={setSearch}
                 hasRepertoires={hasRepertoires}
                 hasResults={filteredRepertoires.length > 0}
-                emptyText={
-                    <>
-                        Create your first repertoire above, or{" "}
-                        <Link href="/games">build one from your games</Link>.
-                    </>
-                }
+                emptyText="Create your first repertoire above."
             >
                 {creatingRepertoire && (
                     <FakeRepertoireOption name={creatingRepertoire} />

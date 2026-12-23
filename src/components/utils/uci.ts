@@ -45,9 +45,15 @@ export const playUciMove = (
     return node.addMove(board[to[0]][to[1]], from, to, board);
 };
 
-/** Plays moves from the starting position. Null if any of them is illegal. */
-export const playUciLine = (line: string[]): MovesTreeNode | null => {
-    let node = new MovesTreeNode();
+/**
+ * Plays moves from the starting position. Null if any of them is illegal.
+ * Lines played from the same `start` share a tree.
+ */
+export const playUciLine = (
+    line: string[],
+    start = new MovesTreeNode()
+): MovesTreeNode | null => {
+    let node = start;
 
     for (const uci of line) {
         const played = playUciMove(node, uci);

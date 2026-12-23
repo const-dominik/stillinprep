@@ -1,21 +1,27 @@
 import { HintButton } from "@/components/board/MoveHint";
-import { PlayedMove } from "@/components/games/logic/gamePositions";
-import { useGamePosition } from "@/components/games/logic/useGamePosition";
 import ui from "@/components/ui/ui.module.scss";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
 import { useStockfishContext } from "@/lib/context/stockfish/StockfishContext";
-import Link from "next/link";
+import { capitalize } from "@/lib/utils";
+import { useState } from "react";
+import { LuSettings2 } from "react-icons/lu";
 import { isInPrep, PrepMove } from "../InPrep";
 import { setLineOnClick } from "../repertoire-utils";
 import {
     parseStockfishResponse,
     parseStockfishScore,
 } from "../stockfish/logic";
-import { judgeMove, verdictTexts } from "./logic";
+import LoadGamesForm from "./LoadGamesForm";
+import { PlayedMove } from "./logic/gamePositions";
+import { judgeMove, verdictTexts } from "./logic/judgeMove";
+import { useGamePosition } from "./logic/useGamePosition";
 import styles from "./YourGames.module.scss";
 
 const SHOWN_MOVES = 3;
+
+const countGames = (count: number) =>
+    count === 1 ? "1 game" : `${count} games`;
 
 /** Whether the engine agrees with the move the user usually plays. */
 const UsualMove = ({ move }: { move: PlayedMove }) => {
@@ -23,7 +29,7 @@ const UsualMove = ({ move }: { move: PlayedMove }) => {
     const { color } = useRepertoire();
     const { checkedMove, multiPV } = useStockfishContext();
 
-    const san = move.node.getAlgebraicNotation();
+    const { san } = move;
     const intro = (
         <>
             You usually play <strong className={styles.san}>{san}</strong> here.
@@ -62,78 +68,113 @@ const UsualMove = ({ move }: { move: PlayedMove }) => {
 
 /** What the user, or their opponents, played here in their own games. */
 const YourGames = () => {
-    const { id: repertoireId } = useRepertoire();
+    const { id: repertoireId, color } = useRepertoire();
     const { currentNode, setCurrentNode, setLastNode } = usePosition();
     const inGames = useGamePosition(currentNode);
+    const [isFormOpen, setIsFormOpen] = useState(false);
 
     const position = inGames?.position;
+    const hasMoves = position && position.moves.length > 0;
     const usualMove = inGames?.usualMove;
 
     return (
         <section className={`${ui.panel} ${styles.container}`}>
             <div className={ui["panel-header"]}>
                 <h2 className={ui["panel-title"]}>Your games</h2>
-                {position && (
-                    <span className={styles.count}>
-                        {position.games}{" "}
-                        {position.games === 1 ? "game" : "games"}
-                    </span>
+                {(inGames || isFormOpen) && (
+                    <button
+                        type="button"
+                        className={ui["icon-button"]}
+                        aria-label="Choose your games"
+                        aria-expanded={isFormOpen}
+                        title="Choose your games"
+                        onClick={() => setIsFormOpen(!isFormOpen)}
+                    >
+                        <LuSettings2 aria-hidden="true" />
+                    </button>
                 )}
             </div>
-            {!inGames && (
-                <p className={ui.note}>
-                    <Link href="/games">Load your games</Link> to see what you
-                    usually play here, and whether it&apos;s a mistake.
-                </p>
-            )}
-            {inGames && !position && (
-                <p className={ui.note}>
-                    None of your {inGames.totalGames} games with this color
-                    reached this position.
-                </p>
-            )}
-            {usualMove && <UsualMove move={usualMove} />}
-            {position && !inGames.isUsersTurn && (
-                <p className={styles.usual}>Your opponents played:</p>
-            )}
-            {position && (
-                <ul className={styles.moves}>
-                    {position.moves
-                        .slice(0, SHOWN_MOVES)
-                        .map(({ node, uci, games, points }) => {
-                            const san = node.getAlgebraicNotation();
-                            return (
-                                <li key={uci}>
-                                    <HintButton
-                                        node={currentNode}
-                                        san={san}
-                                        className={styles.move}
-                                        onClick={() =>
-                                            setLineOnClick(
-                                                setCurrentNode,
-                                                setLastNode,
-                                                currentNode,
-                                                san,
-                                                repertoireId
-                                            )
-                                        }
-                                    >
-                                        <PrepMove
+            {isFormOpen ? (
+                <LoadGamesForm onDone={() => setIsFormOpen(false)} />
+            ) : (
+                <div className={styles.content}>
+                    {!inGames && (
+                        <div className={ui.note}>
+                            <p>
+                                See what you usually play here, and whether
+                                it&apos;s a mistake.
+                            </p>
+                            <button
+                                type="button"
+                                className={`${ui.button} ${styles.load}`}
+                                onClick={() => setIsFormOpen(true)}
+                            >
+                                Load your games
+                            </button>
+                        </div>
+                    )}
+                    {inGames && !position && (
+                        <p className={ui.note}>
+                            No more than 5 of your {inGames.totalGames} games as{" "}
+                            {capitalize(color)} reached this position.
+                        </p>
+                    )}
+                    {position?.moves.length === 0 && (
+                        <p className={ui.note}>
+                            {countGames(position.games)} reached this position,
+                            but none of the next moves was common.
+                        </p>
+                    )}
+                    {usualMove && <UsualMove move={usualMove} />}
+                    {hasMoves && !inGames?.isUsersTurn && (
+                        <p className={styles.usual}>Your opponents played:</p>
+                    )}
+                    {hasMoves && (
+                        <ul className={styles.moves}>
+                            {position.moves
+                                .slice(0, SHOWN_MOVES)
+                                .map(({ san, uci, games, points }) => (
+                                    <li key={uci}>
+                                        <HintButton
+                                            node={currentNode}
                                             san={san}
-                                            inPrep={isInPrep(currentNode, san)}
-                                        />
-                                        <span className={styles.results}>
-                                            {games}{" "}
-                                            {games === 1 ? "game" : "games"},
-                                            you scored{" "}
-                                            {Math.round((points / games) * 100)}
-                                            %
-                                        </span>
-                                    </HintButton>
-                                </li>
-                            );
-                        })}
-                </ul>
+                                            className={styles.move}
+                                            onClick={() =>
+                                                setLineOnClick(
+                                                    setCurrentNode,
+                                                    setLastNode,
+                                                    currentNode,
+                                                    san,
+                                                    repertoireId
+                                                )
+                                            }
+                                        >
+                                            <PrepMove
+                                                san={san}
+                                                inPrep={isInPrep(
+                                                    currentNode,
+                                                    san
+                                                )}
+                                            />
+                                            <span className={styles.results}>
+                                                {countGames(games)}, you scored{" "}
+                                                {Math.round(
+                                                    (points / games) * 100
+                                                )}
+                                                %
+                                            </span>
+                                        </HintButton>
+                                    </li>
+                                ))}
+                        </ul>
+                    )}
+                    {inGames && inGames.unreadableGames > 0 && (
+                        <p className={ui.note}>
+                            {countGames(inGames.unreadableGames)} had moves the
+                            app couldn&apos;t read.
+                        </p>
+                    )}
+                </div>
             )}
         </section>
     );

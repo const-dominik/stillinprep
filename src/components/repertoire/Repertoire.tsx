@@ -9,34 +9,31 @@ import { ConfirmProvider } from "@/lib/context/confirm/ConfirmContext";
 
 import { PositionProvider } from "@/lib/context/current-position/PositionContext";
 import { DrawingsProvider } from "@/lib/context/drawings/DrawingsContext";
+import { GameStatsProvider } from "@/lib/context/game-stats/GameStatsContext";
 import {
     RepertoireProvider,
     useRepertoire,
 } from "@/lib/context/repertoire/RepertoireContext";
 import { StockfishProvider } from "@/lib/context/stockfish/StockfishContext";
 import { DbRepertoire } from "@/lib/types/backend-types";
-import { MovePopualritySettings } from "@/lib/types/types";
+import { GameStats, MovePopualritySettings } from "@/lib/types/types";
 import { useState } from "react";
-import { MoveHintProvider, useShowReply } from "../board/MoveHint";
+import { MoveHintProvider } from "../board/MoveHint";
 import AppHeader from "../ui/AppHeader";
-import HolesAnalysis from "./analysis/HolesAnalysis";
 import styles from "./Repertoire.module.scss";
+import HolesAnalysis from "./analysis/HolesAnalysis";
 import YourGames from "./your-games/YourGames";
 
 const RepertoireWithProviders = ({
     repertoireId,
     repertoireData,
     isPublic = false,
-    startLine,
-    reply,
+    gameStats = null,
 }: {
     repertoireId: string;
     repertoireData: DbRepertoire;
     isPublic?: boolean;
-    /** The position to open, as UCI moves separated by commas */
-    startLine?: string;
-    /** A move to point out in that position, in UCI notation */
-    reply?: string;
+    gameStats?: GameStats | null;
 }) => {
     return (
         <ConfirmProvider>
@@ -44,19 +41,20 @@ const RepertoireWithProviders = ({
                 repertoireData={repertoireData}
                 repertoireId={repertoireId}
             >
-                <PositionProvider startLine={startLine}>
-                    <StockfishProvider>
-                        <MoveHintProvider>
-                            <DrawingsProvider>
-                                <Repertoire
-                                    name={repertoireData.name}
-                                    isPublic={isPublic}
-                                    reply={reply}
-                                />
-                            </DrawingsProvider>
-                        </MoveHintProvider>
-                    </StockfishProvider>
-                </PositionProvider>
+                <GameStatsProvider saved={gameStats}>
+                    <PositionProvider>
+                        <StockfishProvider>
+                            <MoveHintProvider>
+                                <DrawingsProvider>
+                                    <Repertoire
+                                        name={repertoireData.name}
+                                        isPublic={isPublic}
+                                    />
+                                </DrawingsProvider>
+                            </MoveHintProvider>
+                        </StockfishProvider>
+                    </PositionProvider>
+                </GameStatsProvider>
             </RepertoireProvider>
         </ConfirmProvider>
     );
@@ -65,13 +63,10 @@ const RepertoireWithProviders = ({
 const Repertoire = ({
     name,
     isPublic,
-    reply,
 }: {
     name?: string;
     isPublic?: boolean;
-    reply?: string;
 }) => {
-    useShowReply(reply);
     const { timeControls, ratings, color } = useRepertoire();
 
     const [settings, setSettings] = useState<MovePopualritySettings>({

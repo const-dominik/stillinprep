@@ -5,7 +5,7 @@ const robots = (): MetadataRoute.Robots => ({
     rules: {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/mode", "/repertoire", "/puzzles", "/games"],
+        disallow: ["/api/", "/mode", "/repertoire", "/puzzles"],
     },
     sitemap: `${getAppUrl()}/sitemap.xml`,
 });

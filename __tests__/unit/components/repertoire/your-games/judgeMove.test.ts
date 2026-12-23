@@ -1,4 +1,4 @@
-import { judgeMove } from "@/components/repertoire/your-games/logic";
+import { judgeMove } from "@/components/repertoire/your-games/logic/judgeMove";
 import { StockfishEval } from "@/lib/types/types";
 
 const cp = (value: number): StockfishEval => ({ type: "cp", value });

@@ -32,17 +32,6 @@ export const LineArgs = z.object({
     line: z.array(uciSchema).min(1).max(400),
 });
 
-/** Address of a position: /repertoire/id?line=e2e4,e7e5&reply=g1f3 */
-export const PositionParams = z.object({
-    line: z
-        .string()
-        .max(2000)
-        .regex(/^[a-h][1-8][a-h][1-8][qrbn]?(,[a-h][1-8][a-h][1-8][qrbn]?)*$/)
-        .optional()
-        .catch(undefined),
-    reply: uciSchema.optional().catch(undefined),
-});
-
 export const DrawingArgs = z.object({
     repertoireId: IdSchema,
     // the first four fields of a FEN
@@ -157,10 +146,6 @@ export const CreateRepertoireArgs = z.object({
     color: z.enum(["white", "black"]),
 });
 
-export const RepertoireFromLinesArgs = CreateRepertoireArgs.extend({
-    lines: z.array(z.array(uciSchema).min(1).max(60)).min(1).max(300),
-});
-
 const listOf = <T extends string | number>(allowed: readonly T[]) =>
     z.string().refine((value) => {
         const items = value.split(",");
@@ -222,13 +207,6 @@ export const OwnedRepertoireData = z.object({
     source: z.literal("owned"),
 });
 
-export const RepertoireLinesSchema = z.object({
-    id: z.string(),
-    name: z.string().min(1),
-    color: z.enum(["white", "black"]),
-    lines: LinesSchema,
-});
-
 export const PublicRepertoireData = z.object({
     id: z.string(),
     name: z.string().min(1),
@@ -282,3 +260,59 @@ export const SpacedPuzzleDataSchema = z.object({
 export const PuzzleResultSchema = z
     .record(moveIdSchema, z.number().int().min(0).max(1000))
     .refine((result) => Object.keys(result).length <= 500);
+
+export const gameSpeeds = ["all", "bullet", "blitz", "rapid"] as const;
+
+// Where the opening ends: move 15 for both players
+export const OPENING_PLIES = 30;
+// Positions that came up less often say little about what someone usually plays
+export const MIN_POSITION_GAMES = 6;
+export const MAX_REACHED_MOVES = 1000;
+
+// Loading stops at 200 games per site
+const gameCount = z.number().int().min(0).max(400);
+
+const ColorStats = z.object({
+    games: gameCount,
+    unreadableGames: gameCount,
+    moves: z
+        .array(
+            z.object({
+                // from the starting position, up to the move
+                line: z.array(uciSchema).min(1).max(OPENING_PLIES),
+                games: gameCount.min(1),
+                points: z.number().min(0).max(400).multipleOf(0.5),
+            })
+        )
+        .max(MAX_REACHED_MOVES),
+});
+
+// Empty for a site that wasn't used
+const siteUsername = z.string().regex(/^([\w-]{2,30})?$/);
+
+/** How often someone's own games reached the moves of common openings. */
+export const GameStatsArgs = z.object({
+    lichess: siteUsername,
+    chesscom: siteUsername,
+    speed: z.enum(gameSpeeds),
+    loadedAt: z.number().int().positive(),
+    white: ColorStats,
+    black: ColorStats,
+});
+
+/** What's saved about the loaded games besides the moves. */
+export const GamesInfo = GameStatsArgs.extend({
+    white: ColorStats.omit({ moves: true }),
+    black: ColorStats.omit({ moves: true }),
+});
+export const SavedGamesInfo = jsonSchema.pipe(GamesInfo);
+
+export const SavedReachedMoves = z.array(
+    z.object({
+        line: z.array(LineMoveSchema),
+        whiteGames: gameCount.nullable(),
+        whitePoints: z.number().nullable(),
+        blackGames: gameCount.nullable(),
+        blackPoints: z.number().nullable(),
+    })
+);

@@ -19,10 +19,5 @@ export const proxy = auth((request) => {
 });
 
 export const config = {
-    matcher: [
-        "/mode/:path*",
-        "/repertoire/:path*",
-        "/puzzles/:path*",
-        "/games/:path*",
-    ],
+    matcher: ["/mode/:path*", "/repertoire/:path*", "/puzzles/:path*"],
 };

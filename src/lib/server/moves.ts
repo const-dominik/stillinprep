@@ -7,7 +7,15 @@ type Run = Parameters<Parameters<typeof writeTransaction>[0]>[0];
 
 export const ROOT_ID = new MovesTreeNode().getMoveHash();
 
-/** Saves moves, which all repertoires share. Parents have to be included. */
+// Every move has a single parent, so walking up from a leaf is linear. Starting
+// at the root instead would walk every line of every user.
+export const LINE_TO_LEAF = `
+    MATCH path = (leaf)<-[:IS_PARENT_OF*1..]-(:Move { id: $rootId })
+    RETURN [move IN tail(reverse(nodes(path))) |
+        move { .from, .to, .promotion }] AS line
+`;
+
+/** Saves moves, which all users share. Parents have to be included. */
 export const writeMoves = async (run: Run, nodes: MovesTreeNode[]) => {
     const moves = nodes.map((node) => {
         const promotion = node.promotedTo();

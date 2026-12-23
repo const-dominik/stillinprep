@@ -11,20 +11,24 @@ import { registerUser, verifyEmail } from "@/lib/actions/register";
 import {
     changeRepertoireSettings,
     createRepertoire,
-    createRepertoireFromLines,
     deleteRepertoire,
     getGlobalRepertoire,
-    getOwnedLines,
     getRepertoire,
     getRepertoires,
     updateRepertoireField,
 } from "@/lib/actions/repertoire";
+import {
+    deleteGameStats,
+    getGameStats,
+    saveGameStats,
+} from "@/lib/actions/yourGames";
 import { auth, getActiveUser } from "@/lib/auth";
 import { readQuery, writeQuery } from "@/lib/neo4j";
 import { authAdapter } from "@/lib/server/auth-adapter";
 import { sendMail } from "@/lib/server/mail";
 import { getRepertoirePreviews } from "@/lib/server/previews";
 import { findSessionUser, verifyCredentials } from "@/lib/server/users";
+import { GameStats } from "@/lib/types/types";
 import { getPositionKey } from "@/lib/utils";
 import neo4j from "neo4j-driver";
 
@@ -240,60 +244,6 @@ describe("repertoires", () => {
         expect(global.success && global.value!.black).toEqual([]);
     });
 
-    it("loads the lines of owned repertoires, including empty ones", async () => {
-        await createUser("other");
-        await addMove(await newRepertoire(), ["d2d4"]);
-
-        await createUser("dana");
-        const [white, empty] = [
-            await newRepertoire(),
-            await newRepertoire("black"),
-        ];
-        await addMove(white, ["e2e4"]);
-        await addMove(white, ["e2e4", "e7e5"]);
-        await addMove(white, ["e2e4", "c7c5"]);
-
-        const response = await getOwnedLines();
-        const repertoires = response.success ? response.value! : [];
-        const find = (id: string) =>
-            repertoires.find((repertoire) => repertoire.id === id)!;
-
-        expect(repertoires).toHaveLength(2);
-        expect(find(white)).toMatchObject({ name: "Test", color: "white" });
-        expect(find(white).lines.map((line) => line.length)).toEqual([2, 2]);
-        expect(find(empty)).toMatchObject({ color: "black", lines: [] });
-
-        signInAs(null);
-        expect((await getOwnedLines()).success).toBe(false);
-    });
-
-    it("creates a repertoire from lines, all at once", async () => {
-        await createUser("dana");
-        const create = (lines: string[][]) =>
-            createRepertoireFromLines({ name: "Mine", color: "black", lines });
-
-        const response = await create([
-            ["e2e4", "c7c6"],
-            ["e2e4", "c7c6", "d2d4", "d7d5"],
-            ["d2d4", "d7d5"],
-        ]);
-        if (!response.success) throw new Error(response.error);
-        const { id } = response.value!;
-        const { paths, color, canEdit } = await load(id);
-        expect(color).toBe("black");
-        expect(canEdit).toBe(true);
-        // the first line is a part of the second
-        expect(paths.map((line) => line.length).toSorted()).toEqual([2, 4]);
-
-        expect((await create([["e2e4"], ["e2e5"]])).success).toBe(false);
-        expect((await create([])).success).toBe(false);
-        signInAs(null);
-        expect((await create([["e2e4"]])).success).toBe(false);
-        expect(await readQuery("MATCH (r:Repertoire) RETURN r")).toHaveLength(
-            1
-        );
-    });
-
     it("rejects illegal moves", async () => {
         await createUser("dana");
         const id = await newRepertoire();
@@ -494,5 +444,134 @@ describe("puzzle progress", () => {
             [a]: { repetition: 1, interval: 1 },
             [b]: { repetition: 0, interval: 1 },
         });
+    });
+});
+
+describe("game statistics", () => {
+    const empty = { games: 0, unreadableGames: 0, moves: [] };
+    const stats: GameStats = {
+        lichess: "dana",
+        chesscom: "",
+        speed: "all",
+        loadedAt: 1,
+        white: {
+            games: 9,
+            unreadableGames: 1,
+            moves: [
+                { line: ["e2e4"], games: 9, points: 4.5 },
+                { line: ["e2e4", "e7e5"], games: 6, points: 2 },
+            ],
+        },
+        black: {
+            games: 7,
+            unreadableGames: 0,
+            moves: [{ line: ["e2e4"], games: 7, points: 3 }],
+        },
+    };
+    const saved = async () => {
+        const response = await getGameStats();
+        if (!response.success) return response.error;
+        response.value?.white.moves.sort((a, b) => b.games - a.games);
+        return response.value;
+    };
+    const links = () => readQuery("MATCH ()-[r:REACHED]->() RETURN r");
+
+    it("keeps them private, replaces them, and forgets them", async () => {
+        const owner = await createUser("dana");
+        expect(await saved()).toBeUndefined();
+
+        // at the same time, as from two tabs
+        const results = await Promise.all([
+            saveGameStats(stats),
+            saveGameStats(stats),
+        ]);
+        expect(results).toEqual([{ success: true }, { success: true }]);
+        expect(await saved()).toEqual(stats);
+        // one for each move, with the counts of both colors
+        expect(await links()).toHaveLength(2);
+
+        const newer = { ...stats, chesscom: "dana2", white: empty };
+        await saveGameStats(newer);
+        expect(await saved()).toEqual(newer);
+        expect(await links()).toHaveLength(1);
+
+        await createUser("stranger");
+        expect(await saved()).toBeUndefined();
+        await saveGameStats(stats);
+        await deleteGameStats();
+        expect(await saved()).toBeUndefined();
+
+        signInAs(owner);
+        expect(await saved()).toEqual(newer);
+        await deleteGameStats();
+        expect(await saved()).toBeUndefined();
+        expect(await links()).toEqual([]);
+
+        signInAs(null);
+        expect((await saveGameStats(stats)).success).toBe(false);
+        expect((await getGameStats()).success).toBe(false);
+        expect((await deleteGameStats()).success).toBe(false);
+    });
+
+    it("leaves repertoires with the same moves alone", async () => {
+        await createUser("dana");
+        const id = await newRepertoire();
+        await addMove(id, ["e2e4"]);
+        await saveGameStats(stats);
+        await deleteGameStats();
+        const response = await getRepertoire(id);
+        expect(response.success && response.value?.paths).toHaveLength(1);
+    });
+
+    it("keeps orders of moves that lead to a common position", async () => {
+        await createUser("dana");
+        const line = ["d2d4", "d7d5", "c2c4"];
+        const other = ["c2c4", "d7d5", "d2d4"];
+        const white = {
+            ...empty,
+            games: 6,
+            moves: [line, other].map((moves) => ({
+                line: moves,
+                games: 3,
+                points: 0,
+            })),
+        };
+        await saveGameStats({ ...stats, white, black: empty });
+        const response = await getGameStats();
+        const moves = response.success ? response.value!.white.moves : [];
+        expect(moves).toHaveLength(2);
+        expect(moves).toEqual(expect.arrayContaining(white.moves));
+    });
+
+    it("rejects anything that isn't a reasonable count", async () => {
+        await createUser("dana");
+        const move = { line: ["e2e4"], games: 6, points: 3 };
+        const save = (...moves: object[]) =>
+            saveGameStats({
+                ...stats,
+                white: { ...stats.white, moves },
+                black: empty,
+            } as GameStats);
+
+        const results = await Promise.all([
+            save({ ...move, line: ["e2e5"] }),
+            save({ ...move, line: ["<b>"] }),
+            save({ ...move, line: [] }),
+            save({ ...move, line: Array(31).fill("e2e4") }),
+            save({ ...move, games: 9999 }),
+            save(...Array(1001).fill(move)),
+            saveGameStats({ ...stats, lichess: "a/../b" }),
+        ]);
+        expect(results.map(({ success }) => success)).toEqual(
+            Array(7).fill(false)
+        );
+        expect(await saved()).toBeUndefined();
+
+        // and rare positions aren't added to the shared moves
+        await save({ ...move, games: 5 });
+        expect(await links()).toEqual([]);
+        expect(
+            await readQuery("MATCH (m:Move { name: 'e4' }) RETURN m")
+        ).toEqual([]);
     });
 });

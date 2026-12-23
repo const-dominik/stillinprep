@@ -1,8 +1,11 @@
 import { getPgnMoves } from "@/components/utils/pgn";
+import { OPENING_PLIES } from "@/lib/schema";
 import { z } from "zod";
-import { Game, GamesQuery, Speed } from "./types";
+import { Game, Site, Speed } from "./types";
 
-export const MAX_GAMES = 200;
+type GamesQuery = { site: Site; username: string; speed: Speed };
+
+const MAX_GAMES = 200;
 
 // Someone who rarely plays would otherwise need a request for every month
 const MAX_MONTHS = 12;
@@ -32,8 +35,7 @@ const fetchWithRetries = async (url: string, init: RequestInit) => {
 
 /*
  * Both sites are asked straight from the browser. Their limits count requests
- * per address, so people don't use up each other's, and usernames never reach
- * our server.
+ * per address, so people don't use up each other's.
  */
 const request = async (url: string, init: RequestInit) => {
     const response = await fetchWithRetries(url, init);
@@ -55,13 +57,11 @@ const lichessSpeeds: Record<Speed, string> = {
 };
 
 const LichessPlayer = z.object({
-    user: z.object({ id: z.string(), name: z.string() }).optional(),
+    user: z.object({ id: z.string() }).optional(),
 });
 
 const LichessGame = z.object({
-    id: z.string(),
     variant: z.string(),
-    createdAt: z.number(),
     players: z.object({ white: LichessPlayer, black: LichessPlayer }),
     winner: z.enum(["white", "black"]).optional(),
     moves: z.string().optional(),
@@ -71,17 +71,13 @@ const parseLichessGame = (line: string, username: string): Game | null => {
     const game = LichessGame.parse(JSON.parse(line));
     if (game.variant !== "standard" || !game.moves) return null;
 
-    const { white, black } = game.players;
-    const isWhite = white.user?.id === username.toLowerCase();
+    const isWhite = game.players.white.user?.id === username.toLowerCase();
     const color = isWhite ? "white" : "black";
 
     return {
-        url: `https://lichess.org/${game.id}${isWhite ? "" : "/black"}`,
         color,
-        opponent: (isWhite ? black : white).user?.name ?? "Anonymous",
         points: !game.winner ? 0.5 : game.winner === color ? 1 : 0,
-        playedAt: game.createdAt,
-        moves: game.moves.split(" "),
+        moves: game.moves.split(" ").slice(0, OPENING_PLIES),
     };
 };
 
@@ -141,12 +137,10 @@ const ChesscomPlayer = z.object({ username: z.string(), result: z.string() });
 const ChesscomMonth = z.object({
     games: z.array(
         z.object({
-            url: z.string().startsWith("https://www.chess.com/"),
             pgn: z.string().optional(),
             rated: z.boolean(),
             rules: z.string(),
             time_class: z.string(),
-            end_time: z.number(),
             white: ChesscomPlayer,
             black: ChesscomPlayer,
         })
@@ -173,12 +167,9 @@ const parseChesscomGame = (
     if (moves.length === 0) return null;
 
     return {
-        url: game.url,
         color: isWhite ? "white" : "black",
-        opponent: opponent.username,
         points: user.result === "win" ? 1 : opponent.result === "win" ? 0 : 0.5,
-        playedAt: game.end_time * 1000,
-        moves,
+        moves: moves.slice(0, OPENING_PLIES),
     };
 };
 

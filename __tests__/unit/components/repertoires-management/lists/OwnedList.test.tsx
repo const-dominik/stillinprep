@@ -16,7 +16,7 @@ jest.mock("next/navigation", () => ({
 describe("OwnedList", () => {
     it("renders info if no repertoires passed", () => {
         render(<OwnedList ownedRepertoires={[]} user={user} />);
-        const info = screen.getByText(/Create your first repertoire above/);
+        const info = screen.getByText("Create your first repertoire above.");
         expect(info).toBeVisible();
     });
     it("doesn't render search if no repertoires passed", () => {

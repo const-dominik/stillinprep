@@ -13,7 +13,7 @@ const PrivacyPolicy = () => (
     <main className={styles.page}>
         <Logo />
         <h1>Privacy Policy</h1>
-        <p>Last updated: 8/15/2025</p>
+        <p>Last updated: 12/23/2026</p>
 
         <h2>1. Introduction</h2>
         <p>
@@ -32,6 +32,20 @@ const PrivacyPolicy = () => (
                 purposes)
             </li>
         </ul>
+        <p>If you load your games from Lichess or Chess.com, we also store:</p>
+        <ul>
+            <li>The usernames you entered for those sites</li>
+            <li>
+                Which opening moves came up in more than 5 of those games, how
+                often, and how you scored with them
+            </li>
+        </ul>
+        <p>
+            We don&apos;t store the games themselves, and nobody else can see
+            this data in the app. Loading your games again replaces it, and
+            “Forget games” in the “Your games” panel deletes it. The moves
+            themselves stay in our database without any link to you.
+        </p>
         <p>We do not store or process any other personal data.</p>
         <p>
             We do not access your Gmail messages, contacts, or any other data
@@ -44,10 +58,19 @@ const PrivacyPolicy = () => (
             <li>Authenticate your login</li>
             <li>Identify your account in our system</li>
         </ul>
+        <p>
+            We use the data from your games only to show you what you usually
+            play in your repertoires.
+        </p>
 
         <h2>4. Data Sharing</h2>
         <p>We do not share, sell, or rent your information to third parties.</p>
         <p>Your data is only used to provide the features of the app.</p>
+        <p>
+            When you load your games, your browser asks Lichess or Chess.com for
+            them directly, so those sites see the username you entered and your
+            IP address.
+        </p>
 
         <h2>5. Data Security</h2>
         <p>

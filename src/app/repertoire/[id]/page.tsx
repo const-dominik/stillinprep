@@ -1,15 +1,12 @@
 import Repertoire from "@/components/repertoire/Repertoire";
 import { SmallInfoPage } from "@/components/utils/Utils";
 import { getRepertoire } from "@/lib/actions/repertoire";
+import { getGameStats } from "@/lib/actions/yourGames";
 import { protectRoute } from "@/lib/auth";
-import { PositionParams } from "@/lib/schema";
 import type { Metadata } from "next";
 import { cache } from "react";
 
-type Props = {
-    params: Promise<{ id: string }>;
-    searchParams: Promise<Record<string, string | string[] | undefined>>;
-};
+type Props = { params: Promise<{ id: string }> };
 
 const loadRepertoire = cache(getRepertoire);
 
@@ -24,11 +21,14 @@ export const generateMetadata = async ({
     };
 };
 
-const Page = async ({ params, searchParams }: Props) => {
+const Page = async ({ params }: Props) => {
     await protectRoute();
 
     const { id } = await params;
-    const response = await loadRepertoire(id);
+    const [response, gameStats] = await Promise.all([
+        loadRepertoire(id),
+        getGameStats(),
+    ]);
 
     if (!response.success || !response.value) {
         return (
@@ -38,14 +38,12 @@ const Page = async ({ params, searchParams }: Props) => {
         );
     }
 
-    const { line, reply } = PositionParams.parse(await searchParams);
-
     return (
         <Repertoire
-            startLine={line}
-            reply={reply}
             repertoireId={id}
             repertoireData={response.value}
+            // the repertoire is still useful when these don't load
+            gameStats={(gameStats.success && gameStats.value) || null}
             isPublic={!response.value.canEdit}
         />
     );

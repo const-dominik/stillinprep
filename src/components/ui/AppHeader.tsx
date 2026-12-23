@@ -8,7 +8,6 @@ import Logo from "./Logo";
 const sections = [
     { id: "repertoires", href: "/repertoire", label: "Repertoires" },
     { id: "puzzles", href: "/puzzles", label: "Puzzles" },
-    { id: "games", href: "/games", label: "Games" },
 ] as const;
 
 const AppHeader = ({

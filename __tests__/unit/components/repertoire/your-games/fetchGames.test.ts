@@ -2,11 +2,11 @@ import {
     fetchGames,
     PlayerNotFoundError,
     TooManyRequestsError,
-} from "@/components/games/logic/fetchGames";
-import { GamesQuery } from "@/components/games/logic/types";
+} from "@/components/repertoire/your-games/logic/fetchGames";
 
 const { signal } = new AbortController();
-const query: GamesQuery = { site: "lichess", username: "Dana", speed: "all" };
+type Query = Parameters<typeof fetchGames>[0];
+const query: Query = { site: "lichess", username: "Dana", speed: "all" };
 
 const mockFetch = (respond: (url: string) => object) => {
     const mock = jest.fn(async (url: string) => respond(url));
@@ -14,7 +14,7 @@ const mockFetch = (respond: (url: string) => object) => {
     return mock;
 };
 
-const load = (changes: Partial<GamesQuery> = {}) =>
+const load = (changes: Partial<Query> = {}) =>
     fetchGames({ ...query, ...changes }, signal, () => {});
 
 const lichessGame = (id: string, changes: object = {}) =>
@@ -69,20 +69,8 @@ describe("Lichess", () => {
         }));
 
         expect(await load({ speed: "rapid" })).toEqual([
-            {
-                url: "https://lichess.org/a",
-                color: "white",
-                opponent: "Erin",
-                points: 1,
-                playedAt: 1000,
-                moves: ["e4", "e5"],
-            },
-            expect.objectContaining({
-                url: "https://lichess.org/b/black",
-                color: "black",
-                opponent: "Anonymous",
-                points: 0,
-            }),
+            { color: "white", points: 1, moves: ["e4", "e5"] },
+            expect.objectContaining({ color: "black", points: 0 }),
             expect.objectContaining({ points: 0.5 }),
         ]);
 
@@ -91,6 +79,17 @@ describe("Lichess", () => {
         expect(url.searchParams.get("perfType")).toBe(
             "rapid,classical,correspondence"
         );
+    });
+
+    it("leaves out everything after move 15", async () => {
+        const moves = "Nf3 Nf6 Ng1 Ng8 ".repeat(10).trim();
+        mockFetch(() => ({
+            ok: true,
+            status: 200,
+            body: streamed(lichessGame("a", { moves })),
+        }));
+        const [game] = await load();
+        expect(game.moves).toHaveLength(30);
     });
 
     it("explains why it failed", async () => {
@@ -144,21 +143,12 @@ describe("Chess.com", () => {
         }));
 
         const games = await load({ site: "chesscom", speed: "blitz" });
-        expect(
-            games.map(({ playedAt, color, points }) => [
-                playedAt / 1000,
-                color,
-                points,
-            ])
-        ).toEqual([
-            [7, "black", 1],
-            [2, "white", 0.5],
-            [1, "white", 0],
+        expect(games.map(({ color, points }) => [color, points])).toEqual([
+            ["black", 1],
+            ["white", 0.5],
+            ["white", 0],
         ]);
-        expect(games[0]).toMatchObject({
-            opponent: "erin",
-            moves: ["d4", "d5"],
-        });
+        expect(games[0]).toMatchObject({ moves: ["d4", "d5"] });
         expect(mock.mock.calls.map(([url]) => url)).toEqual([
             `${api}/archives`,
             `${api}/2026/12`,

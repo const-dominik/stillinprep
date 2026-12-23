@@ -2,6 +2,7 @@ import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { z } from "zod";
 import {
     DrawingArgs,
+    GameStatsArgs,
     LichessMovePopularityResponse,
     LineMoveSchema,
     OwnedRepertoireData,
@@ -225,3 +226,8 @@ export type SessionUser = {
 
 /** By repertoire id. Repertoires without moves aren't in it. */
 export type RepertoirePreviews = Record<string, { fen: string; moves: string }>;
+
+export type GameStats = z.infer<typeof GameStatsArgs>;
+export type ColorStats = GameStats["white"];
+/** A move that games reached, with all the moves before it. */
+export type ReachedMove = ColorStats["moves"][number];

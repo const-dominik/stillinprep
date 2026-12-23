@@ -9,7 +9,7 @@ import { MAX_DEPTH, MIN_DEPTH } from "@/lib/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { parseStockfishLine } from "./logic/stockfish";
 
-export type Engine = Awaited<Stockfish>;
+type Engine = Awaited<Stockfish>;
 type Search = {
     node: MovesTreeNode;
     depth: number;
@@ -42,12 +42,6 @@ const loadScript = () => {
     });
 
     return scriptPromise;
-};
-
-/** A new engine, for one user of it. Null when the browser can't run it. */
-export const loadEngine = async (): Promise<Engine | null> => {
-    await loadScript();
-    return (await window.Stockfish?.()) ?? null;
 };
 
 export const useStockfish = (
@@ -124,7 +118,8 @@ export const useStockfish = (
         };
 
         const load = async () => {
-            const instance = await loadEngine();
+            await loadScript();
+            const instance = await window.Stockfish?.();
             if (!instance) return;
 
             if (isCancelled) {

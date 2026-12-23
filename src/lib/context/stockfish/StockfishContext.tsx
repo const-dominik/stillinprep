@@ -1,4 +1,4 @@
-import { useGamePosition } from "@/components/games/logic/useGamePosition";
+import { useGamePosition } from "@/components/repertoire/your-games/logic/useGamePosition";
 import { useStockfish } from "@/lib/hooks/useStockfish";
 import { StockfishAPI } from "@/lib/types/types";
 import { createContext, ReactNode, useContext } from "react";

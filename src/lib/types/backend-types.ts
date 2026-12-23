@@ -22,13 +22,6 @@ export type DbGlobalRepertoire = {
     black: Line[];
 };
 
-export type RepertoireLines = {
-    id: string;
-    name: string;
-    color: "white" | "black";
-    lines: Line[];
-};
-
 export type ServerActionResponse<T> = Promise<
     | {
           success: false;

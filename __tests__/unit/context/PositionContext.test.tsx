@@ -48,10 +48,10 @@ const Position = () => {
     );
 };
 
-const visit = (page: DbRepertoire, startLine?: string) =>
+const visit = (page: DbRepertoire) =>
     render(
         <RepertoireProvider repertoireId="1" repertoireData={page}>
-            <PositionProvider startLine={startLine}>
+            <PositionProvider>
                 <Position />
             </PositionProvider>
         </RepertoireProvider>
@@ -82,16 +82,5 @@ describe("Coming back to a repertoire", () => {
 
         visit(loadPage());
         expect(getMoveCount()).toBe(2);
-    });
-});
-
-describe("Opening a repertoire at a position", () => {
-    it.each([
-        ["e2e4", "1.e4"],
-        ["e2e4,c7c5,g1f3", "1.e4"], // only the first move is saved
-        ["d2d4", ""],
-    ])("follows %s", (line, position) => {
-        visit(loadPage(), line);
-        expect(screen.getByRole("status").textContent!.trim()).toBe(position);
     });
 });
