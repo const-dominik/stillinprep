@@ -14,6 +14,7 @@ import {
     RepertoireCreatedSchema,
     RepertoireEditDataSchema,
     RepertoireFieldArgs,
+    RepertoireLinesSchema,
     SavedDrawings,
     SharedRepertoireData,
 } from "../schema";
@@ -21,6 +22,7 @@ import {
     DbGlobalRepertoire,
     DbRepertoire,
     DbRepertoires,
+    RepertoireLines,
     ServerActionResponse,
 } from "../types/backend-types";
 import { RepertoireEditData } from "../types/types";
@@ -149,6 +151,37 @@ export const getGlobalRepertoire =
             return failed;
         }
     };
+
+/** Every repertoire the user owns, with its lines. */
+export const getOwnedLines = async (): ServerActionResponse<
+    RepertoireLines[]
+> => {
+    const user = await getActiveUser();
+    if (!user) return unauthorized;
+
+    try {
+        const records = await readQuery(
+            `MATCH (:User { id: $userId })-[:OWNS]->(r:Repertoire)
+            CALL (r) {
+                MATCH (r)-[:LEAF]->(leaf:Move)
+                CALL (leaf) { ${LINE_TO_LEAF} }
+                RETURN collect(line) AS lines
+            }
+            RETURN r.id AS id, r.name AS name,
+                coalesce(r.color, "white") AS color, lines
+            ORDER BY toLower(r.name)`,
+            { userId: user.id, rootId: ROOT_ID }
+        );
+
+        return {
+            success: true,
+            value: z.array(RepertoireLinesSchema).parse(records),
+        };
+    } catch (e) {
+        console.error("Loading lines failed:", e);
+        return failed;
+    }
+};
 
 export const getRepertoire = async (
     id: string

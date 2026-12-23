@@ -302,6 +302,12 @@ export class MovesTreeNode {
         return this.algebraicNotation;
     }
 
+    /** The move in UCI notation, such as "e2e4" or "e7e8q". */
+    public getUci(): string {
+        const promotedTo = this.promotedTo();
+        return `${positionToAlgebraicNotation(this.from)}${positionToAlgebraicNotation(this.to)}${promotedTo ? promotedTo[1].toLowerCase() : ""}`;
+    }
+
     public getMoveHash(): string {
         if (this.hash === "") {
             const compositeKey = moveToMoveHistory(this);

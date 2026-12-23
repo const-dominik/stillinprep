@@ -17,7 +17,7 @@ import { StockfishProvider } from "@/lib/context/stockfish/StockfishContext";
 import { DbRepertoire } from "@/lib/types/backend-types";
 import { MovePopualritySettings } from "@/lib/types/types";
 import { useState } from "react";
-import { MoveHintProvider } from "../board/MoveHint";
+import { MoveHintProvider, useShowReply } from "../board/MoveHint";
 import AppHeader from "../ui/AppHeader";
 import styles from "./Repertoire.module.scss";
 import HolesAnalysis from "./analysis/HolesAnalysis";
@@ -26,10 +26,16 @@ const RepertoireWithProviders = ({
     repertoireId,
     repertoireData,
     isPublic = false,
+    startLine,
+    reply,
 }: {
     repertoireId: string;
     repertoireData: DbRepertoire;
     isPublic?: boolean;
+    /** The position to open, as UCI moves separated by commas */
+    startLine?: string;
+    /** A move to point out in that position, in UCI notation */
+    reply?: string;
 }) => {
     return (
         <ConfirmProvider>
@@ -37,13 +43,14 @@ const RepertoireWithProviders = ({
                 repertoireData={repertoireData}
                 repertoireId={repertoireId}
             >
-                <PositionProvider>
+                <PositionProvider startLine={startLine}>
                     <StockfishProvider>
                         <MoveHintProvider>
                             <DrawingsProvider>
                                 <Repertoire
                                     name={repertoireData.name}
                                     isPublic={isPublic}
+                                    reply={reply}
                                 />
                             </DrawingsProvider>
                         </MoveHintProvider>
@@ -57,10 +64,13 @@ const RepertoireWithProviders = ({
 const Repertoire = ({
     name,
     isPublic,
+    reply,
 }: {
     name?: string;
     isPublic?: boolean;
+    reply?: string;
 }) => {
+    useShowReply(reply);
     const { timeControls, ratings, color } = useRepertoire();
 
     const [settings, setSettings] = useState<MovePopualritySettings>({

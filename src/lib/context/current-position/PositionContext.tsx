@@ -23,26 +23,46 @@ const getLongestLine = (root: MovesTreeNode) => {
     return last;
 };
 
-const getTree = (paths: Line[]) => {
+/** The position after a line, or as much of it as the tree has. */
+const followLine = (root: MovesTreeNode, line: string) => {
+    let node = root;
+    for (const uci of line.split(",")) {
+        const next = node.children.find((child) => child.getUci() === uci);
+        if (!next) break;
+        node = next;
+    }
+    return node;
+};
+
+const getTree = (paths: Line[], startLine?: string) => {
     const root = trees.get(paths) ?? mergePathsIntoTree(paths)[0];
     trees.set(paths, root);
-    return [root, getLongestLine(root)];
+    return [
+        root,
+        startLine ? followLine(root, startLine) : getLongestLine(root),
+    ];
 };
 
 export const PositionProvider = ({
     children,
     puzzle,
+    startLine,
 }: {
     children: ReactNode;
     puzzle?: Puzzle;
+    /** The position to start in, as UCI moves separated by commas */
+    startLine?: string;
 }) => {
     const { paths } = useRepertoire();
 
     // Moves are added to this tree in place, so it has to stay the same object
     // for as long as the repertoire or the puzzle does
     const [root, startingNode] = useMemo(
-        () => (puzzle ? [puzzle.root, puzzle.startingNode] : getTree(paths)),
-        [paths, puzzle]
+        () =>
+            puzzle
+                ? [puzzle.root, puzzle.startingNode]
+                : getTree(paths, startLine),
+        [paths, puzzle, startLine]
     );
 
     const [currentNode, setCurrentNode] = useState(startingNode);

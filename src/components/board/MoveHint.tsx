@@ -3,7 +3,9 @@
 import { Arrow } from "@/components/board/Arrows";
 import { parseMove } from "@/components/utils/chessAlgebraicNotation";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { PiecePosition } from "@/lib/types/types";
+import { fileAndRankToPosition } from "@/lib/utils";
 import {
     ComponentProps,
     createContext,
@@ -27,14 +29,24 @@ const MoveHintContext = createContext<{
     setHint: (hint: MoveHint | null) => void;
     gaps: Gap[];
     setGaps: (gaps: Gap[]) => void;
-}>({ hint: null, setHint: () => {}, gaps: [], setGaps: () => {} });
+    reply: MoveHint | null;
+    setReply: (reply: MoveHint | null) => void;
+}>({
+    hint: null,
+    setHint: () => {},
+    gaps: [],
+    setGaps: () => {},
+    reply: null,
+    setReply: () => {},
+});
 
 export const MoveHintProvider = ({ children }: { children: ReactNode }) => {
     const [hint, setHint] = useState<MoveHint | null>(null);
     const [gaps, setGaps] = useState<Gap[]>([]);
+    const [reply, setReply] = useState<MoveHint | null>(null);
     const value = useMemo(
-        () => ({ hint, setHint, gaps, setGaps }),
-        [hint, gaps]
+        () => ({ hint, setHint, gaps, setGaps, reply, setReply }),
+        [hint, gaps, reply]
     );
 
     return (
@@ -52,7 +64,7 @@ export const isSameMove = (a: Arrow, b: Arrow) =>
  * Without `withMoves`, only the last one.
  */
 export const useArrows = (node: MovesTreeNode, withMoves = true): Arrow[] => {
-    const { hint, gaps } = useContext(MoveHintContext);
+    const { hint, gaps, reply } = useContext(MoveHintContext);
 
     const arrows: Arrow[] = withMoves
         ? node.children.map(({ from, to }) => ({ from, to, tone: "prep" }))
@@ -67,6 +79,9 @@ export const useArrows = (node: MovesTreeNode, withMoves = true): Arrow[] => {
         if (gap.node !== node) continue;
         const [from, to] = parseMove(gap.san, node);
         addNew({ from, to, tone: "gap" });
+    }
+    if (withMoves && reply?.node === node) {
+        addNew({ from: reply.from, to: reply.to, tone: "gap" });
     }
     if (hint?.node === node) {
         addNew({ from: hint.from, to: hint.to, tone: "hint" });
@@ -115,4 +130,21 @@ export const useShowGaps = (gaps: Gap[] | undefined) => {
         setGaps(gaps ?? []);
         return () => setGaps([]);
     }, [gaps, setGaps]);
+};
+
+/** Draws a reply without an answer in the position the page opened with. */
+export const useShowReply = (uci: string | undefined) => {
+    const { setReply } = useContext(MoveHintContext);
+    const { currentNode } = usePosition();
+    const [node] = useState(currentNode);
+
+    useEffect(() => {
+        if (!uci) return;
+        setReply({
+            node,
+            from: fileAndRankToPosition(uci.slice(0, 2)),
+            to: fileAndRankToPosition(uci.slice(2, 4)),
+        });
+        return () => setReply(null);
+    }, [uci, node, setReply]);
 };

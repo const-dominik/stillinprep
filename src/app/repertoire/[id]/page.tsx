@@ -2,10 +2,14 @@ import Repertoire from "@/components/repertoire/Repertoire";
 import { SmallInfoPage } from "@/components/utils/Utils";
 import { getRepertoire } from "@/lib/actions/repertoire";
 import { protectRoute } from "@/lib/auth";
+import { PositionParams } from "@/lib/schema";
 import type { Metadata } from "next";
 import { cache } from "react";
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+    params: Promise<{ id: string }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 const loadRepertoire = cache(getRepertoire);
 
@@ -20,7 +24,7 @@ export const generateMetadata = async ({
     };
 };
 
-const Page = async ({ params }: Props) => {
+const Page = async ({ params, searchParams }: Props) => {
     await protectRoute();
 
     const { id } = await params;
@@ -34,8 +38,12 @@ const Page = async ({ params }: Props) => {
         );
     }
 
+    const { line, reply } = PositionParams.parse(await searchParams);
+
     return (
         <Repertoire
+            startLine={line}
+            reply={reply}
             repertoireId={id}
             repertoireData={response.value}
             isPublic={!response.value.canEdit}

@@ -345,10 +345,7 @@ export const moveToMoveHistory = (
     const moves = [];
 
     while (move.piece !== Pieces.EMPTY) {
-        const promotedTo = move.promotedTo();
-        moves.push(
-            `${positionToAlgebraicNotation(move.from)}${positionToAlgebraicNotation(move.to)}${promotedTo ? promotedTo[1].toLowerCase() : ""}`
-        );
+        moves.push(move.getUci());
         move = move.parent;
     }
 

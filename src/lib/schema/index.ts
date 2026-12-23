@@ -33,6 +33,21 @@ export const LineArgs = z.object({
         .max(400),
 });
 
+/** Address of a position: /repertoire/id?line=e2e4,e7e5&reply=g1f3 */
+export const PositionParams = z.object({
+    line: z
+        .string()
+        .max(2000)
+        .regex(/^[a-h][1-8][a-h][1-8][qrbn]?(,[a-h][1-8][a-h][1-8][qrbn]?)*$/)
+        .optional()
+        .catch(undefined),
+    reply: z
+        .string()
+        .regex(/^[a-h][1-8][a-h][1-8][qrbn]?$/)
+        .optional()
+        .catch(undefined),
+});
+
 export const DrawingArgs = z.object({
     repertoireId: IdSchema,
     // the first four fields of a FEN
@@ -206,6 +221,13 @@ export const OwnedRepertoireData = z.object({
         })
     ),
     source: z.literal("owned"),
+});
+
+export const RepertoireLinesSchema = z.object({
+    id: z.string(),
+    name: z.string().min(1),
+    color: z.enum(["white", "black"]),
+    lines: LinesSchema,
 });
 
 export const PublicRepertoireData = z.object({

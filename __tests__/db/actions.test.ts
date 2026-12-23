@@ -13,6 +13,7 @@ import {
     createRepertoire,
     deleteRepertoire,
     getGlobalRepertoire,
+    getOwnedLines,
     getRepertoire,
     getRepertoires,
     updateRepertoireField,
@@ -236,6 +237,33 @@ describe("repertoires", () => {
         const global = await getGlobalRepertoire();
         expect(global.success && global.value!.white).toHaveLength(2);
         expect(global.success && global.value!.black).toEqual([]);
+    });
+
+    it("loads the lines of owned repertoires, including empty ones", async () => {
+        await createUser("other");
+        await addMove(await newRepertoire(), ["d2d4"]);
+
+        await createUser("dana");
+        const [white, empty] = [
+            await newRepertoire(),
+            await newRepertoire("black"),
+        ];
+        await addMove(white, ["e2e4"]);
+        await addMove(white, ["e2e4", "e7e5"]);
+        await addMove(white, ["e2e4", "c7c5"]);
+
+        const response = await getOwnedLines();
+        const repertoires = response.success ? response.value! : [];
+        const find = (id: string) =>
+            repertoires.find((repertoire) => repertoire.id === id)!;
+
+        expect(repertoires).toHaveLength(2);
+        expect(find(white)).toMatchObject({ name: "Test", color: "white" });
+        expect(find(white).lines.map((line) => line.length)).toEqual([2, 2]);
+        expect(find(empty)).toMatchObject({ color: "black", lines: [] });
+
+        signInAs(null);
+        expect((await getOwnedLines()).success).toBe(false);
     });
 
     it("rejects illegal moves", async () => {
