@@ -1,14 +1,19 @@
 import ui from "@/components/ui/ui.module.scss";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useDrawings } from "@/lib/context/drawings/DrawingsContext";
-import styles from "./styles/DrawTools.module.scss";
+import { useMoveArrowsSetting } from "@/lib/hooks/useMoveArrowsSetting";
+import { LuEye, LuEyeOff, LuPencil } from "react-icons/lu";
+import styles from "./styles/BoardTools.module.scss";
 
-const DrawTools = () => {
+const BoardTools = () => {
     const { currentNode } = usePosition();
     const drawings = useDrawings();
+    const { isShown, toggle } = useMoveArrowsSetting();
     if (!drawings) return null;
 
     const { getShapes, clear, isDrawMode, setIsDrawMode } = drawings;
+    const areArrowsShown = isShown !== false;
+    const ArrowsIcon = areArrowsShown ? LuEye : LuEyeOff;
 
     return (
         <>
@@ -16,11 +21,22 @@ const DrawTools = () => {
                 <button
                     type="button"
                     className={styles.clear}
+                    aria-label="Clear drawing"
                     onClick={() => clear(currentNode)}
                 >
-                    Clear drawing
+                    Clear
                 </button>
             )}
+            <button
+                type="button"
+                className={ui["icon-button"]}
+                aria-label="Arrows for saved moves and gaps"
+                aria-pressed={areArrowsShown}
+                title={`${areArrowsShown ? "Hide" : "Show"} the arrows for saved moves and gaps`}
+                onClick={toggle}
+            >
+                <ArrowsIcon aria-hidden="true" />
+            </button>
             <button
                 type="button"
                 className={`${ui["icon-button"]} ${styles.draw}`}
@@ -29,21 +45,10 @@ const DrawTools = () => {
                 title="Draw arrows and circles (or drag with the right mouse button)"
                 onClick={() => setIsDrawMode(!isDrawMode)}
             >
-                <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                >
-                    <path d="M2.5 13.5l.7-3L10.7 3a1.2 1.2 0 0 1 1.7 0l.6.6a1.2 1.2 0 0 1 0 1.7l-7.5 7.5-3 .7zM9.3 4.4l2.3 2.3" />
-                </svg>
+                <LuPencil aria-hidden="true" />
             </button>
         </>
     );
 };
 
-export default DrawTools;
+export default BoardTools;

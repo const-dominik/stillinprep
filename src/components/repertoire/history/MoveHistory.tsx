@@ -4,7 +4,7 @@ import ui from "@/components/ui/ui.module.scss";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useDrawings } from "@/lib/context/drawings/DrawingsContext";
-import DrawTools from "./DrawTools";
+import BoardTools from "./BoardTools";
 import { getGroupedMoves } from "./logic";
 import Move from "./Move";
 import SavedLines from "./SavedLines";
@@ -35,7 +35,7 @@ const MoveHistory = (
             <div className={ui["panel-header"]}>
                 <h2 className={ui["panel-title"]}>Moves</h2>
                 <div className={styles.tools}>
-                    {mode !== "puzzle" && <DrawTools />}
+                    {mode !== "puzzle" && <BoardTools />}
                     <TreeNavigator />
                 </div>
             </div>

@@ -16,9 +16,15 @@ const gaps: Gap[] = [
     { node: e4.parent, san: "d4" },
 ];
 
-const Arrows = ({ node }: { node: MovesTreeNode }) => (
+const Arrows = ({
+    node,
+    withMoves,
+}: {
+    node: MovesTreeNode;
+    withMoves?: boolean;
+}) => (
     <output>
-        {useArrows(node)
+        {useArrows(node, withMoves)
             .map(({ tone, to }) => `${tone} ${to}`)
             .join(" | ")}
     </output>
@@ -40,6 +46,22 @@ describe("Move arrows", () => {
         expect(screen.getByRole("status")).toHaveTextContent(
             "prep 3,4 | gap 3,2"
         );
+    });
+
+    it("shows only the move pointed at when the others are hidden", () => {
+        render(
+            <MoveHintProvider>
+                <Gaps />
+                <HintButton node={e4} san="Nf6">
+                    Nf6
+                </HintButton>
+                <Arrows node={e4} withMoves={false} />
+            </MoveHintProvider>
+        );
+        expect(screen.getByRole("status")).toBeEmptyDOMElement();
+
+        fireEvent.focus(screen.getByRole("button"));
+        expect(screen.getByRole("status")).toHaveTextContent("hint 2,5");
     });
 
     it("shows a move while its button is focused", () => {

@@ -47,22 +47,23 @@ export const MoveHintProvider = ({ children }: { children: ReactNode }) => {
 export const isSameMove = (a: Arrow, b: Arrow) =>
     `${a.from}|${a.to}` === `${b.from}|${b.to}`;
 
-/** The arrows for a position: prepared moves, gaps, and the move pointed at. */
-export const useArrows = (node: MovesTreeNode): Arrow[] => {
+/**
+ * The arrows for a position: prepared moves, gaps, and the move pointed at.
+ * Without `withMoves`, only the last one.
+ */
+export const useArrows = (node: MovesTreeNode, withMoves = true): Arrow[] => {
     const { hint, gaps } = useContext(MoveHintContext);
 
-    const arrows: Arrow[] = node.children.map(({ from, to }) => ({
-        from,
-        to,
-        tone: "prep",
-    }));
+    const arrows: Arrow[] = withMoves
+        ? node.children.map(({ from, to }) => ({ from, to, tone: "prep" }))
+        : [];
     const addNew = (arrow: Arrow) => {
         if (!arrows.some((other) => isSameMove(other, arrow))) {
             arrows.push(arrow);
         }
     };
 
-    for (const gap of gaps) {
+    for (const gap of withMoves ? gaps : []) {
         if (gap.node !== node) continue;
         const [from, to] = parseMove(gap.san, node);
         addNew({ from, to, tone: "gap" });

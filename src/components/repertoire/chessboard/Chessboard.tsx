@@ -15,6 +15,7 @@ import Image from "next/image";
 import styles from "./styles/Chessboard.module.scss";
 
 import { usePosition } from "@/lib/context/current-position/PositionContext";
+import { useMoveArrowsSetting } from "@/lib/hooks/useMoveArrowsSetting";
 import { Pieces, Puzzle, PuzzleFeedback } from "@/lib/types/types";
 import { pieceAssets } from "@/lib/utils";
 import { useId, useRef, useState } from "react";
@@ -53,7 +54,8 @@ const Chessboard = ({
 
     const [draggedPiece, setDraggedPiece] = useState<Pieces | null>(null);
     const { currentNode, lastNode } = usePosition();
-    const moveArrows = useArrows(currentNode);
+    const { isShown } = useMoveArrowsSetting();
+    const moveArrows = useArrows(currentNode, isShown === true);
     const drawing = useDrawing(currentNode, color === "black");
     // the arrows would give the puzzle away
     const arrows = mode === "puzzle" ? [] : moveArrows;
