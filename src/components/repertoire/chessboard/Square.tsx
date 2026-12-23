@@ -1,5 +1,7 @@
 "use client";
 
+import slideStyles from "@/components/board/slide.module.scss";
+import { getSlideStyle, Slide } from "@/components/board/slides";
 import { Pieces, Player } from "@/lib/types/types";
 import {
     getCurrentPlayerPieces,
@@ -41,6 +43,7 @@ type SquareProps = {
     currentPlayer: Player;
     flipped?: boolean;
     isLastMove?: boolean;
+    slide?: Slide;
     onMouseDown: (x: number, y: number) => void;
 };
 
@@ -56,6 +59,7 @@ const Square = ({
     currentPlayer,
     flipped = false,
     isLastMove = false,
+    slide,
     onMouseDown,
 }: SquareProps) => {
     const isDark = (x + y) % 2 === 1;
@@ -85,6 +89,8 @@ const Square = ({
     );
 
     if (isLastMove && !isSelected) classes.push(styles["last-move"]);
+
+    if (slide) classes.push(styles.sliding);
 
     const isActionable = promoting
         ? isChoosable
@@ -132,7 +138,16 @@ const Square = ({
                     style={{ opacity: isDragging ? 0.5 : 1 }}
                     {...listeners}
                 >
-                    <div className={styles["piece-wrapper"]}>
+                    <div
+                        // a new key, so the same square can slide again
+                        key={slide ? `${slide.from}` : "still"}
+                        className={
+                            slide
+                                ? `${styles["piece-wrapper"]} ${slideStyles.slide}`
+                                : styles["piece-wrapper"]
+                        }
+                        style={slide && getSlideStyle(slide, flipped)}
+                    >
                         <Image
                             src={pieceAssets[piece]}
                             alt={`${pieceName} on ${squareName}`}

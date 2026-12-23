@@ -19,6 +19,7 @@ const PuzzleInfo = ({
     puzzle,
     autoSkip,
     setAutoSkip,
+    streak,
     nextPuzzle,
     retry,
     waiting,
@@ -29,6 +30,7 @@ const PuzzleInfo = ({
     puzzle: Puzzle | null;
     autoSkip: boolean;
     setAutoSkip: Dispatch<SetStateAction<boolean>>;
+    streak: number;
     nextPuzzle: () => void;
     retry: () => void;
     waiting: boolean;
@@ -62,6 +64,12 @@ const PuzzleInfo = ({
                     />
                     {puzzle.color === "white" ? "White" : "Black"} to move
                 </h2>
+            )}
+            {hasLines && streak > 1 && (
+                <p className={styles.streak}>
+                    {/* a new key replays the animation when the number grows */}
+                    <strong key={streak}>{streak}</strong> in a row
+                </p>
             )}
             <p
                 className={`${styles.feedback} ${isPlaying ? (styles[feedback] ?? "") : ""}`}

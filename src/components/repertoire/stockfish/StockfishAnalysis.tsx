@@ -1,5 +1,6 @@
 "use client";
 
+import { HintButton } from "@/components/board/MoveHint";
 import ui from "@/components/ui/ui.module.scss";
 import { updateRepertoireField } from "@/lib/actions/repertoire";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
@@ -43,8 +44,9 @@ const StockfishAnalysis = () => {
                     );
                     return (
                         <li key={index}>
-                            <button
-                                type="button"
+                            <HintButton
+                                node={currentNode}
+                                san={san}
                                 className={styles["stockfish-line"]}
                                 onClick={() =>
                                     setLineOnClick(
@@ -67,7 +69,7 @@ const StockfishAnalysis = () => {
                                         analysisNode.line.score!
                                     )}
                                 </span>
-                            </button>
+                            </HintButton>
                         </li>
                     );
                 })}

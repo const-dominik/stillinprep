@@ -20,6 +20,7 @@ import { auth, getActiveUser } from "@/lib/auth";
 import { readQuery, writeQuery } from "@/lib/neo4j";
 import { authAdapter } from "@/lib/server/auth-adapter";
 import { sendMail } from "@/lib/server/mail";
+import { getRepertoirePreviews } from "@/lib/server/previews";
 import { findSessionUser, verifyCredentials } from "@/lib/server/users";
 import neo4j from "neo4j-driver";
 
@@ -307,6 +308,30 @@ describe("repertoires", () => {
         ]);
         await deleteRepertoire(id);
         expect((await getRepertoire(id)).success).toBe(false);
+    });
+
+    it("previews the first moves of one line per repertoire", async () => {
+        await createUser("erin");
+        const [long, branched, empty] = [
+            await newRepertoire(),
+            await newRepertoire("black"),
+            await newRepertoire(),
+        ];
+        const line = "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3".split(" ");
+        for (let i = 1; i <= line.length; i++) {
+            await addMove(long, line.slice(0, i));
+        }
+        await addMove(branched, ["d2d4"]);
+        await addMove(branched, ["c2c4"]);
+
+        const previews = await getRepertoirePreviews([long, branched, empty]);
+
+        expect(Object.keys(previews).sort()).toEqual([long, branched].sort());
+        expect(previews[long]).toEqual({
+            fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R",
+            moves: "1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.c3 Nf6",
+        });
+        expect(["1.d4", "1.c4"]).toContain(previews[branched].moves);
     });
 
     it("only updates known fields with valid values", async () => {

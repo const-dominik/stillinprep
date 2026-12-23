@@ -206,3 +206,6 @@ export type SessionUser = {
     hasPassword: boolean;
     isVerified: boolean;
 };
+
+/** By repertoire id. Repertoires without moves aren't in it. */
+export type RepertoirePreviews = Record<string, { fen: string; moves: string }>;

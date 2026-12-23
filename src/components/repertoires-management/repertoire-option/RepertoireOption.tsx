@@ -3,8 +3,7 @@ import { Repertoire } from "@/lib/types/types";
 import Link from "next/link";
 import { MouseEvent } from "react";
 import { LuSettings } from "react-icons/lu";
-import ColorPiece from "../lists/ColorPiece";
-import listStyles from "../lists/styles.module.scss";
+import { RepertoireMoves, RepertoirePicture } from "../lists/RepertoirePicture";
 import styles from "./styles/RepertoireOption.module.scss";
 
 const getSharingInfo = ({ visibility, hasAccess }: Repertoire) => {
@@ -23,6 +22,7 @@ const RepertoireOption = ({
     creatingRepertoire: string;
 }) => {
     const { id, name, color } = repertoire;
+    const sharingInfo = getSharingInfo(repertoire);
 
     // the page is about to move to the repertoire being created
     const handleLinkClick = (e: MouseEvent) => {
@@ -30,20 +30,23 @@ const RepertoireOption = ({
     };
 
     return (
-        <li className={listStyles.row}>
-            <span className={listStyles.piece}>
-                <ColorPiece color={color} />
-            </span>
-            <Link
-                href={`/repertoire/${id}`}
-                className={listStyles.link}
-                onClick={handleLinkClick}
-            >
-                {name}
-            </Link>
-            <span className={listStyles.meta}>
-                {getSharingInfo(repertoire)}
-            </span>
+        <li className={styles.tile}>
+            <div className={styles.picture}>
+                <RepertoirePicture id={id} color={color} />
+            </div>
+            <div>
+                <Link
+                    href={`/repertoire/${id}`}
+                    className={styles.link}
+                    onClick={handleLinkClick}
+                >
+                    {name}
+                </Link>
+                <p className={styles.moves}>
+                    <RepertoireMoves id={id} emptyText="No moves yet" />
+                </p>
+                {sharingInfo && <p className={styles.sharing}>{sharingInfo}</p>}
+            </div>
             <button
                 type="button"
                 className={`${ui["icon-button"]} ${styles.settings}`}

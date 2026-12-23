@@ -1,5 +1,7 @@
 "use client";
 
+import Arrows from "@/components/board/Arrows";
+import { useArrows } from "@/components/board/MoveHint";
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import {
     closestCenter,
@@ -15,8 +17,17 @@ import styles from "./styles/Chessboard.module.scss";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { Pieces, Puzzle, PuzzleFeedback } from "@/lib/types/types";
 import { pieceAssets } from "@/lib/utils";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useChessboard } from "./logic/useChessboard";
+
+/** Says no, every time: the message alone looks the same twice in a row. */
+const shake = (element: HTMLElement | null) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    element?.animate(
+        [0, -6, 5, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })),
+        { duration: 260, easing: "ease-out" }
+    );
+};
 
 const Chessboard = ({
     mode,
@@ -29,16 +40,22 @@ const Chessboard = ({
     puzzleTree?: Puzzle;
     feedback?: PuzzleFeedback;
 }) => {
-    const {
-        board,
-        color,
-        renderSquare,
-        changeSelectedPiece,
-        handleSquareClick,
-    } = useChessboard(mode, feedbackFunction, puzzleTree, feedback);
+    const boardRef = useRef<HTMLDivElement>(null);
+
+    const handleFeedback = (status: PuzzleFeedback, nodeId?: string) => {
+        if (status === "wrong") shake(boardRef.current);
+        feedbackFunction?.(status, nodeId);
+    };
+
+    const { board, color, renderSquare, changeSelectedPiece, handleDrop } =
+        useChessboard(mode, handleFeedback, puzzleTree, feedback);
 
     const [draggedPiece, setDraggedPiece] = useState<Pieces | null>(null);
     const { currentNode, lastNode } = usePosition();
+    const moveArrows = useArrows(currentNode);
+    // the arrows would give the puzzle away
+    const arrows = mode === "puzzle" ? [] : moveArrows;
+
     const handleDragStart = (e: DragStartEvent) => {
         if (
             feedback &&
@@ -61,7 +78,7 @@ const Chessboard = ({
         const data = e.over?.data.current;
         if (!data) return;
 
-        handleSquareClick(data.toX, data.toY);
+        handleDrop(data.toX, data.toY);
         changeSelectedPiece(null);
     };
 
@@ -78,7 +95,14 @@ const Chessboard = ({
             onDragCancel={() => setDraggedPiece(null)}
             collisionDetection={closestCenter}
         >
-            <div className={styles.board}>
+            <div
+                ref={boardRef}
+                className={
+                    feedback === "correct"
+                        ? `${styles.board} ${styles.solved}`
+                        : styles.board
+                }
+            >
                 {board.map((row, rowIndex) => {
                     const y = color === "black" ? 7 - rowIndex : rowIndex;
                     return (
@@ -91,6 +115,7 @@ const Chessboard = ({
                         </div>
                     );
                 })}
+                <Arrows arrows={arrows} flipped={color === "black"} />
             </div>
             <DragOverlay
                 adjustScale={false}

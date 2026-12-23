@@ -1,0 +1,40 @@
+.board {
+    // cqw is a hundredth of the board's own width
+    --sq: 12.5cqw;
+
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: conic-gradient(
+            var(--square-dark) 25%,
+            var(--square-light) 0 50%,
+            var(--square-dark) 0 75%,
+            var(--square-light) 0
+        )
+        0 0 / 25% 25%;
+    overflow: hidden;
+}
+
+.last,
+.piece {
+    position: absolute;
+    width: 12.5%;
+    height: 12.5%;
+}
+
+.last {
+    background: var(--square-last);
+}
+
+.sliding {
+    z-index: 1;
+}
+
+.piece img {
+    display: block;
+    width: 80%;
+    height: 80%;
+    margin: 10%;
+}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import ColorPiece from "./ColorPiece";
+import { RepertoireMoves, RepertoirePicture } from "./RepertoirePicture";
 import styles from "./styles.module.scss";
 
 const ListElement = ({
@@ -16,12 +16,17 @@ const ListElement = ({
     accessMode?: "readonly" | "edit";
 }) => (
     <li className={styles.row}>
-        <span className={styles.piece}>
-            <ColorPiece color={color} />
-        </span>
-        <Link href={`/repertoire/${id}`} className={styles.link}>
-            {name}
-        </Link>
+        <div className={styles.picture}>
+            <RepertoirePicture id={id} color={color} />
+        </div>
+        <div className={styles.name}>
+            <Link href={`/repertoire/${id}`} className={styles.link}>
+                {name}
+            </Link>
+            <p className={styles.moves}>
+                <RepertoireMoves id={id} />
+            </p>
+        </div>
         <span className={styles.meta}>
             <span>{owner}</span>
             {accessMode && (

@@ -4,7 +4,8 @@ import { ConfirmProvider } from "@/lib/context/confirm/ConfirmContext";
 import { PositionProvider } from "@/lib/context/current-position/PositionContext";
 import { RepertoireProvider } from "@/lib/context/repertoire/RepertoireContext";
 import { DbGlobalRepertoire, DbRepertoires } from "@/lib/types/backend-types";
-import { SpacedPuzzleData } from "@/lib/types/types";
+import { PuzzleFeedback, SpacedPuzzleData } from "@/lib/types/types";
+import { useState } from "react";
 import Chessboard from "../repertoire/chessboard/Chessboard";
 import MoveHistory from "../repertoire/history/MoveHistory";
 import AppHeader from "../ui/AppHeader";
@@ -54,6 +55,21 @@ const PuzzlePage = ({
 
     const puzzle = currentPuzzle || basePuzzle;
 
+    const [streak, setStreak] = useState(0);
+    const [hasMissed, setHasMissed] = useState(false);
+
+    const countFeedback = (status: PuzzleFeedback, nodeId?: string) => {
+        if (status === "wrong") {
+            setStreak(0);
+            setHasMissed(true);
+        }
+        if (status === "correct") {
+            if (!hasMissed) setStreak((solved) => solved + 1);
+            setHasMissed(false);
+        }
+        handleFeedback(status, nodeId);
+    };
+
     return (
         <ConfirmProvider>
             <RepertoireProvider
@@ -69,7 +85,7 @@ const PuzzlePage = ({
                             <Chessboard
                                 mode="puzzle"
                                 puzzleTree={puzzle}
-                                feedbackFunction={handleFeedback}
+                                feedbackFunction={countFeedback}
                                 feedback={feedback}
                             />
                         </div>
@@ -79,6 +95,7 @@ const PuzzlePage = ({
                                 feedback={feedback}
                                 autoSkip={autoSkip}
                                 setAutoSkip={setAutoSkip}
+                                streak={streak}
                                 nextPuzzle={nextPuzzle}
                                 retry={retry}
                                 waiting={loading || puzzlesNotLoaded}

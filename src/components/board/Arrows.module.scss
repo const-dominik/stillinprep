@@ -1,0 +1,24 @@
+.arrows {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.arrow {
+    opacity: 0.8;
+}
+
+.prep {
+    fill: var(--arrow-prep);
+}
+
+.gap {
+    fill: var(--arrow-gap);
+}
+
+.hint {
+    fill: var(--arrow-hint);
+}

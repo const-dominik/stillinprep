@@ -51,6 +51,11 @@
     background-image: linear-gradient(var(--square-last), var(--square-last));
 }
 
+// over the squares it crosses
+.sliding {
+    z-index: 1;
+}
+
 .overlay {
     position: absolute;
     inset: 0;

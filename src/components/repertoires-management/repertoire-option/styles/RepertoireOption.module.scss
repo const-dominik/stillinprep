@@ -1,5 +1,61 @@
-// above the row's link, which covers the whole row
+.tile {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 0.5rem 0.25rem;
+}
+
+.picture {
+    grid-column: 1 / -1;
+    border-radius: 4px;
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+    transition: outline-color 120ms;
+}
+
+.tile:hover .picture {
+    outline-color: var(--line-strong);
+}
+
+.tile:has(.link:focus-visible) .picture {
+    outline-color: var(--prep);
+}
+
+.link {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    // the whole tile opens the repertoire
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    &:focus-visible {
+        outline: none;
+    }
+}
+
+.moves {
+    margin-top: 0.125rem;
+    color: var(--text-secondary);
+    font-family: var(--font-notation);
+    font-size: 0.75rem;
+}
+
+.sharing {
+    margin-top: 0.25rem;
+    color: var(--text-secondary);
+    font-size: 0.8125rem;
+}
+
+// above the link, which covers the whole tile
 .settings {
     position: relative;
-    margin-right: 0.25rem;
+    margin-top: -0.25rem;
 }

@@ -1,3 +1,4 @@
+import { HintButton } from "@/components/board/MoveHint";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
 import { LichessPopularMove } from "@/lib/types/types";
@@ -27,8 +28,9 @@ const MoveItem = ({
 
     return (
         <li>
-            <button
-                type="button"
+            <HintButton
+                node={currentNode}
+                san={move.san}
                 className={styles["popular-move"]}
                 onClick={() =>
                     setLineOnClick(
@@ -53,7 +55,7 @@ const MoveItem = ({
                 <span className={styles.games}>
                     {new Intl.NumberFormat("en-US").format(totalGamesForMove)}
                 </span>
-            </button>
+            </HintButton>
         </li>
     );
 };

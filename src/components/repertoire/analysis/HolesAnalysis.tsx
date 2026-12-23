@@ -1,3 +1,4 @@
+import { useShowGaps } from "@/components/board/MoveHint";
 import ui from "@/components/ui/ui.module.scss";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
@@ -32,11 +33,20 @@ const HolesAnalysis = ({ settings }: { settings: MovePopualritySettings }) => {
                 },
                 signal
             );
-            return { hasMoves, ...feedback };
+            return {
+                hasMoves,
+                ...feedback,
+                gaps: feedback.lines.map(({ fromNode, move }) => ({
+                    node: fromNode,
+                    san: move,
+                })),
+            };
         },
         [color, analysisNode, timeControls, ratings]
     );
     const { data, status, retry } = useDebouncedRequest(loadLines, 500);
+
+    useShowGaps(data?.gaps);
 
     const onClick = () => {
         setAnalysisNode(currentNode);

@@ -1,7 +1,7 @@
 import Logo from "@/components/ui/Logo";
 import ui from "@/components/ui/ui.module.scss";
 import Link from "next/link";
-import EditorExample from "./EditorExample";
+import Demo from "./Demo";
 import styles from "./LandingPage.module.scss";
 
 const LandingPage = () => {
@@ -14,16 +14,17 @@ const LandingPage = () => {
                 </Link>
             </header>
             <main>
-                <div className={styles.hero}>
+                <Demo>
                     <div className={styles.pitch}>
                         <h1>
-                            Find the holes in your openings before your
+                            Find the holes in your chess openings before your
                             opponents do
                         </h1>
                         <p>
-                            Save the lines you play. Still in Prep shows which
-                            common replies you have no answer to, then drills
-                            you on the ones you do. It&apos;s free.
+                            Still in Prep is a free chess opening trainer. Save
+                            the lines you play, and it shows which common
+                            replies you have no answer to, then drills you on
+                            the ones you do.
                         </p>
                         <Link
                             href="/register"
@@ -33,29 +34,24 @@ const LandingPage = () => {
                             Create an account
                         </Link>
                     </div>
-                    <EditorExample />
-                </div>
-                <dl className={styles.features}>
+                </Demo>
+                <dl className={styles.questions}>
                     <div>
-                        <dt>Games at your level</dt>
+                        <dt>What is an opening repertoire?</dt>
                         <dd>
-                            See what people play in every position and how it
-                            scores, filtered by rating and time control. Or
-                            switch to master games.
+                            The moves you plan to play at the start of a chess
+                            game, with an answer ready for what your opponent
+                            might do. You keep one for each opening, as White or
+                            as Black.
                         </dd>
                     </div>
                     <div>
-                        <dt>Stockfish in the browser</dt>
+                        <dt>How does it find the holes?</dt>
                         <dd>
-                            The engine&apos;s three best moves for the position
-                            on the board, at the depth you set.
-                        </dd>
-                    </div>
-                    <div>
-                        <dt>Puzzles from your own lines</dt>
-                        <dd>
-                            Play the move you prepared. Spaced repetition brings
-                            back the ones you missed.
+                            It compares your saved lines with games played on
+                            Lichess, at the ratings and time controls you
+                            choose, and lists the most common replies you
+                            haven&apos;t prepared for.
                         </dd>
                     </div>
                 </dl>

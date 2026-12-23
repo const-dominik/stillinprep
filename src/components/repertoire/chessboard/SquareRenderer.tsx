@@ -1,3 +1,4 @@
+import { findSlide, Slide } from "@/components/board/slides";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { PendingPromotion, Pieces, SelectedPieceData } from "@/lib/types/types";
 import { getOppositePlayer, includesMove } from "@/lib/utils";
@@ -14,6 +15,7 @@ type SquareRendererProps = {
     onPromotion: (p: Pieces) => void;
     isCheck: boolean;
     flipped: boolean;
+    slides: Slide[];
 };
 
 export const SquareRenderer = ({
@@ -26,6 +28,7 @@ export const SquareRenderer = ({
     onPromotion,
     isCheck,
     flipped,
+    slides,
 }: SquareRendererProps) => {
     const key = `${x}${y}`;
     const board = currentNode.board;
@@ -89,6 +92,7 @@ export const SquareRenderer = ({
             currentPlayer={currentPlayer}
             flipped={flipped}
             isLastMove={isLastMove}
+            slide={findSlide(slides, y, x)}
         />
     );
 };

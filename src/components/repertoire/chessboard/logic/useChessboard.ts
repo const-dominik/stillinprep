@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { getSlides, Slide } from "@/components/board/slides";
 import {
     getBoardAfterMove,
     getLegalMoves,
@@ -69,8 +70,13 @@ export const useChessboard = (
         useState<PendingPromotion | null>(null);
 
     const [previousNode, setPreviousNode] = useState(currentNode);
+    const [slides, setSlides] = useState<Slide[]>([]);
+    // A dragged piece is already where it belongs, so it doesn't slide there
+    const [wasDropped, setWasDropped] = useState(false);
     if (previousNode !== currentNode) {
         setPreviousNode(currentNode);
+        setSlides(wasDropped ? [] : getSlides(previousNode, currentNode));
+        setWasDropped(false);
         setSelectedPieceData(baseSelectedPieceData);
         setPendingPromotion(null);
     }
@@ -226,6 +232,11 @@ export const useChessboard = (
         changeSelectedPiece(null);
     };
 
+    const handleDrop = (x: number, y: number) => {
+        setWasDropped(includesMove(selectedPieceData.legalMoves, [y, x]));
+        handleSquareClick(x, y);
+    };
+
     const renderSquare = (x: number, y: number) =>
         SquareRenderer({
             x,
@@ -237,13 +248,14 @@ export const useChessboard = (
             onPromotion: handlePromotion,
             isCheck,
             flipped: color === "black",
+            slides,
         });
 
     return {
         board,
         color,
         changeSelectedPiece,
-        handleSquareClick,
+        handleDrop,
         renderSquare,
     };
 };

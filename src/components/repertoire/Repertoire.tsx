@@ -16,6 +16,7 @@ import { StockfishProvider } from "@/lib/context/stockfish/StockfishContext";
 import { DbRepertoire } from "@/lib/types/backend-types";
 import { MovePopualritySettings } from "@/lib/types/types";
 import { useState } from "react";
+import { MoveHintProvider } from "../board/MoveHint";
 import AppHeader from "../ui/AppHeader";
 import styles from "./Repertoire.module.scss";
 import HolesAnalysis from "./analysis/HolesAnalysis";
@@ -37,10 +38,12 @@ const RepertoireWithProviders = ({
             >
                 <PositionProvider>
                     <StockfishProvider>
-                        <Repertoire
-                            name={repertoireData.name}
-                            isPublic={isPublic}
-                        />
+                        <MoveHintProvider>
+                            <Repertoire
+                                name={repertoireData.name}
+                                isPublic={isPublic}
+                            />
+                        </MoveHintProvider>
                     </StockfishProvider>
                 </PositionProvider>
             </RepertoireProvider>

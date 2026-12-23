@@ -75,7 +75,7 @@ const OwnedList = ({
                 {groups.map(({ title, repertoires }) => (
                     <div className={styles.group} key={title}>
                         <h3>{title}</h3>
-                        <ul>
+                        <ul className={styles.tiles}>
                             {repertoires.map((repertoire) => (
                                 <RepertoireOption
                                     repertoire={repertoire}

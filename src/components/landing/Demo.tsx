@@ -1,0 +1,203 @@
+"use client";
+
+import { Arrow } from "@/components/board/Arrows";
+import StaticBoard from "@/components/board/StaticBoard";
+import { PrepMove } from "@/components/repertoire/InPrep";
+import ResultsRatio from "@/components/repertoire/movepopularity/ResultsRatio";
+import moveStyles from "@/components/repertoire/movepopularity/styles/MoveItem.module.scss";
+import ui from "@/components/ui/ui.module.scss";
+import { ReactNode, useEffect, useState } from "react";
+import { LuCheck } from "react-icons/lu";
+import styles from "./Demo.module.scss";
+import { AFTER_E5, AFTER_F3, AFTER_NF3, line } from "./line";
+
+const MOVE_DELAY = 260;
+const THINKING_TIME = 1600;
+
+// Lichess results after 4...e5, taken from the app
+const popularMoves = [
+    { san: "Nf3", share: "83%", games: "63,871", white: 53, black: 42 },
+    { san: "c3", share: "9%", games: "6,579", white: 34, black: 63 },
+    { san: "dxe5", share: "3%", games: "2,180", white: 34, black: 60 },
+    { san: "d5", share: "2%", games: "1,790", white: 29, black: 68 },
+    { san: "Be3", share: "1%", games: "1,147", white: 41, black: 54 },
+    { san: "Bc4", share: "1%", games: "907", white: 44, black: 52 },
+];
+
+const PopularMoves = () => (
+    <>
+        <h3 className={styles["panel-title"]}>
+            Caro-Kann Defense: Maróczy Variation
+        </h3>
+        <ul>
+            {popularMoves.map(({ san, share, games, white, black }) => (
+                <li key={san} className={moveStyles["popular-move"]}>
+                    <PrepMove san={san} inPrep={san === "Nf3"} />
+                    <span className={moveStyles.share}>{share}</span>
+                    <ResultsRatio
+                        white={white}
+                        draws={100 - white - black}
+                        black={black}
+                    />
+                    <span className={moveStyles.games}>{games}</span>
+                </li>
+            ))}
+        </ul>
+    </>
+);
+
+const replies = [
+    { san: "3...dxe4", answer: "4.fxe4" },
+    { san: "3...e6", answer: null },
+    { san: "3...g6", answer: null },
+];
+
+const Gaps = () => (
+    <>
+        <h3 className={styles["panel-title"]}>Replies to 3.f3</h3>
+        <ul>
+            {replies.map(({ san, answer }) => (
+                <li key={san} className={styles.reply}>
+                    <span>{san}</span>
+                    {answer ? (
+                        <PrepMove san={answer} inPrep />
+                    ) : (
+                        <span className={styles.gap}>No answer yet</span>
+                    )}
+                </li>
+            ))}
+        </ul>
+    </>
+);
+
+const PuzzleCard = ({ solved }: { solved: boolean }) => (
+    <div className={styles.puzzle}>
+        <h3>White to move</h3>
+        <p className={solved ? styles.solved : undefined}>
+            {solved ? (
+                <>
+                    <LuCheck aria-hidden="true" /> 5.Nf3. Correct, that&apos;s
+                    your line.
+                </>
+            ) : (
+                "What did you prepare here?"
+            )}
+        </p>
+    </div>
+);
+
+type Step = {
+    title: string;
+    text: string;
+    /** Moves played on the board when the step is reached */
+    position: number;
+    arrows: Arrow[];
+    label: string;
+};
+
+const steps: Step[] = [
+    {
+        title: "Look up any position",
+        text: "See what people at your level play and how it scores, next to Stockfish's best moves.",
+        position: AFTER_E5,
+        arrows: [{ from: [7, 6], to: [5, 5], tone: "prep" }],
+        label: "Board after 4...e5, with an arrow for the prepared move Nf3",
+    },
+    {
+        title: "Find the holes",
+        text: "Common replies you have no answer to show up in amber, so you know what to learn next.",
+        position: AFTER_F3,
+        arrows: [
+            { from: [3, 3], to: [4, 4], tone: "prep" },
+            { from: [1, 4], to: [2, 4], tone: "gap" },
+            { from: [1, 6], to: [2, 6], tone: "gap" },
+        ],
+        label: "Board after 3.f3, with arrows for one prepared reply and two gaps",
+    },
+    {
+        title: "Drill your own lines",
+        text: "Puzzles ask for the move you saved. Spaced repetition brings back the ones you missed.",
+        position: AFTER_NF3,
+        arrows: [],
+        label: "Board after 4...e5, where the prepared move Nf3 is played",
+    },
+];
+
+/** The hero of the landing page: three steps that share one board. */
+const Demo = ({ children }: { children: ReactNode }) => {
+    const [stepIndex, setStepIndex] = useState(0);
+    const [{ played, isForward }, setPlayed] = useState({
+        played: 0,
+        isForward: true,
+    });
+
+    const { position, arrows, label } = steps[stepIndex];
+    const hasArrived = played === position;
+
+    // Walks along the line, a move at a time, to the position of the step
+    useEffect(() => {
+        if (played === position) return;
+
+        const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const isSolving = played === AFTER_E5 && position === AFTER_NF3;
+        const next = played + Math.sign(position - played);
+
+        const timeout = setTimeout(
+            () =>
+                setPlayed({
+                    played:
+                        isStill && !isSolving
+                            ? Math.min(position, AFTER_E5)
+                            : next,
+                    isForward: position > played,
+                }),
+            isSolving ? THINKING_TIME : isStill ? 0 : MOVE_DELAY
+        );
+        return () => clearTimeout(timeout);
+    }, [played, position]);
+
+    const { board, move } = line[played];
+    const undone = line[played + 1]?.move;
+    const slide = isForward
+        ? move
+        : undone && { from: undone.to, to: undone.from };
+
+    return (
+        <div className={styles.hero}>
+            <div className={styles.intro}>{children}</div>
+            <ol className={styles.steps}>
+                {steps.map(({ title, text }, index) => (
+                    <li key={title}>
+                        <button
+                            type="button"
+                            className={styles.step}
+                            aria-pressed={index === stepIndex}
+                            onClick={() => setStepIndex(index)}
+                        >
+                            <strong>{title}</strong>
+                            <span>{text}</span>
+                        </button>
+                    </li>
+                ))}
+            </ol>
+            <div className={styles.example}>
+                <StaticBoard
+                    board={board}
+                    label={label}
+                    lastMove={move}
+                    slides={slide && [slide]}
+                    arrows={hasArrived ? arrows : []}
+                />
+                <div className={`${ui.panel} ${styles.panel}`}>
+                    {stepIndex === 0 && <PopularMoves />}
+                    {stepIndex === 1 && <Gaps />}
+                    {stepIndex === 2 && (
+                        <PuzzleCard solved={played === AFTER_NF3} />
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default Demo;

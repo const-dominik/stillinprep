@@ -1,4 +1,5 @@
 .board {
+    position: relative;
     flex: none;
     width: calc(8 * var(--sq));
     height: calc(8 * var(--sq));
@@ -9,4 +10,9 @@
 .row {
     display: flex;
     height: var(--sq);
+}
+
+// the move you just solved a puzzle with lights up in the repertoire's color
+.solved {
+    --square-last: rgb(47 170 146 / 75%);
 }
