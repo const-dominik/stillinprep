@@ -1,6 +1,7 @@
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { z } from "zod";
 import {
+    DrawingArgs,
     LichessMovePopularityResponse,
     LineMoveSchema,
     OwnedRepertoireData,
@@ -122,6 +123,7 @@ export type RepertoireData = {
 
 /** Arrows and circles, by the key of their position (getPositionKey). */
 export type Drawings = Record<string, string[]>;
+export type DrawingChange = z.infer<typeof DrawingArgs>["change"];
 
 export type PositionContextValue = {
     currentNode: MovesTreeNode;

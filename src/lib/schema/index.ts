@@ -40,7 +40,14 @@ export const DrawingArgs = z.object({
         .string()
         .max(90)
         .regex(/^[1-8pnbrqk/]+ [wb] [kq-]+ [a-h1-8-]+$/i),
-    shapes: z.array(z.string().regex(/^[a-h][1-8]([a-h][1-8])?$/)).max(100),
+    change: z.discriminatedUnion("type", [
+        z.object({
+            type: z.enum(["add", "remove"]),
+            // an arrow, but not from a square to itself, or a circle
+            shape: z.string().regex(/^([a-h][1-8])(?!\1)([a-h][1-8])?$/),
+        }),
+        z.object({ type: z.literal("clear") }),
+    ]),
 });
 
 export const SavedDrawings = z.array(

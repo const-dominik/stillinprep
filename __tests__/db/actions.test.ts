@@ -1,6 +1,6 @@
 import { playUciLine } from "@/components/utils/uci";
 import { completeProfile } from "@/lib/actions/completeProfile";
-import { saveDrawing } from "@/lib/actions/drawings";
+import { changeDrawing } from "@/lib/actions/drawings";
 import { addMove, manageLeaves } from "@/lib/actions/move";
 import { changePassword, resetPassword } from "@/lib/actions/passwordRecovery";
 import {
@@ -323,26 +323,52 @@ describe("repertoires", () => {
         await addMove(other, ["e2e4"]);
 
         expect((await load(id)).drawings).toEqual({});
-        await saveDrawing(id, start, ["e2e4", "d4"]);
-        await saveDrawing(id, e4, ["g1f3"]);
-        await saveDrawing(id, e4, ["g1f3", "f1c4"]);
-        expect((await load(id)).drawings).toEqual({
-            [start]: ["e2e4", "d4"],
-            [e4]: ["g1f3", "f1c4"],
-        });
-        expect((await load(other)).drawings).toEqual({});
+        const add = (positionKey: string, shape: string) =>
+            changeDrawing(id, positionKey, { type: "add", shape });
+        await add(start, "e2e4");
+        await add(start, "d4");
+        // at the same time, as from two tabs, including the first one
+        const added = await Promise.all(
+            ["g1f3", "f1c4", "f7"].map((shape) => add(e4, shape))
+        );
+        expect(added.every(({ success }) => success)).toBe(true);
+        await add(e4, "f7");
 
-        expect((await saveDrawing(id, e4, ["e9"])).success).toBe(false);
-        expect((await saveDrawing(id, "nonsense", ["e4"])).success).toBe(false);
+        const { drawings } = await load(id);
+        expect(drawings![start]).toEqual(["e2e4", "d4"]);
+        expect(drawings![e4].toSorted()).toEqual(["f1c4", "f7", "g1f3"]);
+        expect((await load(other)).drawings).toEqual({});
+        expect(await readQuery("MATCH (d:Drawing) RETURN d")).toHaveLength(2);
+
+        for (const shape of ["e9", "e4e4", "e2e4q", ""]) {
+            expect((await add(e4, shape)).success).toBe(false);
+        }
+        expect((await add("nonsense", "e4")).success).toBe(false);
 
         await createUser("stranger");
-        expect((await saveDrawing(id, e4, [])).success).toBe(false);
-        expect((await saveDrawing(id, e4, ["a1"])).success).toBe(false);
+        expect((await add(e4, "a1")).success).toBe(false);
+        expect((await changeDrawing(id, e4, { type: "clear" })).success).toBe(
+            false
+        );
 
         signInAs(owner);
-        expect((await saveDrawing(id, e4, [])).success).toBe(true);
-        expect((await saveDrawing(id, e4, [])).success).toBe(true);
-        expect((await load(id)).drawings).toEqual({ [start]: ["e2e4", "d4"] });
+        await changeDrawing(id, start, { type: "remove", shape: "d4" });
+        await changeDrawing(id, e4, { type: "clear" });
+        expect((await load(id)).drawings).toEqual({ [start]: ["e2e4"] });
+        await changeDrawing(id, start, { type: "remove", shape: "e2e4" });
+        expect((await load(id)).drawings).toEqual({});
+
+        await writeQuery(
+            `MATCH (r:Repertoire { id: $id })
+            UNWIND range(1, 1000) AS i
+            CREATE (r)-[:HAS_DRAWING]->
+                (:Drawing { positionKey: toString(i), shapes: ["a1"] })`,
+            { id }
+        );
+        expect(await add(start, "e2e4")).toMatchObject({
+            success: false,
+            error: expect.stringContaining("1000 positions"),
+        });
 
         await deleteRepertoire(id);
         await deleteRepertoire(other);

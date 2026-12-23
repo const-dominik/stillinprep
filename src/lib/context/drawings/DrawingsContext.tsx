@@ -2,8 +2,8 @@
 
 import { Shape, toggleShape } from "@/components/board/drawings";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
-import { saveDrawing } from "@/lib/actions/drawings";
-import { Drawings } from "@/lib/types/types";
+import { changeDrawing } from "@/lib/actions/drawings";
+import { DrawingChange, Drawings } from "@/lib/types/types";
 import { getPositionKey } from "@/lib/utils";
 import { createContext, ReactNode, useContext, useMemo, useState } from "react";
 import { useRepertoire } from "../repertoire/RepertoireContext";
@@ -15,7 +15,8 @@ type DrawingsContextValue = {
     /** Draws with the main button or a finger, instead of moving pieces. */
     isDrawMode: boolean;
     setIsDrawMode: (isDrawMode: boolean) => void;
-    hasFailed: boolean;
+    /** Why the last change wasn't saved. */
+    error: string | null;
 };
 
 const DrawingsContext = createContext<DrawingsContextValue | null>(null);
@@ -33,7 +34,7 @@ export const DrawingsProvider = ({ children }: { children: ReactNode }) => {
 
     const [drawings, setDrawings] = useState(() => getLatest(savedDrawings));
     const [isDrawMode, setIsDrawMode] = useState(false);
-    const [hasFailed, setHasFailed] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     const [previousSaved, setPreviousSaved] = useState(savedDrawings);
     if (previousSaved !== savedDrawings) {
@@ -45,30 +46,61 @@ export const DrawingsProvider = ({ children }: { children: ReactNode }) => {
         const getShapes = (node: MovesTreeNode) =>
             drawings[getPositionKey(node.getFEN())] ?? NO_SHAPES;
 
-        const change = async (node: MovesTreeNode, shapes: Shape[]) => {
-            const positionKey = getPositionKey(node.getFEN());
-            const changed = { ...drawings, [positionKey]: shapes };
+        const show = (positionKey: string, shapes: Shape[]) => {
+            const changed = {
+                ...getLatest(savedDrawings),
+                [positionKey]: shapes,
+            };
             latestDrawings.set(savedDrawings, changed);
             setDrawings(changed);
+        };
+
+        const change = async (node: MovesTreeNode, change: DrawingChange) => {
+            const positionKey = getPositionKey(node.getFEN());
+            const getCurrent = () =>
+                getLatest(savedDrawings)[positionKey] ?? NO_SHAPES;
+
+            const before = getCurrent();
+            show(
+                positionKey,
+                change.type === "clear"
+                    ? NO_SHAPES
+                    : toggleShape(before, change.shape)
+            );
             if (!canEdit) return;
 
-            // Next.js runs actions one at a time, so the last change wins
-            const response = await saveDrawing(id, positionKey, shapes).catch(
-                () => ({ success: false })
+            const response = await changeDrawing(id, positionKey, change).catch(
+                () => ({
+                    success: false as const,
+                    error: "Your last drawing wasn't saved. Check your connection, then try again.",
+                })
             );
-            setHasFailed(!response.success);
+            setError(response.success ? null : response.error);
+            if (response.success) return;
+
+            // Undoes only this change: others can have been made since
+            const current = getCurrent();
+            show(
+                positionKey,
+                change.type === "clear"
+                    ? [...new Set([...before, ...current])]
+                    : toggleShape(current, change.shape)
+            );
         };
 
         return {
             getShapes,
             toggle: (node: MovesTreeNode, shape: Shape) =>
-                change(node, toggleShape(getShapes(node), shape)),
-            clear: (node: MovesTreeNode) => change(node, []),
+                change(node, {
+                    type: getShapes(node).includes(shape) ? "remove" : "add",
+                    shape,
+                }),
+            clear: (node: MovesTreeNode) => change(node, { type: "clear" }),
             isDrawMode,
             setIsDrawMode,
-            hasFailed,
+            error,
         };
-    }, [id, canEdit, savedDrawings, drawings, isDrawMode, hasFailed]);
+    }, [id, canEdit, savedDrawings, drawings, isDrawMode, error]);
 
     return (
         <DrawingsContext.Provider value={value}>

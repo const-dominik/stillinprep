@@ -17,7 +17,7 @@ const MoveHistory = (
     const { lastNode, setLastNode, setCurrentNode, analysisNode } =
         usePosition();
 
-    const hasFailed = useDrawings()?.hasFailed;
+    const drawingError = useDrawings()?.error;
 
     const groupedMoves = getGroupedMoves(lastNode);
 
@@ -69,10 +69,9 @@ const MoveHistory = (
                     </div>
                 ))}
             </div>
-            {hasFailed && (
+            {drawingError && (
                 <p className={ui.note} role="alert">
-                    Your last drawing wasn&apos;t saved. Check your connection,
-                    then draw it again.
+                    {drawingError}
                 </p>
             )}
             {mode !== "puzzle" && <SavedLines setLine={setLine} />}
