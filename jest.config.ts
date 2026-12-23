@@ -12,6 +12,7 @@ const config: Config = {
         "<rootDir>/__tests__/test_providers.tsx",
         "<rootDir>/__tests__/jest.setup.ts",
         "<rootDir>/__tests__/e2e",
+        "<rootDir>/__tests__/db",
     ],
     moduleNameMapper: {
         "^@/(.*)$": "<rootDir>/src/$1",
@@ -22,7 +23,8 @@ const config: Config = {
 
 const setup = async () => ({
     ...(await createJestConfig(config)()),
-    transformIgnorePatterns: ["<rootDir>/node_modules/(?!next-auth)/"],
+    // Many packages only ship ES modules, which Jest has to compile
+    transformIgnorePatterns: [],
     testEnvironment: "jest-fixed-jsdom",
 });
 

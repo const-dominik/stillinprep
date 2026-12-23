@@ -64,9 +64,7 @@ describe("GetCreateForm", () => {
                 "test repertoire",
                 "white"
             );
-            expect(pushMock).toHaveBeenCalledWith(
-                "/repertoire/mock-id?type=new&color=white"
-            );
+            expect(pushMock).toHaveBeenCalledWith("/repertoire/mock-id");
         }
     );
 

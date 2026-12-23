@@ -1,15 +1,8 @@
 "use client";
 
-import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { mergePathsIntoTree } from "@/components/utils/parseDbResponse";
 import { PositionContextValue, Puzzle } from "@/lib/types/types";
-import {
-    createContext,
-    ReactNode,
-    useContext,
-    useEffect,
-    useState,
-} from "react";
+import { createContext, ReactNode, useContext, useMemo, useState } from "react";
 import { useRepertoire } from "../repertoire/RepertoireContext";
 
 const PositionContext = createContext<PositionContextValue | null>(null);
@@ -21,52 +14,45 @@ export const PositionProvider = ({
     children: ReactNode;
     puzzle?: Puzzle;
 }) => {
-    let last: MovesTreeNode;
-    let root: MovesTreeNode;
-
     const { paths } = useRepertoire();
-    if (puzzle) {
-        const { root: passedRoot, startingNode: passedLast } = puzzle;
-        root = passedRoot;
-        last = passedLast;
-    } else {
-        const [computedRoot, computedLast] = mergePathsIntoTree(paths);
-        last = computedLast;
-        root = computedRoot;
-    }
 
-    const [currentNode, setCurrentNode] = useState(last);
-    const [lastNode, setLastNode] = useState(last);
+    // Moves are added to this tree in place, so it has to stay the same object
+    // for as long as the repertoire or the puzzle does
+    const [root, startingNode] = useMemo(
+        () =>
+            puzzle
+                ? [puzzle.root, puzzle.startingNode]
+                : mergePathsIntoTree(paths),
+        [paths, puzzle]
+    );
+
+    const [currentNode, setCurrentNode] = useState(startingNode);
+    const [lastNode, setLastNode] = useState(startingNode);
     const [analysisNode, setAnalysisNode] = useState(root);
 
-    useEffect(() => {
-        if (puzzle) {
-            const { startingNode: passedLast } = puzzle;
-            setCurrentNode(passedLast);
-            setLastNode(passedLast);
-        }
-    }, [puzzle]);
+    const [previousStart, setPreviousStart] = useState(startingNode);
+    if (previousStart !== startingNode) {
+        setPreviousStart(startingNode);
+        setCurrentNode(startingNode);
+        setLastNode(startingNode);
+        setAnalysisNode(root);
+    }
 
-    useEffect(() => {
-        if (!puzzle) {
-            const [, computedLast] = mergePathsIntoTree(paths);
-            setCurrentNode(computedLast);
-            setLastNode(computedLast);
-        }
-    }, [paths, puzzle]);
+    const value = useMemo(
+        () => ({
+            currentNode,
+            setCurrentNode,
+            lastNode,
+            setLastNode,
+            analysisNode,
+            setAnalysisNode,
+            root,
+        }),
+        [currentNode, lastNode, analysisNode, root]
+    );
 
     return (
-        <PositionContext.Provider
-            value={{
-                currentNode,
-                setCurrentNode,
-                lastNode,
-                setLastNode,
-                analysisNode,
-                setAnalysisNode,
-                root,
-            }}
-        >
+        <PositionContext.Provider value={value}>
             {children}
         </PositionContext.Provider>
     );

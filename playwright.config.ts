@@ -30,7 +30,9 @@ export default defineConfig({
     ],
 
     webServer: {
-        command: "next dev --turbopack -p 8080",
+        command: "next dev -p 8080",
+        // Skips the login, so no database is needed
+        env: { TEST_ENV: "true" },
         url: "http://127.0.0.1:8080",
         reuseExistingServer: false,
     },

@@ -1,15 +1,18 @@
 import LoginForm from "@/components/auth-forms/LoginForm";
 import { auth } from "@/lib/auth";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-const Login = async () => {
-    const session = await auth();
+export const metadata: Metadata = {
+    title: "Log in",
+    alternates: { canonical: "/login" },
+};
 
-    if (session) {
-        redirect("/");
-    }
+const Page = async () => {
+    const session = await auth();
+    if (session?.user) redirect("/repertoire");
 
     return <LoginForm />;
 };
 
-export default Login;
+export default Page;

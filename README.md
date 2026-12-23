@@ -1,27 +1,30 @@
+# Still in Prep
+
+A chess opening repertoire builder with Stockfish analysis, Lichess statistics
+and spaced repetition puzzles.
+
 ## Prerequisites
-Node ^20
+Node 22 or newer, and a Neo4j 5 database.
 
 ## Running
 
-1. `git clone https://github.com/const-dominik/stillinprep-front.git`
+1. `git clone https://github.com/const-dominik/stillinprep.git`
 2. `npm install`
-3. `npm run dev`
+3. Copy `.env.example` to `.env.local` and fill it in
+4. `npm run db:setup` creates the database constraints and indexes. Safe to run again.
+5. `npm run dev`
 
 App should be launched at [http://localhost:3000](http://localhost:3000).
 
 ## Testing
 
-### Unit
-Run tests using `npm run unit`.
-
-Check test coverage with `npx jest --coverage`.
-
-### E2E
-Run tests using `npm run e2e`.
-
-### All
-
-Run unit and e2e tests with `npm run test`.
+- `npm run unit`: unit tests. Add `-- --coverage` for coverage.
+- `npm run e2e`: browser tests. Run `npx playwright install` once first.
+- `npm test`: both of the above.
+- `npm run test:db`: server actions against a real database. It wipes the
+  database at `localhost:7687`, so start a disposable one:
+  `docker run --rm -p 7687:7687 -e NEO4J_AUTH=neo4j/testpassword neo4j:5-community`
+- `npm run lint` and `npm run typecheck`
 
 ## Docs on hand
 [Next.js Docs](https://nextjs.org/docs)

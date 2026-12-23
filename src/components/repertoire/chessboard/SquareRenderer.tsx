@@ -1,7 +1,6 @@
-import { isMoveLegal } from "@/components/utils/chessLogic";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { PendingPromotion, Pieces, SelectedPieceData } from "@/lib/types/types";
-import { getOppositePlayer } from "@/lib/utils";
+import { getOppositePlayer, includesMove } from "@/lib/utils";
 import { getPromotionSquares } from "./logic";
 import Square from "./Square";
 
@@ -13,6 +12,7 @@ type SquareRendererProps = {
     pendingPromotion: PendingPromotion | null;
     onSquareClick: (x: number, y: number) => void;
     onPromotion: (p: Pieces) => void;
+    isCheck: boolean;
 };
 
 export const SquareRenderer = ({
@@ -23,12 +23,12 @@ export const SquareRenderer = ({
     pendingPromotion,
     onSquareClick,
     onPromotion,
+    isCheck,
 }: SquareRendererProps) => {
     const key = `${x}${y}`;
     const board = currentNode.board;
     const currentPlayer = getOppositePlayer(currentNode.player);
     const piece = board[y][x];
-    const isCheck = currentNode.isCheck();
 
     if (pendingPromotion) {
         const promotionSquares = getPromotionSquares(
@@ -60,7 +60,7 @@ export const SquareRenderer = ({
 
     const selected = selectedPieceData.position;
     const isSelected = selected?.[0] === y && selected?.[1] === x;
-    const isLegal = selected && isMoveLegal(currentNode, selected, [y, x]);
+    const isLegal = includesMove(selectedPieceData.legalMoves, [y, x]);
     const isKingInCheck =
         isCheck &&
         ((currentPlayer === "white" && piece === Pieces.WHITE_KING) ||
@@ -73,7 +73,7 @@ export const SquareRenderer = ({
             y={y}
             piece={piece}
             isSelected={isSelected}
-            isMoveLegal={!!isLegal}
+            isMoveLegal={isLegal}
             isPieceOnSquare={piece !== Pieces.EMPTY}
             isChecked={isKingInCheck}
             promotionData={[false, false]}

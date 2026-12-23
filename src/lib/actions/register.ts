@@ -1,22 +1,20 @@
 "use server";
 
 import bcrypt from "bcrypt";
-import { Neo4jError } from "neo4j-driver";
-import { v4 } from "uuid";
-import { ZodError, z } from "zod/v4";
-import { getNeoSession } from "../neo4j";
-import { RegisterSchema } from "../schema";
+import { auth } from "../auth";
+import { readQuery, writeQuery, writeTransaction } from "../neo4j";
+import { RegisterSchema, TokenSchema } from "../schema";
+import { hashToken } from "../server/tokens";
+import { sendVerificationEmail } from "../server/verification";
 import { ServerActionResponse } from "../types/backend-types";
 import { RegistrationData } from "../types/types";
-import { sendMail } from "./sendMail";
 
 const errors = {
     somethingWrong: "Something went wrong on our side. Sorry!",
     doesntExist:
-        "Token doesn't exist. If your account isn't verified, try logging in and resending verification email.",
-    expired: "Token is expired! Sent new link to email.",
-    parsing: "Something went wrong with parsing. Sorry!",
-    cantCreate: "Couldn't create verification token.",
+        "This link is invalid or was already used. If your account isn't verified, log in to get a new one.",
+    expired: "This link has expired. We've sent you a new one.",
+    parsing: "Some of the details are invalid.",
     nickTaken: "Nickname already exists.",
 };
 
@@ -27,212 +25,120 @@ const successes = {
 export const verifyEmail = async (
     token: string
 ): ServerActionResponse<never> => {
-    if (!token.length) {
-        return {
-            success: false,
-            error: errors["somethingWrong"],
-        };
+    const parsed = TokenSchema.safeParse(token);
+    if (!parsed.success) {
+        return { success: false, error: errors.doesntExist };
     }
 
-    const session = getNeoSession();
+    const hash = hashToken(parsed.data);
 
     try {
-        const result = await session.run(
-            `
-            MATCH (u:User)-[r:HAS_TOKEN]->(t:VerificationToken { token: $token })
+        const verified = await writeQuery(
+            `MATCH (u:User)-[:HAS_TOKEN]->(t:VerificationToken { token: $hash })
             WHERE t.expires > datetime()
             SET u.emailVerified = datetime()
-            DELETE r, t
-            RETURN u as user;
-        `,
-            {
-                token,
-            }
+            DETACH DELETE t
+            RETURN u.id AS id`,
+            { hash }
         );
 
-        if (result.records.length === 0) {
-            const expiredCheck = await session.run(
-                `MATCH (u:User)-[:HAS_TOKEN]->(t:VerificationToken { token: $token })
-                RETURN u { .email } AS email`,
-                { token }
-            );
+        if (verified.length > 0) return { success: true };
 
-            if (expiredCheck.records.length === 0) {
-                return {
-                    success: false,
-                    error: errors["doesntExist"],
-                };
-            }
-            const parsed = z
-                .email()
-                .safeParse(expiredCheck.records[0].get("email"));
+        const [expired] = await readQuery<{ id: string }>(
+            `MATCH (u:User)-[:HAS_TOKEN]->(:VerificationToken { token: $hash })
+            RETURN u.id AS id`,
+            { hash }
+        );
 
-            if (!parsed.success) {
-                return {
-                    success: false,
-                    error: errors["parsing"],
-                };
-            }
+        if (!expired) return { success: false, error: errors.doesntExist };
 
-            await createVerificationToken(
-                expiredCheck.records[0].get("email").email
-            );
-
-            return {
-                success: false,
-                error: errors["expired"],
-            };
-        }
-
-        return { success: true };
+        await sendVerificationEmail(expired.id);
+        return { success: false, error: errors.expired };
     } catch (e) {
-        if (e instanceof Neo4jError) {
-            return { success: false, error: e.code };
+        console.error("Email verification failed:", e);
+        return { success: false, error: errors.somethingWrong };
+    }
+};
+
+/** Sends the signed-in user a new verification link. */
+export const resendVerificationEmail =
+    async (): ServerActionResponse<never> => {
+        const session = await auth();
+        if (!session?.user) return { success: false, error: "Unauthorized" };
+
+        try {
+            await sendVerificationEmail(session.user.id);
+            return { success: true };
+        } catch (e) {
+            console.error("Sending verification email failed:", e);
+            return { success: false, error: errors.somethingWrong };
         }
-        return { success: false, error: errors["somethingWrong"] };
-    } finally {
-        await session.close();
-    }
-};
-
-export const createVerificationToken = async (
-    email: string
-): ServerActionResponse<never> => {
-    const parsedArg = z.email().safeParse(email);
-
-    if (!parsedArg.success) {
-        return {
-            success: false,
-            error: errors["parsing"],
-        };
-    }
-
-    const token = v4();
-    const expires = new Date(Date.now() + 1000 * 60 * 60 * 24);
-
-    const session = getNeoSession();
-
-    const createTokenQuery = `
-    MATCH (u:User { email: $email })
-    CREATE (t:VerificationToken {
-        token: $token,
-        expires: datetime($expires)
-        })
-        CREATE (u)-[:HAS_TOKEN]->(t)
-        RETURN t
-        `;
-
-    const deleteTokenQuery = `
-        MATCH (u:User { email: $email })-[r:HAS_TOKEN]->(t:VerificationToken)
-        DELETE r, t
-        `;
-
-    try {
-        await session.executeWrite(async (tx) => {
-            await tx.run(deleteTokenQuery, { email });
-
-            await tx.run(createTokenQuery, {
-                email,
-                token,
-                expires: expires.toISOString(),
-            });
-        });
-
-        const URL = process.env.APP_URL;
-        await sendMail(
-            email,
-            `Click here to verify your account: ${URL}/register/verify/${token}`,
-            "Verify your account"
-        );
-
-        return {
-            success: true,
-        };
-    } catch (err) {
-        console.error("Error creating verification token:", err);
-        return {
-            success: false,
-            error: errors["cantCreate"],
-        };
-    } finally {
-        await session.close();
-    }
-};
+    };
 
 export const registerUser = async (
     formData: RegistrationData
 ): ServerActionResponse<never> => {
     const parsed = RegisterSchema.safeParse(formData);
-
-    if (!parsed.success) {
-        return { success: false, error: errors["parsing"] };
-    }
+    if (!parsed.success) return { success: false, error: errors.parsing };
 
     const { nickname, password, email } = parsed.data;
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const query = `
-        OPTIONAL MATCH (existingUser:User { email: $email })
-        WHERE existingUser.emailVerified IS NULL
-        OPTIONAL MATCH (existingUser)-[r:HAS_TOKEN]->(t:VerificationToken)
-        FOREACH (_ IN CASE WHEN existingUser IS NOT NULL THEN [1] ELSE [] END |
-            DETACH DELETE existingUser, t
-        )
-
-        CREATE (u:User {
-            id: $id,
-            email: $email,
-            password: $password,
-            nickname: $nickname,
-            name: null,
-            emailVerified: null,
-            image: null
-        })
-        RETURN u { .id, .nickname, .email } AS user
-    `;
-    const session = getNeoSession();
+    const id = crypto.randomUUID();
 
     try {
-        await session.run(query, {
-            id: v4(),
-            email,
-            nickname,
-            password: hashedPassword,
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const outcome = await writeTransaction(async (run) => {
+            const [taken] = await run<{ nickname: boolean; email: boolean }>(
+                `OPTIONAL MATCH (sameNick:User { nickname: $nickname })
+                WHERE sameNick.email <> $email
+                    OR sameNick.password IS NULL
+                    OR sameNick.emailVerified IS NOT NULL
+                WITH count(sameNick) > 0 AS nickname
+                OPTIONAL MATCH (sameEmail:User { email: $email })
+                WHERE sameEmail.password IS NULL
+                    OR sameEmail.emailVerified IS NOT NULL
+                RETURN nickname, count(sameEmail) > 0 AS email`,
+                { nickname, email }
+            );
+
+            // Checked first, so the answer doesn't depend on the email
+            if (taken.nickname) return "nicknameTaken";
+            if (taken.email) return "emailTaken";
+
+            // Only password accounts that were never verified can be replaced.
+            // Google and GitHub accounts have no password and must survive.
+            await run(
+                `MATCH (u:User { email: $email })
+                WHERE u.password IS NOT NULL AND u.emailVerified IS NULL
+                OPTIONAL MATCH (u)-[:HAS_TOKEN|HAS_PASSWORD_RESET]->(t)
+                DETACH DELETE t, u`,
+                { email }
+            );
+
+            await run(
+                `CREATE (:User {
+                    id: $id,
+                    email: $email,
+                    nickname: $nickname,
+                    password: $hashedPassword,
+                    sessionVersion: 0
+                })`,
+                { id, email, nickname, hashedPassword }
+            );
+
+            return "created";
         });
 
-        await createVerificationToken(email);
+        if (outcome === "nicknameTaken") {
+            return { success: false, error: errors.nickTaken };
+        }
 
-        return {
-            success: true,
-            message: successes["sent"],
-        };
+        if (outcome === "created") await sendVerificationEmail(id);
+
+        // The same answer either way, so nobody can check who has an account
+        return { success: true, message: successes.sent };
     } catch (e) {
-        if (e instanceof Neo4jError) {
-            const isItEmail = e.message.includes("property `email`");
-
-            if (isItEmail) {
-                return {
-                    success: true,
-                    message: successes["sent"],
-                };
-            }
-
-            const isItNickname = e.message.includes("property `nickname`");
-
-            return {
-                success: false,
-                error: isItNickname ? errors["nickTaken"] : e.code,
-            };
-        }
-        if (e instanceof ZodError) {
-            return {
-                success: false,
-                error: errors["parsing"],
-            };
-        }
-
-        return { success: false, error: errors["somethingWrong"] };
-    } finally {
-        await session.close();
+        console.error("Registration failed:", e);
+        return { success: false, error: errors.somethingWrong };
     }
 };

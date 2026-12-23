@@ -1,11 +1,10 @@
 import { MovesTreeNode } from "@/components/utils/MovesTree";
-import { z } from "zod/v4";
+import { z } from "zod";
 import {
     LichessMovePopularityResponse,
-    MoveSchema,
-    PathSchema,
+    LineMoveSchema,
+    OwnedRepertoireData,
     PopularMove,
-    RepertoireSchema,
     SpacedPuzzleSchema,
 } from "../schema";
 
@@ -37,11 +36,7 @@ export type Move = {
     to: PiecePosition;
 };
 export type MoveType =
-    | "normal"
-    | "en passant"
-    | "promotion"
-    | "long castling"
-    | "short castling";
+    "normal" | "en passant" | "promotion" | "long castling" | "short castling";
 
 export type BoardRank = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type BoardFile = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h";
@@ -49,14 +44,12 @@ export type AlgebraicPiece = "" | "K" | "Q" | "N" | "B" | "R";
 export type AlgebraicPromotionPieces = "Q" | "N" | "B" | "R";
 export type AlgebraicPosition = `${BoardFile}${BoardRank}`;
 
-export type Repertoire = z.infer<typeof RepertoireSchema>;
+export type Repertoire = Omit<z.infer<typeof OwnedRepertoireData>, "source">;
 
 export type StockfishAPI = {
     multiPV: Analysis;
     depth: number;
-    setPositionAndGo: (moves: string) => void;
     setDepth: (depth: number) => void;
-    terminate: () => void;
 };
 
 export type StockfishEval = {
@@ -94,61 +87,16 @@ export type TimeControl =
     | "classical"
     | "correspondence";
 export type LiDbRating =
-    | 0
-    | 1000
-    | 1200
-    | 1400
-    | 1600
-    | 1800
-    | 2000
-    | 2200
-    | 2500;
+    0 | 1000 | 1200 | 1400 | 1600 | 1800 | 2000 | 2200 | 2500;
 export type LiDbAvgRating =
-    | 500
-    | 1100
-    | 1300
-    | 1500
-    | 1700
-    | 1900
-    | 2100
-    | 2300;
+    500 | 1100 | 1300 | 1500 | 1700 | 1900 | 2100 | 2300;
 
 export type MovePopualritySettings = {
     timeControls: TimeControl[];
     ratings: LiDbAvgRating[];
 };
 
-type LiQueryCommonParams = {
-    play: string;
-    moves: number;
-};
-
-type LichessParams = LiQueryCommonParams & {
-    db: "lichess";
-    variant: "standard";
-    speeds: TimeControl[];
-    ratings: LiDbRating[];
-};
-
-type MastersParams = LiQueryCommonParams & {
-    db: "masters";
-};
-
-export type LiAPIQueryParameters = LichessParams | MastersParams;
-
 export type FENAndMove = [string, string];
-
-export type MoveData = {
-    parent: string;
-    repertoire: string;
-    move: {
-        name: string;
-        from: PiecePosition;
-        to: PiecePosition;
-        promotion: AlgebraicPromotionPieces | null;
-        id: string;
-    };
-};
 
 export type GroupedMoves = {
     moveNumber: number;
@@ -158,16 +106,15 @@ export type GroupedMoves = {
 
 export type LichessResponse = z.infer<typeof LichessMovePopularityResponse>;
 export type LichessPopularMove = z.infer<typeof PopularMove>;
-export type MoveNode = z.infer<typeof MoveSchema>;
-export type PathNodes = MoveNode["properties"][];
-export type Paths = z.infer<typeof PathSchema>[];
+export type LineMove = z.infer<typeof LineMoveSchema>;
+export type Line = LineMove[];
 
 export type RepertoireData = {
     id: string;
     timeControls: TimeControl[];
     ratings: LiDbAvgRating[];
     depth: number;
-    paths: PathNodes[];
+    paths: Line[];
     color: "white" | "black";
 };
 
@@ -219,34 +166,16 @@ export type Puzzle = {
     newLeaf: MovesTreeNode | null;
 };
 
-export type ExplorerMove = {
-    san: string;
-    white: number;
-    black: number;
-    draws: number;
-    avgRating: number;
-};
-
-export type ExplorerResponse = {
-    moves: ExplorerMove[];
-    nbGames: number;
-    white: number;
-    draws: number;
-    black: number;
-};
-
 export type ExplorerOptions = {
     fen: string;
-    variant?: "standard" | "chess960";
     speeds?: TimeControl[];
     ratings?: number[]; //  [1600, 1800, 2000]
     moves?: number;
-    topGames?: number;
-    recentGames?: number;
     database?: "players" | "masters";
 };
 
-export type PuzzleFeedback = "other" | "correct" | "wrong" | "go" | "done";
+export type PuzzleFeedback =
+    "other" | "correct" | "wrong" | "go" | "done" | "error";
 export type PuzzleMode = "global" | "spaced" | "repertoire";
 export type MyOption = { label: string; value: string };
 
@@ -259,4 +188,13 @@ export type FeedbackLine = {
     odds: string;
     line: string;
     fromNode: MovesTreeNode;
+};
+
+/** What the app knows about the signed-in user. Safe to send to the browser. */
+export type SessionUser = {
+    id: string;
+    email: string;
+    nickname: string | null;
+    hasPassword: boolean;
+    isVerified: boolean;
 };

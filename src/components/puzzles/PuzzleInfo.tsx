@@ -9,6 +9,7 @@ const feedbacksMap: Record<PuzzleFeedback, string> = {
     correct: "Puzzle solved!",
     wrong: "Wrong move!",
     done: "All puzzles for this mode solved.",
+    error: "Couldn't load puzzles.",
 };
 
 const getWaitMessage = (
@@ -27,6 +28,7 @@ const PuzzleInfo = ({
     autoSkip,
     setAutoSkip,
     nextPuzzle,
+    retry,
     waiting,
     puzzlesNotLoaded,
     repertoireLoading,
@@ -36,6 +38,7 @@ const PuzzleInfo = ({
     autoSkip: boolean;
     setAutoSkip: Dispatch<SetStateAction<boolean>>;
     nextPuzzle: () => void;
+    retry: () => void;
     waiting: boolean;
     puzzlesNotLoaded: boolean;
     repertoireLoading: boolean;
@@ -63,6 +66,11 @@ const PuzzleInfo = ({
                     Auto-skip to next puzzle
                 </div>
             </div>
+            {feedback === "error" && !waitMessage && (
+                <button type="button" className={styles.next} onClick={retry}>
+                    TRY AGAIN
+                </button>
+            )}
             {!autoSkip && feedback === "correct" && (
                 <div className={styles.next} onClick={nextPuzzle}>
                     <FaPlay fontSize="0.8rem" />

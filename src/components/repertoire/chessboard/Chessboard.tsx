@@ -58,12 +58,13 @@ const Chessboard = ({
     };
 
     const handleDragEnd = (e: DragEndEvent) => {
+        setDraggedPiece(null);
+
         const data = e.over?.data.current;
         if (!data) return;
 
         handleSquareClick(data.toX, data.toY);
         changeSelectedPiece(null);
-        setDraggedPiece(null);
     };
 
     const sensors = useSensor(PointerSensor, {
@@ -76,6 +77,7 @@ const Chessboard = ({
             sensors={[sensors]}
             onDragStart={handleDragStart}
             onDragEnd={handleDragEnd}
+            onDragCancel={() => setDraggedPiece(null)}
             collisionDetection={closestCenter}
         >
             <div>

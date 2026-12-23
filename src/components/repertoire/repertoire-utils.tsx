@@ -1,38 +1,33 @@
-import { ExplorerOptions } from "@/lib/types/types";
+import { LichessMovePopularityResponse } from "@/lib/schema";
+import { ExplorerOptions, LichessResponse } from "@/lib/types/types";
 import { MovesTreeNode } from "../utils/MovesTree";
 import { parseMove } from "../utils/chessAlgebraicNotation";
 import { addMoveToDb } from "./chessboard/logic";
 
-export const buildExplorerUrl = (options: ExplorerOptions): string => {
-    const params = new URLSearchParams();
+export class ExplorerError extends Error {}
 
-    params.set("variant", options.variant ?? "standard");
-    params.set("fen", options.fen);
+/** Opening statistics from Lichess, through our own API route. */
+export const fetchExplorer = async (
+    options: ExplorerOptions,
+    signal?: AbortSignal
+): Promise<LichessResponse> => {
+    const params = new URLSearchParams({
+        db: options.database ?? "players",
+        fen: options.fen,
+        moves: String(options.moves ?? 12),
+    });
 
-    if (options.moves !== undefined) {
-        params.set("moves", options.moves.toString());
-    }
-
-    if (options.database === "masters")
-        return `https://explorer.lichess.ovh/masters?${params.toString()}`;
-
-    if (options.speeds?.length) {
-        params.set("speeds", options.speeds.join(","));
-    }
-
+    if (options.speeds?.length) params.set("speeds", options.speeds.join(","));
     if (options.ratings?.length) {
         params.set("ratings", options.ratings.join(","));
     }
 
-    if (options.topGames !== undefined) {
-        params.set("topGames", options.topGames.toString());
+    const response = await fetch(`/api/explorer?${params}`, { signal });
+    if (!response.ok) {
+        throw new ExplorerError(`Opening explorer returned ${response.status}`);
     }
 
-    if (options.recentGames !== undefined) {
-        params.set("recentGames", options.recentGames.toString());
-    }
-
-    return `https://explorer.lichess.ovh/lichess?${params.toString()}`;
+    return LichessMovePopularityResponse.parse(await response.json());
 };
 
 export const setLineOnClick = (

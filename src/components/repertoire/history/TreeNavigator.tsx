@@ -1,5 +1,6 @@
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useCallback, useEffect } from "react";
+import { getNextOnPath } from "./logic";
 import styles from "./styles/TreeNavigator.module.scss";
 
 const TreeNavigator = () => {
@@ -12,13 +13,8 @@ const TreeNavigator = () => {
     }, [currentNode, setCurrentNode]);
 
     const moveRight = useCallback(() => {
-        if (currentNode.children.length === 0 || currentNode === lastNode)
-            return;
-        let currentNextMove = lastNode;
-        while (currentNextMove.parent !== currentNode) {
-            currentNextMove = currentNextMove.parent;
-        }
-        setCurrentNode(currentNextMove);
+        const nextMove = getNextOnPath(currentNode, lastNode);
+        if (nextMove) setCurrentNode(nextMove);
     }, [currentNode, setCurrentNode, lastNode]);
 
     useEffect(() => {

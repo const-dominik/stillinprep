@@ -1,7 +1,3 @@
-/**
- * @jest-environment jsdom
- */
-
 import Move from "@/components/repertoire/history/Move";
 import "@testing-library/jest-dom";
 

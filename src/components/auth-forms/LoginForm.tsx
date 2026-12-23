@@ -4,7 +4,7 @@ import styles from "@/components/utils/styles/formStyling.module.scss";
 import { emailRegex, nicknameRegex } from "@/lib/utils";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
-import { redirect, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { LoginWith, SingleWindowPage, UseFormInput } from "../utils/Utils";
@@ -16,6 +16,7 @@ type LoginData = {
 };
 
 const LoginForm = () => {
+    const router = useRouter();
     const searchParams = useSearchParams();
     const {
         register,
@@ -25,7 +26,10 @@ const LoginForm = () => {
         mode: "onChange",
     });
 
-    const [error, setError] = useState("");
+    const queryError = searchParams.get("error");
+    const [error, setError] = useState(
+        queryError ? getErrorMessage(queryError) : ""
+    );
     const [success, setSuccess] = useState("");
     const [awaiting, setAwaiting] = useState(false);
 
@@ -42,25 +46,29 @@ const LoginForm = () => {
         }),
     };
 
-    const onSubmit = useCallback(async (data: LoginData) => {
-        setError("");
-        setSuccess("");
-        setAwaiting(true);
+    const onSubmit = useCallback(
+        async (data: LoginData) => {
+            setError("");
+            setSuccess("");
+            setAwaiting(true);
 
-        const result = await signIn("credentials", {
-            redirect: false,
-            identifier: data.loginOrEmail,
-            password: data.password,
-        });
+            const result = await signIn("credentials", {
+                redirect: false,
+                identifier: data.loginOrEmail,
+                password: data.password,
+            });
 
-        setAwaiting(false);
+            setAwaiting(false);
 
-        if (!result?.ok || result.error) {
-            setError(getErrorMessage(result.code || ""));
-        } else {
-            redirect("/");
-        }
-    }, []);
+            if (!result?.ok || result.error) {
+                setError(getErrorMessage(result.code || ""));
+            } else {
+                router.replace("/repertoire");
+                router.refresh();
+            }
+        },
+        [router]
+    );
 
     useEffect(() => {
         const listener = (e: KeyboardEvent) => {
@@ -77,13 +85,6 @@ const LoginForm = () => {
             document.removeEventListener("keydown", listener);
         };
     }, [handleSubmit, onSubmit]);
-
-    useEffect(() => {
-        const queryError = searchParams.get("error");
-        if (queryError) {
-            setError(getErrorMessage(queryError));
-        }
-    }, [searchParams]);
 
     return (
         <SingleWindowPage>

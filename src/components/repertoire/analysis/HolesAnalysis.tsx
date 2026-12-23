@@ -1,48 +1,57 @@
-import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
-import {
-    ExplorerOptions,
-    FeedbackLine,
-    MovePopualritySettings,
-} from "@/lib/types/types";
+import { useDebouncedRequest } from "@/lib/hooks/useDebouncedRequest";
+import { MovePopualritySettings } from "@/lib/types/types";
 import { avgRatingsToRatings } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 import { setLineOnClick } from "../repertoire-utils";
 import styles from "./HolesAnalysis.module.scss";
 import { getFeedbackLines, getLastMove } from "./logic";
 
 const HolesAnalysis = ({ settings }: { settings: MovePopualritySettings }) => {
     const { timeControls, ratings } = settings;
-    const { currentNode, setAnalysisNode, setCurrentNode, setLastNode, root } =
-        usePosition();
+    const {
+        currentNode,
+        analysisNode,
+        setAnalysisNode,
+        setCurrentNode,
+        setLastNode,
+    } = usePosition();
     const { id: repertoireId, color } = useRepertoire();
-    const [lines, setLines] = useState<FeedbackLine[]>([]);
 
-    const setFeedback = async (node: MovesTreeNode) => {
-        const explorerOptions: ExplorerOptions = {
-            variant: "standard",
-            fen: node.getFEN(),
-            speeds: timeControls,
-            ratings: ratings.flatMap((rt) => avgRatingsToRatings[rt]),
-        };
-        const newLines = await getFeedbackLines(color, node, explorerOptions);
-        setLines(newLines.slice(0, 10));
-    };
-    useEffect(() => {
-        setFeedback(root);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    const loadLines = useCallback(
+        async (signal: AbortSignal) => {
+            const lines = await getFeedbackLines(
+                color,
+                analysisNode,
+                {
+                    speeds: timeControls,
+                    ratings: ratings.flatMap((rt) => avgRatingsToRatings[rt]),
+                },
+                signal
+            );
+            return lines.slice(0, 10);
+        },
+        [color, analysisNode, timeControls, ratings]
+    );
+    const { data, status, retry } = useDebouncedRequest(loadLines, 500);
+    const lines = data ?? [];
 
-    const onClick = async () => {
+    const onClick = () => {
         setAnalysisNode(currentNode);
-        setFeedback(currentNode);
+        retry();
     };
 
     return (
         <div className={styles.container}>
             <div className={styles.title}>Repertoire analysis</div>
             <div className={styles.lines}>
+                {status === "loading" && <div>Analysing...</div>}
+                {status === "error" && (
+                    <div role="alert">
+                        Couldn&apos;t load statistics from Lichess.
+                    </div>
+                )}
                 {lines.map((lineData, index) => (
                     <div
                         className={styles.line}

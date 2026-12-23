@@ -1,11 +1,11 @@
 "use client";
 
 import styles from "@/components/utils/styles/formStyling.module.scss";
-import { createVerificationToken } from "@/lib/actions/register";
+import { resendVerificationEmail } from "@/lib/actions/register";
 import { useEffect, useState } from "react";
 import { SmallWindowPage } from "../utils/Utils";
 
-const VerifyEmail = ({ email }: { email: string }) => {
+const VerifyEmail = () => {
     const [resendCounter, setResendCounter] = useState(0);
     const [success, setSuccess] = useState("");
 
@@ -29,7 +29,7 @@ const VerifyEmail = ({ email }: { email: string }) => {
         if (resendCounter > 0) return;
 
         setResendCounter(60);
-        const response = await createVerificationToken(email);
+        const response = await resendVerificationEmail();
 
         if (response.success) {
             setSuccess("Email sent!");

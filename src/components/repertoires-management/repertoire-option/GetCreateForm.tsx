@@ -65,9 +65,7 @@ const GetCreateForm = ({
         const response = await createRepertoire(name.trim(), creatingColor);
 
         if (response.success && response.value) {
-            router.push(
-                `/repertoire/${response.value.id}?type=new&color=${creatingColor}`
-            );
+            router.push(`/repertoire/${response.value.id}`);
         }
 
         setIsCreating(false);

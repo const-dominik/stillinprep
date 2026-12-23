@@ -2,7 +2,7 @@ import LoginForm from "@/components/auth-forms/LoginForm";
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { signIn } from "next-auth/react";
-import { redirect, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 jest.mock("next-auth/react", () => ({
     signIn: jest.fn(),
@@ -10,11 +10,17 @@ jest.mock("next-auth/react", () => ({
 
 jest.mock("next/navigation", () => ({
     useSearchParams: jest.fn(),
-    redirect: jest.fn(),
+    useRouter: jest.fn(),
 }));
+
+const replace = jest.fn();
 
 describe("LoginForm", () => {
     beforeEach(() => {
+        (useRouter as jest.Mock).mockReturnValue({
+            replace,
+            refresh: jest.fn(),
+        });
         (useSearchParams as jest.Mock).mockReturnValue({
             get: () => null,
         });
@@ -67,9 +73,7 @@ describe("LoginForm", () => {
         });
     });
 
-    it("calls redirect on successful login", async () => {
-        const redirectMock = redirect as unknown as jest.Mock;
-
+    it("opens repertoires on successful login", async () => {
         (signIn as jest.Mock).mockResolvedValue({
             ok: true,
             error: null,
@@ -85,7 +89,7 @@ describe("LoginForm", () => {
         fireEvent.click(screen.getByText("LOGIN"));
 
         await waitFor(() => {
-            expect(redirectMock).toHaveBeenCalledWith("/");
+            expect(replace).toHaveBeenCalledWith("/repertoire");
         });
     });
 });

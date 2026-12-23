@@ -1,124 +1,141 @@
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { Analysis, Stockfish, StockfishAPI } from "@/lib/types/types";
-import { getOppositePlayer } from "@/lib/utils";
+import { MAX_DEPTH, MIN_DEPTH } from "@/lib/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { parseStockfishLine } from "./logic/stockfish";
+
+type Engine = Awaited<Stockfish>;
+type Search = { node: MovesTreeNode; depth: number };
+
+const SCRIPT_URL = "/stockfish/stockfish.js";
+
+const NO_LINES: Analysis = [];
+
+let scriptPromise: Promise<void> | null = null;
+
+const loadScript = () => {
+    scriptPromise ??= new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = SCRIPT_URL;
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => {
+            scriptPromise = null;
+            script.remove();
+            reject(new Error("Stockfish couldn't be loaded"));
+        };
+        document.body.appendChild(script);
+    });
+
+    return scriptPromise;
+};
 
 export const useStockfish = (
     currentNode: MovesTreeNode,
     baseDepth: number
 ): StockfishAPI => {
-    const [depth, setDepth] = useState(baseDepth);
-    const [multiPV, setMultiPV] = useState<Analysis>([]);
-    const [isReady, setIsReady] = useState(false);
+    const [depth, setRawDepth] = useState(baseDepth);
+    const [result, setResult] = useState<{
+        search: Search;
+        lines: Analysis;
+    } | null>(null);
+    const [engine, setEngine] = useState<Engine | null>(null);
 
-    const engineRef = useRef<Awaited<Stockfish>>(null);
-    const currentNodeRef = useRef(currentNode);
-    const depthRef = useRef(depth);
-    const updateBuffer = useRef<Analysis>([]);
+    // The engine reports on a stopped search until its "bestmove", so the next
+    // one only starts after that. Otherwise its lines get mixed up.
+    const runningRef = useRef<Search | null>(null);
+    const queuedRef = useRef<Search | null>(null);
+    const linesRef = useRef<Analysis>([]);
 
-    const sendCommand = useCallback((cmd: string) => {
-        engineRef.current?.postMessage(cmd);
+    const start = useCallback((engine: Engine, search: Search) => {
+        runningRef.current = search;
+        queuedRef.current = null;
+        linesRef.current = [];
+        engine.postMessage(`position fen ${search.node.getFEN()}`);
+        engine.postMessage(`go depth ${search.depth}`);
     }, []);
 
-    const setPositionAndGo = useCallback(
-        (fen: string) => {
-            if (!engineRef.current) return;
-
-            sendCommand("stop");
-            setMultiPV([]);
-
-            sendCommand("ucinewgame");
-            sendCommand("setoption name MultiPV value 3");
-            sendCommand(`position fen ${fen}`);
-            sendCommand(`go depth ${depth}`);
-        },
-        [sendCommand, depth]
-    );
-
-    // keep depth up to date
     useEffect(() => {
-        depthRef.current = depth;
-    }, [depth]);
+        let isCancelled = false;
+        let loadedEngine: Engine | undefined;
 
-    // keep current node up to date
-    useEffect(() => {
-        currentNodeRef.current = currentNode;
-    }, [currentNode]);
+        const handleLine = (line: string) => {
+            const search = runningRef.current;
+            if (!loadedEngine || !search) return;
 
-    // run new analysis on ready/node/depth change
-    useEffect(() => {
-        setPositionAndGo(currentNode.getFEN());
-    }, [isReady, currentNode, depth, setPositionAndGo]);
-
-    const flushBufferedUpdates = () => {
-        setMultiPV(updateBuffer.current);
-        updateBuffer.current = [];
-    };
-
-    useEffect(() => {
-        const loadEngine = async () => {
-            const script = document.createElement("script");
-            script.src = "/stockfish/stockfish.js";
-            script.async = true;
-
-            script.onload = async () => {
-                if (!window.Stockfish) {
-                    console.error("Stockfish global not found");
-                    return;
+            if (line.startsWith("info") && line.includes("multipv")) {
+                const parsed = parseStockfishLine(
+                    line,
+                    search.node.getCurrentPlayer()
+                );
+                if (parsed?.multipv && parsed.pv) {
+                    linesRef.current[parsed.multipv - 1] = {
+                        line: parsed,
+                        nodeId: search.node.getMoveHash(),
+                    };
                 }
+            }
 
-                const sf = await window.Stockfish()!;
-
-                engineRef.current = sf;
-
-                sf.addMessageListener((line: string) => {
-                    if (line === "readyok") {
-                        setIsReady(true);
-                    }
-
-                    if (line.startsWith("info") && line.includes("multipv")) {
-                        const parsed = parseStockfishLine(
-                            line,
-                            getOppositePlayer(currentNodeRef.current.player)
-                        );
-
-                        if (
-                            parsed?.multipv &&
-                            parsed?.pv &&
-                            parsed?.depth === depthRef.current
-                        ) {
-                            updateBuffer.current[parsed.multipv - 1] = {
-                                line: parsed,
-                                nodeId: currentNodeRef.current.getMoveHash(),
-                            };
-                        }
-                    }
-
-                    if (line.startsWith("bestmove")) {
-                        flushBufferedUpdates();
-                    }
-                });
-
-                sendCommand("uci");
-                sendCommand("isready");
-            };
-
-            document.body.appendChild(script);
+            if (line.startsWith("bestmove")) {
+                runningRef.current = null;
+                if (queuedRef.current) {
+                    start(loadedEngine, queuedRef.current);
+                } else {
+                    setResult({
+                        search,
+                        lines: linesRef.current.filter(Boolean),
+                    });
+                }
+            }
         };
 
-        loadEngine();
+        const load = async () => {
+            await loadScript();
+            const instance = await window.Stockfish?.();
+            if (!instance) return;
+
+            if (isCancelled) {
+                instance.terminate?.();
+                return;
+            }
+
+            loadedEngine = instance;
+            instance.addMessageListener(handleLine);
+            instance.postMessage("uci");
+            instance.postMessage("setoption name MultiPV value 3");
+            setEngine(instance);
+        };
+
+        load().catch((e) => console.error("Stockfish failed to start:", e));
 
         return () => {
-            engineRef.current?.terminate?.();
+            isCancelled = true;
+            loadedEngine?.terminate?.();
+            loadedEngine = undefined;
+            runningRef.current = null;
+            queuedRef.current = null;
         };
-    }, [sendCommand]);
+    }, [start]);
 
-    return {
-        multiPV,
-        depth,
-        setDepth,
-        setPositionAndGo,
-        terminate: () => engineRef.current?.terminate(),
-    };
+    useEffect(() => {
+        if (!engine) return;
+        const search = { node: currentNode, depth };
+
+        if (runningRef.current) {
+            queuedRef.current = search;
+            engine.postMessage("stop");
+        } else {
+            start(engine, search);
+        }
+    }, [engine, currentNode, depth, start]);
+
+    const setDepth = useCallback((value: number) => {
+        setRawDepth(Math.min(MAX_DEPTH, Math.max(MIN_DEPTH, value)));
+    }, []);
+
+    // Lines from an earlier position or depth are hidden while it recalculates
+    const isCurrent =
+        result?.search.node === currentNode && result.search.depth === depth;
+
+    return { multiPV: isCurrent ? result.lines : NO_LINES, depth, setDepth };
 };

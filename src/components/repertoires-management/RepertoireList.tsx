@@ -2,7 +2,7 @@
 
 import { ConfirmProvider } from "@/lib/context/confirm/ConfirmContext";
 import { DbRepertoires } from "@/lib/types/backend-types";
-import { type User } from "next-auth";
+import { SessionUser } from "@/lib/types/types";
 import { Back, GoToPuzzle } from "../utils/Utils";
 import OwnedList from "./lists/OwnedList";
 import PublicList from "./lists/PublicList";
@@ -14,7 +14,7 @@ const RepertoireList = ({
     user,
 }: {
     allRepertoires: DbRepertoires;
-    user: User;
+    user: SessionUser;
 }) => {
     return (
         <ConfirmProvider>

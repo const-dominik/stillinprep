@@ -12,10 +12,10 @@ import {
     PiecePosition,
     Pieces,
     Player,
+    SessionUser,
     StockfishAPI,
 } from "@/lib/types/types";
 import { FENToChessboard } from "@/lib/utils";
-import { type User } from "next-auth";
 import { ReactNode } from "react";
 import { MockPositionProvider, MockStockfishProvider } from "../test_providers";
 
@@ -334,9 +334,7 @@ export const TestProviders = ({
 };
 
 export const getMockedStockfishAPI = (): StockfishAPI => ({
-    setPositionAndGo: jest.fn(),
     setDepth: jest.fn(),
-    terminate: jest.fn(),
     multiPV: [
         {
             line: {
@@ -348,7 +346,10 @@ export const getMockedStockfishAPI = (): StockfishAPI => ({
     depth: 15,
 });
 
-export const user: User = {
+export const user: SessionUser = {
     email: "est@mail.com",
     id: "",
+    nickname: "tester",
+    hasPassword: true,
+    isVerified: true,
 };

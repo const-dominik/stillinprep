@@ -1,20 +1,13 @@
 "use client";
 
 import {
-    flattenResult,
     getDepth,
     getRatings,
     getTimeControls,
 } from "@/components/utils/parseDbResponse";
 import { DbRepertoire } from "@/lib/types/backend-types";
-import { LiDbAvgRating, RepertoireData } from "@/lib/types/types";
-import {
-    createContext,
-    ReactNode,
-    useContext,
-    useEffect,
-    useState,
-} from "react";
+import { RepertoireData } from "@/lib/types/types";
+import { createContext, ReactNode, useContext, useMemo } from "react";
 
 const RepertoireContext = createContext<RepertoireData | null>(null);
 export const RepertoireProvider = ({
@@ -26,30 +19,20 @@ export const RepertoireProvider = ({
     repertoireData: DbRepertoire;
     repertoireId: string;
 }) => {
-    const { paths, timeControls, ratings, depth, color } = repertoireData;
-
-    const [currentColor, setCurrentColor] = useState(color || "white");
-
-    useEffect(() => {
-        setCurrentColor(color || "white");
-    }, [color]);
-
-    const flattened = flattenResult(paths);
-    const parsedTimeControls = getTimeControls(timeControls);
-    const parsedRatings: LiDbAvgRating[] = getRatings(ratings);
-    const parsedDepth = getDepth(depth);
+    const value = useMemo(
+        () => ({
+            id: repertoireId,
+            paths: repertoireData.paths,
+            timeControls: getTimeControls(repertoireData.timeControls),
+            ratings: getRatings(repertoireData.ratings),
+            depth: getDepth(repertoireData.depth),
+            color: repertoireData.color || "white",
+        }),
+        [repertoireId, repertoireData]
+    );
 
     return (
-        <RepertoireContext.Provider
-            value={{
-                id: repertoireId,
-                paths: flattened,
-                timeControls: parsedTimeControls,
-                ratings: parsedRatings,
-                depth: parsedDepth,
-                color: currentColor,
-            }}
-        >
+        <RepertoireContext.Provider value={value}>
             {children}
         </RepertoireContext.Provider>
     );

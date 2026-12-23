@@ -2,7 +2,7 @@
 
 import { WindowElement } from "@/components/utils/Utils";
 import { DbRepertoires } from "@/lib/types/backend-types";
-import { type User } from "next-auth";
+import { SessionUser } from "@/lib/types/types";
 import { useState } from "react";
 import FakeRepertoireOption from "../repertoire-option/FakeRepertoireOption";
 import GetCreateForm from "../repertoire-option/GetCreateForm";
@@ -15,7 +15,7 @@ const OwnedList = ({
     user,
 }: {
     ownedRepertoires: DbRepertoires["owned"];
-    user: User;
+    user: SessionUser;
 }) => {
     const [search, setSearch] = useState("");
     const [editedSettingsId, setEditedSettingsId] = useState("");
@@ -62,11 +62,9 @@ const OwnedList = ({
             )}
             {editedSettingsId && (
                 <RepertoireEditMode
-                    editedSettingsData={
-                        ownedRepertoires.find(
-                            (repertoire) => repertoire.id === editedSettingsId
-                        )!
-                    }
+                    editedSettingsData={ownedRepertoires.find(
+                        (repertoire) => repertoire.id === editedSettingsId
+                    )!}
                     setEditedSettingsId={setEditedSettingsId}
                     setRemovedRepertoires={setRemovedRepertoires}
                     nickname={user.nickname!}

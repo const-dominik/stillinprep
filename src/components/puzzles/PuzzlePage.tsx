@@ -23,6 +23,9 @@ const basePuzzle = {
     newLeaf: null,
 };
 
+const whiteRepertoire = createRepertoire("white");
+const blackRepertoire = createRepertoire("black");
+
 const PuzzlePage = ({
     paths,
     repertoires,
@@ -45,6 +48,7 @@ const PuzzlePage = ({
         setAutoSkip,
         loading,
         puzzlesNotLoaded,
+        retry,
         spacedPuzzlesRemaining,
     } = usePuzzleManager(paths, spacedData);
 
@@ -54,7 +58,9 @@ const PuzzlePage = ({
         <ConfirmProvider>
             <RepertoireProvider
                 repertoireId="mock"
-                repertoireData={createRepertoire(puzzle.color)}
+                repertoireData={
+                    puzzle.color === "white" ? whiteRepertoire : blackRepertoire
+                }
             >
                 <PositionProvider puzzle={puzzle}>
                     <div>
@@ -83,6 +89,7 @@ const PuzzlePage = ({
                                     autoSkip={autoSkip}
                                     setAutoSkip={setAutoSkip}
                                     nextPuzzle={nextPuzzle}
+                                    retry={retry}
                                     waiting={loading}
                                     puzzlesNotLoaded={puzzlesNotLoaded}
                                     repertoireLoading={loading}

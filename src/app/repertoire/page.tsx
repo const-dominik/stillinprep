@@ -2,24 +2,19 @@ import RepertoireList from "@/components/repertoires-management/RepertoireList";
 import { SmallInfoPage } from "@/components/utils/Utils";
 import { getRepertoires } from "@/lib/actions/repertoire";
 import { protectRoute } from "@/lib/auth";
+import type { Metadata } from "next";
 
-const Content = async () => {
+export const metadata: Metadata = { title: "Repertoires" };
+
+const Page = async () => {
     const user = await protectRoute();
+    const response = await getRepertoires();
 
-    try {
-        const response = await getRepertoires();
-
-        if (!response.success || !response.value) {
-            return <SmallInfoPage>Sorry. Something went wrong.</SmallInfoPage>;
-        }
-
-        return <RepertoireList allRepertoires={response.value} user={user!} />;
-    } catch (e) {
-        console.log(e);
-        throw new Error(
-            "Something wrong with db - no repertoires returned, probably instance paused :("
-        );
+    if (!user || !response.success || !response.value) {
+        return <SmallInfoPage>Sorry. Something went wrong.</SmallInfoPage>;
     }
+
+    return <RepertoireList allRepertoires={response.value} user={user} />;
 };
 
-export default Content;
+export default Page;

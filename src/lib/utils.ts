@@ -1,4 +1,3 @@
-import { Record as NeoRecord } from "neo4j-driver";
 import type {
     AlgebraicPiece,
     AlgebraicPosition,
@@ -344,9 +343,9 @@ export const moveToMoveHistory = (
     separator: string = " "
 ): string => {
     const moves = [];
-    const promotedTo = move.promotedTo();
 
     while (move.piece !== Pieces.EMPTY) {
+        const promotedTo = move.promotedTo();
         moves.push(
             `${positionToAlgebraicNotation(move.from)}${positionToAlgebraicNotation(move.to)}${promotedTo ? promotedTo[1].toLowerCase() : ""}`
         );
@@ -420,15 +419,18 @@ export const emailRegex =
 
 export const isEmail = (s: string) => emailRegex.test(s);
 
+export const MIN_DEPTH = 1;
+export const MAX_DEPTH = 30;
+
 export const nicknameRegex = /^[\p{L}\d_]+$/u;
 
 export const capitalize = (str: string) => str[0].toUpperCase() + str.slice(1);
 
-export const neoRecordToObj = (record: NeoRecord) =>
-    Object.fromEntries(record.keys.map((key) => [key, record.get(key)]));
-
 export const shuffle = <T>(arr: Array<T>) =>
-    arr.toSorted(() => Math.random() - 0.5);
+    arr
+        .map((item) => [Math.random(), item] as const)
+        .toSorted(([a], [b]) => a - b)
+        .map(([, item]) => item);
 
 export const getBaseDbRepertoire = (
     color: "white" | "black"

@@ -2,139 +2,131 @@ import { getLastFour } from "@/components/utils/chessAlgebraicNotation";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import {
     ExplorerOptions,
-    ExplorerResponse,
     FeedbackLine,
+    LichessResponse,
     Player,
 } from "@/lib/types/types";
-import { buildExplorerUrl } from "../../repertoire-utils";
+import { fetchExplorer } from "../../repertoire-utils";
 
-export const fetchOpeningExplorerStats = async (
-    url: string
-): Promise<ExplorerResponse> => {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Błąd API: ${res.status}`);
-    return await res.json();
-};
+type LineStats = [line: string, count: number, node: MovesTreeNode];
 
-const sumGames = (data: ExplorerResponse): number => {
-    return data.white + data.draws + data.black;
-};
+const MIN_GAMES = 5;
 
-const extractMoveCounts = (
-    data: ExplorerResponse,
-    node: MovesTreeNode
-): [string, number, MovesTreeNode][] => {
-    const moves: [string, number, MovesTreeNode][] = [];
-    for (const move of data.moves) {
-        moves.push([move.san, move.white + move.black + move.draws, node]);
-    }
+// Lichess allows one request at a time, so a big tree could take minutes
+const MAX_POSITIONS = 60;
 
-    return moves;
-};
+const sumGames = ({
+    white,
+    draws,
+    black,
+}: Pick<LichessResponse, "white" | "draws" | "black">): number =>
+    white + draws + black;
 
+// Lichess writes castling with letters, and this app with zeros
+const normalizeSan = (san: string) => san.replaceAll("O", "0");
+
+/**
+ * Finds popular replies that the repertoire has no answer to, starting from
+ * positions where the opponent is to move.
+ */
 const getRepertoireFeedback = async (
     subTree: MovesTreeNode,
-    explorerOptions: ExplorerOptions
-): Promise<[string, number, MovesTreeNode][]> => {
-    const allGamesData = await fetchOpeningExplorerStats(
-        buildExplorerUrl(explorerOptions)
-    );
-    const allGames = sumGames(allGamesData);
+    explorerOptions: Omit<ExplorerOptions, "fen">,
+    budget: { positions: number },
+    signal?: AbortSignal
+): Promise<LineStats[]> => {
+    const holes: LineStats[] = [];
+    let allGames = 0;
 
-    const getData = async (
-        node: MovesTreeNode,
-        moves: string
-    ): Promise<[string, number, MovesTreeNode][]> => {
-        explorerOptions.fen = node.getFEN();
-        const data = await fetchOpeningExplorerStats(
-            buildExplorerUrl(explorerOptions)
-        );
-        const loadedMoves: [string, number, MovesTreeNode][] =
-            extractMoveCounts(data, node);
-        const checkmoves: [string, number, MovesTreeNode][] = [];
-        const deeperMoves: [string, number, MovesTreeNode][] = [];
-        if (sumGames(data) < 5) return [];
+    // Breadth first, so the budget goes to the most common positions
+    const queue: { node: MovesTreeNode; line: string }[] = [
+        { node: subTree, line: subTree.getAlgebraicNotation() },
+    ];
 
-        for (const child of node.children) {
-            const childMove = child.getAlgebraicNotation();
-            if (loadedMoves.some(([move]) => move === childMove)) {
-                const move = loadedMoves.filter(
-                    ([move]) => move === childMove
-                )[0];
+    while (queue.length > 0 && budget.positions > 0) {
+        const { node, line } = queue.shift()!;
+        budget.positions--;
 
-                if (child.children.length > 0) checkmoves.push(move);
+        let stats: LichessResponse;
+        try {
+            stats = await fetchExplorer(
+                { ...explorerOptions, fen: node.getFEN() },
+                signal
+            );
+        } catch (e) {
+            // Show what was found so far, unless there is nothing to show
+            if (node === subTree || signal?.aborted) throw e;
+            break;
+        }
 
-                for (const grandchild of child.children) {
-                    const newMoves = await getData(
-                        grandchild,
-                        `${moves} ${move[0]} ${grandchild.getAlgebraicNotation()}`
-                    );
-                    deeperMoves.push(...newMoves);
-                }
+        const games = sumGames(stats);
+        if (node === subTree) allGames = games;
+        if (games < MIN_GAMES) continue;
+
+        for (const move of stats.moves) {
+            const child = node.children.find(
+                (child) =>
+                    child.getAlgebraicNotation() === normalizeSan(move.san)
+            );
+
+            if (!child || child.children.length === 0) {
+                holes.push([`${line} ${move.san}`, sumGames(move), node]);
+                continue;
+            }
+
+            for (const answer of child.children) {
+                queue.push({
+                    node: answer,
+                    line: `${line} ${move.san} ${answer.getAlgebraicNotation()}`,
+                });
             }
         }
+    }
 
-        const filteredData = loadedMoves.filter(
-            (move) => !checkmoves.includes(move)
-        );
-
-        const mapedMoves = filteredData.map<[string, number, MovesTreeNode]>(
-            ([move, x, nodePrev]) => [moves + " " + move, x, nodePrev]
-        );
-        mapedMoves.push(...deeperMoves);
-
-        return mapedMoves;
-    };
-
-    const rawMoves = await getData(subTree, subTree.getAlgebraicNotation());
-
-    const normalizedMoves: [string, number, MovesTreeNode][] = rawMoves.map(
-        ([move, count, _node]) => [move, count / allGames, _node]
-    );
-
-    const sortedMoves = normalizedMoves.toSorted((a, b) => b[1] - a[1]);
-
-    const readyMoves = sortedMoves.map<[string, number, MovesTreeNode]>(
-        ([moves, val, _node]) => {
-            const m = String(moves);
-            return m.startsWith("root ")
-                ? [m.slice(5), val, _node]
-                : [m, val, _node];
-        }
-    );
-    return readyMoves;
+    return holes
+        .toSorted(([, a], [, b]) => b - a)
+        .map(([line, count, node]) => [
+            line.replace(/^root /, ""),
+            count / allGames,
+            node,
+        ]);
 };
 
 export const getFeedback = async (
-    color: "white" | "black",
+    color: Player,
     subTree: MovesTreeNode,
-    explorerOptions: ExplorerOptions
-): Promise<[string, number, MovesTreeNode][]> => {
+    explorerOptions: Omit<ExplorerOptions, "fen">,
+    signal?: AbortSignal
+): Promise<LineStats[]> => {
+    const budget = { positions: MAX_POSITIONS };
+
     if (subTree.getCurrentPlayer() !== color) {
-        return await getRepertoireFeedback(subTree, explorerOptions);
+        return getRepertoireFeedback(subTree, explorerOptions, budget, signal);
     }
 
-    const lines: [string, number, MovesTreeNode][][] = await Promise.all(
-        subTree.children.map((node) =>
-            getRepertoireFeedback(node, explorerOptions)
-        )
-    );
+    const lines: LineStats[] = [];
+    for (const child of subTree.children) {
+        lines.push(
+            ...(await getRepertoireFeedback(
+                child,
+                explorerOptions,
+                budget,
+                signal
+            ))
+        );
+    }
 
-    return lines.flat();
+    return lines.toSorted(([, a], [, b]) => b - a);
 };
 
 export const getFraction = (odds: number): string => {
     const limit = 2500;
-    let i = 1;
-    while (1 / i > odds) {
-        if (i >= limit) return "less 1/2500";
+    if (odds * limit < 1) return `less 1/${limit}`;
 
-        i += 1;
-    }
-
-    if (i > 1000) i = i - (i % 50);
-    if (i > 100) i = i - (i % 10);
-    return "1 in " + String(i);
+    let i = Math.max(1, Math.ceil(1 / odds));
+    if (i > 1000) i -= i % 50;
+    if (i > 100) i -= i % 10;
+    return `1 in ${i}`;
 };
 
 export const getLastMove = (moves: string): string => {
@@ -145,9 +137,15 @@ export const getLastMove = (moves: string): string => {
 export const getFeedbackLines = async (
     color: Player,
     currentNode: MovesTreeNode,
-    explorerOptions: ExplorerOptions
+    explorerOptions: Omit<ExplorerOptions, "fen">,
+    signal?: AbortSignal
 ): Promise<FeedbackLine[]> => {
-    const feedback = await getFeedback(color, currentNode, explorerOptions);
+    const feedback = await getFeedback(
+        color,
+        currentNode,
+        explorerOptions,
+        signal
+    );
     const newLines = feedback.map<FeedbackLine>(([moves, odds, node]) => {
         return {
             odds: getFraction(odds),

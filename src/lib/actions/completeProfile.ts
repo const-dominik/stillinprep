@@ -1,59 +1,43 @@
 "use server";
 
-import { getNeoSession } from "../neo4j";
-import { CompleteProfileArgs } from "../schema";
+import { auth } from "../auth";
+import { writeQuery } from "../neo4j";
+import { nicknameSchema } from "../schema";
 import { ServerActionResponse } from "../types/backend-types";
 
 const errors = {
-    parsing: "Error parsing data.",
+    parsing: "This nickname isn't valid.",
     taken: "Nickname is taken.",
     somethingWrong: "Sorry, something went wrong.",
 };
 
+/** Sets the nickname of the signed-in user, if they don't have one yet. */
 export const completeProfile = async (
-    id: string,
     nickname: string
 ): ServerActionResponse<never> => {
-    const parsed = CompleteProfileArgs.safeParse({ id, nickname });
+    const parsed = nicknameSchema.safeParse(nickname);
+    if (!parsed.success) return { success: false, error: errors.parsing };
 
-    if (!parsed.success) {
-        return {
-            success: false,
-            error: errors["parsing"],
-        };
-    }
-
-    const query = `
-        MATCH (u:User { id: $id })
-        WHERE u.nickname IS NULL
-        AND NOT EXISTS {
-            MATCH (other:User { nickname: $nickname })
-            WHERE other.id <> $id
-        }
-        SET u.nickname = $nickname
-        RETURN u
-    `;
-    const session = getNeoSession();
+    const session = await auth();
+    if (!session?.user) return { success: false, error: "Unauthorized" };
 
     try {
-        const result = await session.run(query, {
-            id,
-            nickname,
-        });
+        const updated = await writeQuery(
+            `MATCH (u:User { id: $id })
+            WHERE u.nickname IS NULL
+                AND NOT EXISTS { MATCH (:User { nickname: $nickname }) }
+            SET u.nickname = $nickname
+            RETURN u.id AS id`,
+            { id: session.user.id, nickname: parsed.data }
+        );
 
-        const records = result.records;
-
-        if (records.length === 0) {
-            return {
-                success: false,
-                error: errors["taken"],
-            };
+        if (updated.length === 0) {
+            return { success: false, error: errors.taken };
         }
 
         return { success: true };
-    } catch {
-        return { success: false, error: errors["somethingWrong"] };
-    } finally {
-        await session.close();
+    } catch (e) {
+        console.error("Completing profile failed:", e);
+        return { success: false, error: errors.somethingWrong };
     }
 };

@@ -2,47 +2,45 @@ import Repertoire from "@/components/repertoire/Repertoire";
 import { SmallInfoPage } from "@/components/utils/Utils";
 import { getRepertoire } from "@/lib/actions/repertoire";
 import { protectRoute } from "@/lib/auth";
-import { DbRepertoire } from "@/lib/types/backend-types";
-import { getBaseDbRepertoire } from "@/lib/utils";
+import type { Metadata } from "next";
+import { cache } from "react";
 
-const Content = async ({
+type Props = { params: Promise<{ id: string }> };
+
+const loadRepertoire = cache(getRepertoire);
+
+export const generateMetadata = async ({
     params,
-    searchParams,
-}: {
-    params: Promise<{ id: string }>;
-    searchParams: Promise<
-        { type: "new"; color: "black" | "white" } | { type: "public" } | null
-    >;
-}) => {
+}: Props): Promise<Metadata> => {
+    const { id } = await params;
+    const response = await loadRepertoire(id);
+
+    return {
+        title: (response.success && response.value?.name) || "Repertoire",
+    };
+};
+
+const Page = async ({ params }: Props) => {
     await protectRoute();
 
     const { id } = await params;
-    const searchParamsValue = await searchParams;
+    const response = await loadRepertoire(id);
 
-    let repertoireData: DbRepertoire;
-
-    if (searchParamsValue && searchParamsValue.type === "new") {
-        repertoireData = getBaseDbRepertoire(searchParamsValue.color);
-    } else {
-        const response = await getRepertoire(id);
-
-        if (!response.success || !response.value) {
-            return (
-                <SmallInfoPage>
-                    Page doesn&apos;t exist or you&apos;re unauthorized.
-                </SmallInfoPage>
-            );
-        }
-        repertoireData = response.value;
+    if (!response.success || !response.value) {
+        return (
+            <SmallInfoPage>
+                Page doesn&apos;t exist or you&apos;re unauthorized.
+            </SmallInfoPage>
+        );
     }
 
     return (
         <Repertoire
             repertoireId={id}
-            repertoireData={repertoireData!}
-            isPublic={searchParamsValue?.type === "public"}
+            repertoireData={response.value}
+            isPublic={!response.value.canEdit}
         />
     );
 };
 
-export default Content;
+export default Page;

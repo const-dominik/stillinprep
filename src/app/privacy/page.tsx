@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Privacy policy",
+    alternates: { canonical: "/privacy" },
+};
+
 const PrivacyPolicy = () => {
     return (
         <div>

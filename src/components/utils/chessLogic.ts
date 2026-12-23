@@ -254,10 +254,15 @@ const getKingMoves = (
             possibleMoves.push([[ny, nx], "normal"]);
     }
 
+    const isWhite = board[y][x] === Pieces.WHITE_KING;
+    const rook = isWhite ? Pieces.WHITE_ROOK : Pieces.BLACK_ROOK;
+    const canCastle = y === (isWhite ? 7 : 0) && x === 4;
+    const castlingRights = canCastle ? movesTree.checkCastlingRigths() : "none";
+
     // === SHORT CASTLING ===
     if (
-        (movesTree.checkCastlingRigths() === "both" ||
-            movesTree.checkCastlingRigths() === "short") &&
+        (castlingRights === "both" || castlingRights === "short") &&
+        board[y][7] === rook &&
         board[y][x + 1] === Pieces.EMPTY &&
         board[y][x + 2] === Pieces.EMPTY &&
         !isSquareAttack(board, [y, x], oppositeSite) &&
@@ -268,8 +273,8 @@ const getKingMoves = (
 
     // === LONG CASTLING ===
     if (
-        (movesTree.checkCastlingRigths() === "both" ||
-            movesTree.checkCastlingRigths() === "long") &&
+        (castlingRights === "both" || castlingRights === "long") &&
+        board[y][0] === rook &&
         board[y][x - 1] === Pieces.EMPTY &&
         board[y][x - 2] === Pieces.EMPTY &&
         board[y][x - 3] === Pieces.EMPTY &&
@@ -463,12 +468,9 @@ export const isMoveOnPath = (
 ): boolean => {
     let currentNode = lastNode;
 
-    while (
-        currentNode.getMoveHash() !== node.getMoveHash() &&
-        currentNode.piece !== Pieces.EMPTY
-    ) {
+    while (currentNode !== node && currentNode.parent !== currentNode) {
         currentNode = currentNode.parent;
     }
 
-    return currentNode.piece !== Pieces.EMPTY;
+    return currentNode === node && node.piece !== Pieces.EMPTY;
 };

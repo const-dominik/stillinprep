@@ -22,12 +22,20 @@ import {
     xToFile,
     yToRank,
 } from "@/lib/utils";
-import { createHash } from "crypto";
+import { sha256 } from "@noble/hashes/sha2.js";
+import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 import {
     getAlgebraicMove,
     positionToAlgebraicNotation,
 } from "./chessAlgebraicNotation";
-import { isCheckmate, isInBoard, isKingChecked } from "./chessLogic";
+import {
+    isCheckmate,
+    isInBoard,
+    isKingChecked,
+    isMoveLegal,
+} from "./chessLogic";
+
+type AllCastlingRights = [boolean, boolean, boolean, boolean];
 
 export class MovesTreeNode {
     public parent: MovesTreeNode;
@@ -41,6 +49,7 @@ export class MovesTreeNode {
     private isPuzzleClaimed: boolean;
     private algebraicNotation: string;
     private hash: string;
+    private castlingRights?: AllCastlingRights;
 
     constructor(
         piece: Pieces = Pieces.EMPTY,
@@ -95,39 +104,56 @@ export class MovesTreeNode {
         return { node: child, isNew: true };
     }
 
+    /** Cuts this move and everything after it from the tree. */
+    public remove() {
+        this.parent.children = this.parent.children.filter(
+            (child) => child !== this
+        );
+    }
+
     public getCurrentPlayer() {
         return getOppositePlayer(this.player);
     }
 
-    public checkCastlingRigths(rights?: CastlingRigths): CastlingRigths {
-        if (!rights) {
-            return this.parent.checkCastlingRigths("both");
-        }
+    /**
+     * Castling rights of both players after this move, as they appear in FEN:
+     * [white short, white long, black short, black long].
+     */
+    private getAllCastlingRights(): AllCastlingRights {
+        if (this.castlingRights) return this.castlingRights;
+        if (this.parent === this) return [true, true, true, true];
 
-        if (this.moveId <= 1) return rights;
+        // Any move from or to these squares means that the king or the rook
+        // has moved, or that the rook was captured.
+        const touches = (y: number, x: number) =>
+            (this.from[0] === y && this.from[1] === x) ||
+            (this.to[0] === y && this.to[1] === x);
 
-        if (
-            this.piece === Pieces.BLACK_KING ||
-            this.piece === Pieces.WHITE_KING
-        )
-            return "none";
+        const [whiteShort, whiteLong, blackShort, blackLong] =
+            this.parent.getAllCastlingRights();
 
-        if (
-            (this.piece === Pieces.BLACK_ROOK && this.from[0] === 0) ||
-            (this.piece === Pieces.WHITE_ROOK && this.from[0] === 7)
-        ) {
-            if (this.from[1] === 0) {
-                return rights === "long"
-                    ? "none"
-                    : this.parent.parent.checkCastlingRigths("short");
-            }
-            if (this.from[1] === 7) {
-                return rights === "short"
-                    ? "none"
-                    : this.parent.parent.checkCastlingRigths("long");
-            }
-        }
-        return this.parent.parent.checkCastlingRigths(rights);
+        this.castlingRights = [
+            whiteShort && !touches(7, 4) && !touches(7, 7),
+            whiteLong && !touches(7, 4) && !touches(7, 0),
+            blackShort && !touches(0, 4) && !touches(0, 7),
+            blackLong && !touches(0, 4) && !touches(0, 0),
+        ];
+
+        return this.castlingRights;
+    }
+
+    /** Castling rights of the player to move. */
+    public checkCastlingRigths(): CastlingRigths {
+        const rights = this.getAllCastlingRights();
+        const [short, long] =
+            this.getCurrentPlayer() === "white"
+                ? [rights[0], rights[1]]
+                : [rights[2], rights[3]];
+
+        if (short && long) return "both";
+        if (short) return "short";
+        if (long) return "long";
+        return "none";
     }
 
     public getAllMoves(): MovesTreeNode[] {
@@ -235,30 +261,24 @@ export class MovesTreeNode {
     }
 
     public getPrecisePosition():
-        | BoardFile
-        | BoardRank
-        | AlgebraicPosition
-        | "" {
+        BoardFile | BoardRank | AlgebraicPosition | "" {
         const piece = this.board[this.to[0]][this.to[1]];
-        // === Pawns ===
-        // if (
-        //     [Pieces.BLACK_PAWN, Pieces.WHITE_PAWN].includes(piece) &&
-        //     this.from[1] !== this.to[1]
-        // ) {
-        //     const dx = this.to[1] - this.from[0];
-        //     const otherside: PiecePosition = [this.to[0], this.from[1] - dx];
-        //     if (
-        //         isInBoard(otherside) &&
-        //         this.board[otherside[0]][otherside[1]] === piece
-        //     )
-        //         return xToFile(otherside[0]);
-        // }
+
+        if (this.promotedTo()) return "";
 
         // === Kings ===
         if ([Pieces.BLACK_KING, Pieces.WHITE_KING].includes(piece)) return "";
 
         // === Bishops, knighs, rooks and queens ===
-        const positionsToCheck = this.pieceDetection(this.to, piece);
+        const candidates = this.pieceDetection(this.to, piece);
+
+        // Pinned pieces can't make the move, so they don't make it ambiguous
+        const positionsToCheck =
+            candidates.length > 1
+                ? candidates.filter((square) =>
+                      isMoveLegal(this.parent, square, this.to)
+                  )
+                : candidates;
 
         if (positionsToCheck.length > 1) {
             const xFilter = positionsToCheck.filter(
@@ -285,7 +305,7 @@ export class MovesTreeNode {
     public getMoveHash(): string {
         if (this.hash === "") {
             const compositeKey = moveToMoveHistory(this);
-            this.hash = createHash("sha256").update(compositeKey).digest("hex");
+            this.hash = bytesToHex(sha256(utf8ToBytes(compositeKey)));
         }
 
         return this.hash;
@@ -297,18 +317,6 @@ export class MovesTreeNode {
 
     public claim() {
         this.isPuzzleClaimed = true;
-    }
-
-    private getPath(): MovesTreeNode[] {
-        // eslint-disable-next-line @typescript-eslint/no-this-alias
-        let node: MovesTreeNode = this;
-        const nodeArr: MovesTreeNode[] = [];
-
-        while (node.moveId > 0) {
-            nodeArr.push(node);
-            node = node.parent;
-        }
-        return nodeArr.reverse();
     }
 
     private pieceToFEN(piece: Pieces): string {
@@ -345,17 +353,10 @@ export class MovesTreeNode {
     }
 
     private isCapture(): boolean {
-        let pieceCount1 = 0;
-        for (const row of this.board)
-            for (const square of row)
-                if (square !== Pieces.EMPTY) pieceCount1 += 1;
+        const countPieces = (board: Chessboard) =>
+            board.flat().filter((piece) => piece !== Pieces.EMPTY).length;
 
-        let pieceCount2 = 0;
-        for (const row of this.board)
-            for (const square of row)
-                if (square !== Pieces.EMPTY) pieceCount2 += 1;
-
-        return pieceCount1 !== pieceCount2;
+        return countPieces(this.board) !== countPieces(this.parent.board);
     }
 
     private getBoardFEN(): string {
@@ -388,31 +389,8 @@ export class MovesTreeNode {
     }
 
     private getCastlingRightsFEN(): string {
-        const nodeArr = this.getPath();
-        const rights = [true, true, true, true];
+        const rights = this.getAllCastlingRights();
         const letters = ["K", "Q", "k", "q"];
-
-        for (const node of nodeArr) {
-            const piece = node.piece;
-
-            if (piece === Pieces.WHITE_KING) {
-                rights[0] = false;
-                rights[1] = false;
-            }
-            if (piece === Pieces.BLACK_KING) {
-                rights[2] = false;
-                rights[3] = false;
-            }
-
-            if (piece === Pieces.WHITE_ROOK && node.from[1] === 7)
-                rights[0] = false;
-            if (piece === Pieces.WHITE_ROOK && node.from[1] === 0)
-                rights[1] = false;
-            if (piece === Pieces.BLACK_ROOK && node.from[1] === 7)
-                rights[2] = false;
-            if (piece === Pieces.BLACK_ROOK && node.from[1] === 0)
-                rights[3] = false;
-        }
 
         let castlingFEN = "";
         for (let i = 0; i < 4; i++) {
@@ -447,24 +425,21 @@ export class MovesTreeNode {
     }
 
     private rule50FEN(): string {
-        if (this.moveId === 0) return "0 ";
-
         // eslint-disable-next-line @typescript-eslint/no-this-alias
         let node: MovesTreeNode = this;
         let count = 0;
 
-        while (count < 50) {
-            if (
-                [Pieces.BLACK_PAWN, Pieces.WHITE_PAWN].includes(node.piece) ||
-                node.isCapture() ||
-                node.moveId === 0
-            )
-                return String(count) + " ";
-
+        while (
+            node.moveId > 0 &&
+            ![Pieces.BLACK_PAWN, Pieces.WHITE_PAWN].includes(node.piece) &&
+            !node.promotedTo() &&
+            !node.isCapture()
+        ) {
             count += 1;
             node = node.parent;
         }
-        return "50 ";
+
+        return `${count} `;
     }
 
     private getMoveFEN(): string {

@@ -1,16 +1,19 @@
 "use server";
 
-import { getNeoSession } from "@/lib/neo4j";
-import { Path } from "neo4j-driver";
-import { v4 as uuid } from "uuid";
-import { z } from "zod/v4";
-import { auth } from "../auth";
+import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { z } from "zod";
+import { getActiveUser, isTestMode } from "../auth";
+import { readQuery, writeQuery, writeTransaction } from "../neo4j";
 import {
+    CreateRepertoireArgs,
+    IdSchema,
+    LinesSchema,
+    nicknameSchema,
     OwnedRepertoireData,
-    PathSchema,
     PublicRepertoireData,
     RepertoireCreatedSchema,
     RepertoireEditDataSchema,
+    RepertoireFieldArgs,
     SharedRepertoireData,
 } from "../schema";
 import {
@@ -20,299 +23,185 @@ import {
     ServerActionResponse,
 } from "../types/backend-types";
 import { RepertoireEditData } from "../types/types";
+import { getBaseDbRepertoire } from "../utils";
+
+const unauthorized = { success: false, error: "Unauthorized" } as const;
+const failed = {
+    success: false,
+    error: "Sorry. Something went wrong.",
+} as const;
+
+const PUBLIC_REPERTOIRES_LIMIT = 200;
+const ROOT_ID = new MovesTreeNode().getMoveHash();
+
+// Every move has a single parent, so walking up from a leaf is linear. Starting
+// at the root instead would walk every line of every user.
+const LINE_TO_LEAF = `
+    MATCH path = (leaf)<-[:IS_PARENT_OF*1..]-(:Move { id: $rootId })
+    RETURN [move IN tail(reverse(nodes(path))) |
+        move { .from, .to, .promotion }] AS line
+`;
 
 export const getRepertoires = async (): ServerActionResponse<DbRepertoires> => {
-    const authSession = await auth();
-
-    if (!authSession?.user) {
-        return {
-            success: false,
-            error: "Unauthorized",
-        };
-    }
-
-    const userId = authSession.user.id;
-    const session = getNeoSession();
+    const user = await getActiveUser();
+    if (!user) return unauthorized;
 
     try {
-        const result = await session.run(
-            `
-        CALL {
-            MATCH (u:User { id: $userId })-[:OWNS]->(r:Repertoire)
-            OPTIONAL MATCH (accessUser:User)-[rel:HAS_EDIT_ACCESS|HAS_READONLY_ACCESS]->(r)
-            WITH r, COLLECT(
-                CASE 
-                WHEN accessUser IS NOT NULL AND rel IS NOT NULL THEN {
-                    nickname: accessUser.nickname,
-                    mode: CASE
-                        WHEN TYPE(rel) = "HAS_EDIT_ACCESS" THEN "edit"
+        const [record] = await readQuery<{
+            owned: unknown;
+            public: unknown;
+            shared: unknown;
+        }>(
+            `CALL () {
+                MATCH (:User { id: $userId })-[:OWNS]->(r:Repertoire)
+                WITH r ORDER BY toLower(r.name)
+                RETURN collect(r {
+                    .id, .name, .visibility, .color,
+                    source: "owned",
+                    hasAccess: [
+                        (u:User)-[rel:HAS_EDIT_ACCESS|HAS_READONLY_ACCESS]->(r)
+                        | {
+                            nickname: u.nickname,
+                            mode: CASE type(rel)
+                                WHEN "HAS_EDIT_ACCESS" THEN "edit"
+                                ELSE "readonly"
+                            END
+                        }
+                    ]
+                }) AS owned
+            }
+            CALL () {
+                MATCH (owner:User)-[:OWNS]->
+                    (r:Repertoire { visibility: "public" })
+                WITH r, owner ORDER BY toLower(r.name)
+                LIMIT ${PUBLIC_REPERTOIRES_LIMIT}
+                RETURN collect(r {
+                    .id, .name, .visibility, .color,
+                    source: "public",
+                    owner: owner { .id, .nickname }
+                }) AS public
+            }
+            CALL () {
+                MATCH (:User { id: $userId })
+                    -[rel:HAS_EDIT_ACCESS|HAS_READONLY_ACCESS]->
+                    (r:Repertoire)<-[:OWNS]-(owner:User)
+                WITH r, rel, owner ORDER BY toLower(r.name)
+                RETURN collect(r {
+                    .id, .name, .visibility, .color,
+                    source: "shared",
+                    accessMode: CASE type(rel)
+                        WHEN "HAS_EDIT_ACCESS" THEN "edit"
                         ELSE "readonly"
-                    END
-                }
-                END
-            ) AS rawAccesses
-            WITH r, [x IN rawAccesses WHERE x IS NOT NULL] AS hasAccess
-            RETURN collect(r {
-                .id,
-                .name,
-                .visibility,
-                .color,
-                hasAccess: hasAccess,
-                source: "owned"
-            }) AS owned
-        }
-
-        CALL {
-            MATCH (r:Repertoire)
-            WHERE r.visibility = "public"
-            OPTIONAL MATCH (owner:User)-[:OWNS]->(r)
-            RETURN collect(r {
-                .id,
-                .name,
-                .visibility,
-                .color,
-                source: "public",
-                owner: owner { .id, .nickname }
-            }) AS public
-        }
-
-        CALL {
-            MATCH (u:User { id: $userId })-[rel:HAS_EDIT_ACCESS|HAS_READONLY_ACCESS]->(r:Repertoire)
-            WHERE NOT (u)-[:OWNS]->(r)
-            OPTIONAL MATCH (owner:User)-[:OWNS]->(r)
-            RETURN collect(r {
-                .id,
-                .name,
-                .visibility,
-                .color,
-                source: "shared",
-                accessMode: CASE
-                    WHEN TYPE(rel) = "HAS_EDIT_ACCESS" THEN "edit"
-                    ELSE "readonly"
-                END,
-                owner: owner { .id, .nickname }
-            }) AS shared
-        }
-
-        RETURN owned, public, shared
-        `,
-            { userId }
+                    END,
+                    owner: owner { .id, .nickname }
+                }) AS shared
+            }
+            RETURN owned, public, shared`,
+            { userId: user.id }
         );
 
-        const record = result.records[0];
-        const owned = record.get("owned") || [];
-        const publicReps = record.get("public") || [];
-        const shared = record.get("shared") || [];
-
-        if (
-            !Array.isArray(owned) ||
-            !Array.isArray(publicReps) ||
-            !Array.isArray(shared)
-        ) {
-            throw new Error("Not an array!");
-        }
-
-        const ownedRepertoires = owned.map((rep) =>
-            OwnedRepertoireData.parse(rep)
-        );
-
-        const publicRepertoires = publicReps.map((rep) =>
-            PublicRepertoireData.parse(rep)
-        );
-
-        const sharedRepertoires = shared.map((rep) =>
-            SharedRepertoireData.parse(rep)
-        );
-
-        const data = {
-            owned: ownedRepertoires,
-            public: publicRepertoires,
-            shared: sharedRepertoires,
+        return {
+            success: true,
+            value: {
+                owned: z.array(OwnedRepertoireData).parse(record.owned),
+                public: z.array(PublicRepertoireData).parse(record.public),
+                shared: z.array(SharedRepertoireData).parse(record.shared),
+            },
         };
-
-        return { success: true, value: data };
-    } catch (err) {
-        console.error("Neo4j error:", err);
-        throw new Error("Failed to fetch repertoires");
-    } finally {
-        await session.close();
+    } catch (e) {
+        console.error("Loading repertoires failed:", e);
+        return failed;
     }
 };
 
+/** Lines from all repertoires the user owns, for each color. */
 export const getGlobalRepertoire =
     async (): ServerActionResponse<DbGlobalRepertoire> => {
-        const authSession = await auth();
-
-        if (!authSession?.user) {
-            return {
-                success: false,
-                error: "Unauthorized",
-            };
-        }
-
-        const userId = authSession.user.id;
-        const session = getNeoSession();
+        const user = await getActiveUser();
+        if (!user) return unauthorized;
 
         try {
-            const query = `
-            MATCH (u:User {id: $userId})
-            OPTIONAL MATCH (u)-[rel:OWNS]->(r:Repertoire)
-            
-            WITH u, r
-            WHERE r IS NOT NULL
-            
-            OPTIONAL MATCH (r)-[:LEAF]->(leaf:Move)
-            MATCH (root:Move {name: "root"})
-            OPTIONAL MATCH path = (root)-[:IS_PARENT_OF*1..]->(leaf)
-            
-            WITH r.color as color, collect(DISTINCT path) as paths
-            WHERE color IN ['white', 'black'] AND size(paths) > 0
-            
-            WITH 
-                CASE WHEN color = 'white' THEN paths ELSE [] END as whitePaths,
-                CASE WHEN color = 'black' THEN paths ELSE [] END as blackPaths
-            
-            RETURN 
-                reduce(acc = [], p IN collect(whitePaths) | acc + p) as white,
-                reduce(acc = [], p IN collect(blackPaths) | acc + p) as black
-        `;
+            const records = await readQuery<{
+                color: "white" | "black";
+                lines: unknown;
+            }>(
+                `MATCH (:User { id: $userId })-[:OWNS]->(r:Repertoire)
+                    -[:LEAF]->(leaf:Move)
+                WITH DISTINCT r.color AS color, leaf
+                CALL (leaf) { ${LINE_TO_LEAF} }
+                RETURN color, collect(line) AS lines`,
+                { userId: user.id, rootId: ROOT_ID }
+            );
 
-            const result = await session.run(query, {
-                userId,
-            });
-
-            const record = result.records[0];
-
-            if (!record) {
-                return { success: false, error: "No record." };
-            }
-
-            const whitePaths = record.get("white") as Path[];
-            const blackPaths = record.get("black") as Path[];
-
-            const parsedWhitePaths = whitePaths.map((path) => {
-                const parsedPath = PathSchema.parse(path);
-                return parsedPath;
-            });
-
-            const parsedBlackPaths = blackPaths.map((path) => {
-                const parsedPath = PathSchema.parse(path);
-                return parsedPath;
-            });
+            const linesFor = (color: "white" | "black") =>
+                LinesSchema.parse(
+                    records.find((record) => record.color === color)?.lines ??
+                        []
+                );
 
             return {
                 success: true,
-                value: {
-                    white: parsedWhitePaths,
-                    black: parsedBlackPaths,
-                },
+                value: { white: linesFor("white"), black: linesFor("black") },
             };
-        } catch (err) {
-            console.error(err);
-            return {
-                success: false,
-                error: "Sorry. Something went wrong.",
-            };
-        } finally {
-            await session.close();
+        } catch (e) {
+            console.error("Loading puzzles failed:", e);
+            return failed;
         }
     };
 
 export const getRepertoire = async (
     id: string
-): ServerActionResponse<DbRepertoire | undefined> => {
-    if (process.env.TEST_ENV === "true") {
+): ServerActionResponse<DbRepertoire> => {
+    if (isTestMode()) {
         return {
             success: true,
-            value: {
-                timeControls: "rapid",
-                ratings: "1700",
-                depth: "15",
-                paths: [],
-                color: "white",
-            },
+            value: { ...getBaseDbRepertoire("white"), canEdit: true },
         };
     }
 
-    const authSession = await auth();
+    const parsedId = IdSchema.safeParse(id);
+    if (!parsedId.success) return { success: false, error: "No record." };
 
-    if (!authSession?.user) {
-        return {
-            success: false,
-            error: "Unauthorized",
-        };
-    }
-
-    const userId = authSession.user.id;
-    const session = getNeoSession();
+    const user = await getActiveUser();
+    if (!user) return unauthorized;
 
     try {
-        const query = `
-            MATCH (r:Repertoire {id: $repertoireId})
-            OPTIONAL MATCH (u:User {id: $userId})
-            OPTIONAL MATCH (u)-[rel:OWNS|HAS_READONLY_ACCESS|HAS_EDIT_ACCESS]->(r)
-
-            WITH r, u, rel,
-                r.visibility AS visibility,
-                u IS NOT NULL AS isAuthenticated,
-                rel IS NOT NULL AS hasAccess
-
-            WHERE (visibility = "public" AND isAuthenticated) OR hasAccess
-
-            OPTIONAL MATCH (r)-[:LEAF]->(leaf:Move)
-            MATCH (root:Move {name: "root"})
-            OPTIONAL MATCH path = (root)-[:IS_PARENT_OF*1..]->(leaf)
-
+        const [record] = await readQuery<
+            Omit<DbRepertoire, "paths"> & { lines: unknown }
+        >(
+            `MATCH (r:Repertoire { id: $repertoireId })
+            OPTIONAL MATCH (:User { id: $userId })
+                -[rel:OWNS|HAS_READONLY_ACCESS|HAS_EDIT_ACCESS]->(r)
+            WITH r, collect(type(rel)) AS access
+            WHERE r.visibility = "public" OR size(access) > 0
+            CALL (r) {
+                MATCH (r)-[:LEAF]->(leaf:Move)
+                CALL (leaf) { ${LINE_TO_LEAF} }
+                RETURN collect(line) AS lines
+            }
             RETURN
-                collect(DISTINCT path) AS paths,
+                lines,
+                r.name AS name,
                 r.timeControls AS timeControls,
                 r.ratings AS ratings,
                 r.depth AS depth,
-                r.color AS color
-        `;
+                coalesce(r.color, "white") AS color,
+                any(a IN access
+                    WHERE a IN ["OWNS", "HAS_EDIT_ACCESS"]) AS canEdit`,
+            { repertoireId: parsedId.data, userId: user.id, rootId: ROOT_ID }
+        );
 
-        const result = await session.run(query, {
-            repertoireId: id,
-            userId,
-        });
+        if (!record) return { success: false, error: "No record." };
 
-        const record = result.records[0];
-
-        if (!record) {
-            return { success: false, error: "No record." };
-        }
-
-        const paths = record.get("paths") as Path[];
-        const timeControls = record.get("timeControls") as string | null;
-        const ratings = record.get("ratings") as string | null;
-        const depth = record.get("depth") as string | null;
-        const color = record.get("color") as "white" | "black" | null;
-
-        const parsedPaths = paths.map((path) => {
-            const parsedPath = PathSchema.parse(path);
-            return parsedPath;
-        });
-
-        const repertoireData = {
-            paths: parsedPaths,
-            timeControls,
-            ratings,
-            depth,
-            color: color ? color : "white",
-        };
+        const { lines, ...repertoire } = record;
 
         return {
             success: true,
-            value: repertoireData,
+            value: { ...repertoire, paths: LinesSchema.parse(lines) },
         };
-    } catch (err) {
-        console.error(err);
-        return {
-            success: false,
-            error: "Sorry. Something went wrong.",
-        };
-    } finally {
-        await session.close();
+    } catch (e) {
+        console.error("Loading a repertoire failed:", e);
+        return failed;
     }
 };
 
@@ -320,89 +209,63 @@ export const createRepertoire = async (
     name: string,
     color: "white" | "black"
 ): ServerActionResponse<z.infer<typeof RepertoireCreatedSchema>> => {
-    const authSession = await auth();
+    const parsed = CreateRepertoireArgs.safeParse({ name, color });
+    if (!parsed.success) return { success: false, error: "Invalid name." };
 
-    if (!authSession?.user) {
-        return {
-            success: false,
-            error: "Unauthorized",
-        };
-    }
+    const user = await getActiveUser();
+    if (!user) return unauthorized;
 
-    if (name.length > 100) {
-        return {
-            success: false,
-            error: "Name too long.",
-        };
-    }
+    const { timeControls, ratings, depth } = getBaseDbRepertoire(color);
 
-    const userId = authSession.user.id;
-    const id = uuid();
-
-    const session = getNeoSession();
     try {
-        const result = await session.run(
-            `CREATE (r:Repertoire { 
-                id: $id, 
-                name: $name, 
-                depth: "15", 
-                timeControls: "rapid,classical", 
-                ratings: "1700,1900,2100", 
-                visibility: "private",
-                color: $color
+        const [repertoire] = await writeQuery<{ id: string; name: string }>(
+            `MATCH (u:User { id: $userId })
+            CREATE (u)-[:OWNS]->(r:Repertoire {
+                id: $id,
+                name: $name,
+                color: $color,
+                depth: $depth,
+                timeControls: $timeControls,
+                ratings: $ratings,
+                visibility: "private"
             })
-            WITH r
-            MATCH (u:User { id: $userId })
-            CREATE (u)-[:OWNS]->(r)
-            RETURN r { .id, .name } AS repertoire`,
-            { id, name: name, userId, color }
+            RETURN r.id AS id, r.name AS name`,
+            {
+                ...parsed.data,
+                timeControls,
+                ratings,
+                depth,
+                id: crypto.randomUUID(),
+                userId: user.id,
+            }
         );
 
-        const repertoire = result.records[0].get("repertoire");
-        const parsed = RepertoireCreatedSchema.safeParse(repertoire);
-        if (!parsed.success) {
-            return { success: false, error: "Something went wrong parsing" };
-        }
-
-        return { success: true, value: parsed.data };
-    } catch (err) {
-        console.error("Failed to add repertoire:", err);
-        throw new Error("Failed to add repertoire");
-    } finally {
-        await session.close();
+        return {
+            success: true,
+            value: RepertoireCreatedSchema.parse(repertoire),
+        };
+    } catch (e) {
+        console.error("Creating a repertoire failed:", e);
+        return failed;
     }
 };
 
 export const deleteRepertoire = async (
     id: string
 ): ServerActionResponse<never> => {
-    const authSession = await auth();
-
-    if (!authSession?.user) {
-        return {
-            success: false,
-            error: "Unauthorized",
-        };
-    }
-
-    const userId = authSession.user.id;
-    const session = getNeoSession();
+    const user = await getActiveUser();
+    if (!user) return unauthorized;
 
     try {
-        await session.run(
-            `
-            MATCH (u: User { id: $userId })
-            MATCH (u)-[:OWNS]->(r:Repertoire {id: $id})
-            DETACH DELETE r
-        `,
-            { id, userId }
+        await writeQuery(
+            `MATCH (:User { id: $userId })-[:OWNS]->(r:Repertoire { id: $id })
+            DETACH DELETE r`,
+            { id: IdSchema.parse(id), userId: user.id }
         );
         return { success: true };
-    } catch (err) {
-        console.error("Failed to delete repertoire:", err);
-        throw new Error("Failed to delete repertoire");
-    } finally {
-        await session.close();
+    } catch (e) {
+        console.error("Deleting a repertoire failed:", e);
+        return failed;
     }
 };
 
@@ -411,66 +274,46 @@ export const updateRepertoireField = async (
     field: "timeControls" | "ratings" | "depth",
     value: string
 ): ServerActionResponse<never> => {
-    const authSession = await auth();
+    const parsed = RepertoireFieldArgs.safeParse({ id, field, value });
+    if (!parsed.success) return failed;
 
-    if (!authSession?.user) {
-        return {
-            success: false,
-            error: "Unauthorized",
-        };
-    }
-
-    const userId = authSession.user.id;
-    const session = getNeoSession();
+    const user = await getActiveUser();
+    if (!user) return unauthorized;
 
     try {
-        const result = await session.run(
-            `
-            MATCH (u: User { id: $userId })
-            MATCH (u)-[:OWNS]->(r: Repertoire {id: $id})
-            SET r[$field] = $value
-            RETURN r { .id, .name, .${field} } AS repertoire
-        `,
-            { id, value, field, userId }
+        // The schema only lets known field names through to the query
+        const updated = await writeQuery(
+            `MATCH (:User { id: $userId })-[:OWNS]->(r:Repertoire { id: $id })
+            SET r.${parsed.data.field} = $value
+            RETURN r.id AS id`,
+            { id: parsed.data.id, value: parsed.data.value, userId: user.id }
         );
 
-        if (result.records.length === 0) {
-            return {
-                success: false,
-                error: "Something went wrong.",
-            };
-        }
-
-        return {
-            success: true,
-        };
-    } catch (err) {
-        console.error(`Failed to update ${field}:`, err);
-        throw new Error(`Failed to update ${field}!`);
-    } finally {
-        await session.close();
+        return updated.length > 0 ? { success: true } : failed;
+    } catch (e) {
+        console.error("Updating a repertoire failed:", e);
+        return failed;
     }
 };
 
 export const checkUserExists = async (
     nickname: string
 ): ServerActionResponse<boolean> => {
-    const session = getNeoSession();
-    try {
-        const result = await session.run(
-            `
-            MATCH (u:User {nickname: $nickname})
-            RETURN u
-            `,
-            { nickname }
-        );
+    const user = await getActiveUser();
+    if (!user) return unauthorized;
 
-        return {
-            success: true,
-            value: result.records.length > 0,
-        };
-    } finally {
-        await session.close();
+    const parsed = nicknameSchema.safeParse(nickname);
+    if (!parsed.success) return { success: true, value: false };
+
+    try {
+        const found = await readQuery(
+            `MATCH (u:User { nickname: $nickname }) RETURN u.id AS id`,
+            { nickname: parsed.data }
+        );
+        return { success: true, value: found.length > 0 };
+    } catch (e) {
+        console.error("Looking up a user failed:", e);
+        return failed;
     }
 };
 
@@ -479,84 +322,58 @@ export const changeRepertoireSettings = async (
     id: string
 ): ServerActionResponse<never> => {
     const parsed = RepertoireEditDataSchema.safeParse(data);
-    if (!parsed.success) {
-        return {
-            success: false,
-            error: String(parsed.error),
-        };
+    const parsedId = IdSchema.safeParse(id);
+    if (!parsed.success || !parsedId.success) {
+        return { success: false, error: "Some of the settings are invalid." };
     }
 
-    const authSession = await auth();
+    const user = await getActiveUser();
+    if (!user) return unauthorized;
 
-    if (!authSession?.user) {
-        return {
-            success: false,
-            error: "Unauthorized",
-        };
-    }
-
-    const userId = authSession.user.id;
-    const { name, visibility, hasAccess, color } = parsed.data;
-
-    const session = getNeoSession();
+    const { hasAccess, ...settings } = parsed.data;
+    const nicknamesWith = (wanted: "edit" | "readonly") =>
+        hasAccess
+            .filter(({ mode }) => mode === wanted)
+            .map(({ nickname }) => nickname);
 
     try {
-        // Step 1: Update name and visibility
-        const result = await session.run(
-            `
-            MATCH (u: User {id: $userId })
-            MATCH (u)-[:OWNS]->(r: Repertoire {id: $id})
-            SET r.name = $name, r.visibility = $visibility, r.color = $color
-            RETURN r
-        `,
-            { id, name, visibility, userId, color }
-        );
-
-        if (!result.records.length) {
-            return {
-                success: false,
-                error: "Repertoire doesn't exist or you're unauthorized.",
-            };
-        }
-
-        // Step 2: Remove all old access relations
-        await session.run(
-            `
-      MATCH (:Repertoire {id: $id})<-[rel:HAS_EDIT_ACCESS|HAS_READONLY_ACCESS]-(:User)
-      DELETE rel
-    `,
-            { id }
-        );
-
-        for (const access of hasAccess) {
-            const relType =
-                access.mode === "edit"
-                    ? "HAS_EDIT_ACCESS"
-                    : "HAS_READONLY_ACCESS";
-
-            await session.run(
-                `
-                MATCH (r:Repertoire {id: $id})
-                MATCH (u:User {nickname: $nickname})
-                MERGE (u)-[:${relType}]->(r)
-                `,
-                {
-                    id,
-                    nickname: access.nickname,
-                }
+        return await writeTransaction(async (run) => {
+            const updated = await run(
+                `MATCH (:User { id: $userId })-[:OWNS]->
+                    (r:Repertoire { id: $id })
+                SET r += $settings
+                WITH r
+                OPTIONAL MATCH (:User)
+                    -[old:HAS_EDIT_ACCESS|HAS_READONLY_ACCESS]->(r)
+                DELETE old
+                RETURN DISTINCT r.id AS id`,
+                { id: parsedId.data, userId: user.id, settings }
             );
-        }
 
-        return {
-            success: true,
-        };
+            if (updated.length === 0) {
+                return {
+                    success: false,
+                    error: "Repertoire doesn't exist or you're unauthorized.",
+                };
+            }
+
+            for (const [relation, nicknames] of [
+                ["HAS_EDIT_ACCESS", nicknamesWith("edit")],
+                ["HAS_READONLY_ACCESS", nicknamesWith("readonly")],
+            ] as const) {
+                await run(
+                    `MATCH (r:Repertoire { id: $id })
+                    MATCH (u:User)
+                    WHERE u.nickname IN $nicknames AND u.id <> $userId
+                    MERGE (u)-[:${relation}]->(r)`,
+                    { id: parsedId.data, userId: user.id, nicknames }
+                );
+            }
+
+            return { success: true };
+        });
     } catch (e) {
-        console.error("Repertoire update failed:", e);
-        return {
-            success: false,
-            error: "Sorry. Something went wrong.",
-        };
-    } finally {
-        await session.close();
+        console.error("Changing repertoire settings failed:", e);
+        return failed;
     }
 };

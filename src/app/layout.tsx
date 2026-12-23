@@ -1,7 +1,8 @@
+import { getAppUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import "@/styles/globals.scss";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 const geistSans = Geist({
@@ -15,8 +16,32 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "Still in Prep",
-    description: "Greatest chess repertoire builder.",
+    metadataBase: new URL(getAppUrl()),
+    title: {
+        default: `${SITE_NAME} - Chess opening repertoire builder`,
+        template: `%s | ${SITE_NAME}`,
+    },
+    description: SITE_DESCRIPTION,
+    applicationName: SITE_NAME,
+    keywords: [
+        "chess openings",
+        "opening repertoire",
+        "chess trainer",
+        "spaced repetition",
+        "Stockfish",
+        "Lichess",
+    ],
+    openGraph: {
+        type: "website",
+        siteName: SITE_NAME,
+        locale: "en_US",
+    },
+    twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+    themeColor: "#0a0a0b",
+    colorScheme: "dark",
 };
 
 export default function RootLayout({

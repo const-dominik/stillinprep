@@ -1,18 +1,18 @@
-"use server";
-
 import PuzzlePage from "@/components/puzzles/PuzzlePage";
 import { getSpacedRepetitionData } from "@/lib/actions/puzzles";
 import { getGlobalRepertoire, getRepertoires } from "@/lib/actions/repertoire";
+import { protectRoute } from "@/lib/auth";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Puzzles" };
 
 const Page = async () => {
-    const pathsPromise = getGlobalRepertoire();
-    const repertoriesPromise = getRepertoires();
-    const spacedDataPromise = getSpacedRepetitionData();
+    await protectRoute();
 
     const [paths, repertoires, spacedData] = await Promise.all([
-        pathsPromise,
-        repertoriesPromise,
-        spacedDataPromise,
+        getGlobalRepertoire(),
+        getRepertoires(),
+        getSpacedRepetitionData(),
     ]);
 
     if (
@@ -23,13 +23,13 @@ const Page = async () => {
         !spacedData.success ||
         !spacedData.value
     ) {
-        throw new Error("Something went wrong!");
+        throw new Error("Puzzles couldn't be loaded.");
     }
 
     return (
         <PuzzlePage
             paths={paths.value}
-            repertoires={repertoires.value["owned"]}
+            repertoires={repertoires.value.owned}
             spacedData={spacedData.value}
         />
     );

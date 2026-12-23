@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
     getBoardAfterMove,
@@ -68,10 +68,18 @@ export const useChessboard = (
     const [pendingPromotion, setPendingPromotion] =
         useState<PendingPromotion | null>(null);
 
-    useEffect(() => {
+    const [previousNode, setPreviousNode] = useState(currentNode);
+    if (previousNode !== currentNode) {
+        setPreviousNode(currentNode);
         setSelectedPieceData(baseSelectedPieceData);
         setPendingPromotion(null);
-    }, [currentNode]);
+    }
+
+    // The opponent's reply in a puzzle. Dropped when the puzzle changes.
+    const replyTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+    useEffect(() => () => clearTimeout(replyTimeoutRef.current), [puzzleTree]);
+
+    const isCheck = useMemo(() => currentNode.isCheck(), [currentNode]);
 
     const changeSelectedPiece = (pos: PiecePosition | null) => {
         if (!pos) return setSelectedPieceData(baseSelectedPieceData);
@@ -98,7 +106,7 @@ export const useChessboard = (
             if (isLast) {
                 feedbackFunction!("correct");
             } else {
-                setTimeout(() => {
+                replyTimeoutRef.current = setTimeout(() => {
                     const nextNode =
                         wantedNode.children[
                             puzzleTree!.solution[solutionStep + 1]
@@ -227,6 +235,7 @@ export const useChessboard = (
             pendingPromotion,
             onSquareClick: handleSquareClick,
             onPromotion: handlePromotion,
+            isCheck,
         });
 
     return {

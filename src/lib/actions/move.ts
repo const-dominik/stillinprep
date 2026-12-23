@@ -1,126 +1,151 @@
 "use server";
 
-import { auth } from "@/lib/auth";
-import { getNeoSession } from "@/lib/neo4j";
-import { MoveData } from "@/lib/types/types";
+import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { playUciLine } from "@/components/utils/uci";
+import { getActiveUser } from "@/lib/auth";
+import { writeTransaction } from "@/lib/neo4j";
+import { LeavesArgs, LineArgs } from "../schema";
+import { ServerActionResponse } from "../types/backend-types";
 
-const createLeafRelation = async (
-    repertoire: string,
-    parentId: string,
-    nodeId: string
-) => {
-    const authSession = await auth();
+const EDITABLE_REPERTOIRE = `
+    MATCH (:User { id: $userId })-[:OWNS|HAS_EDIT_ACCESS]->
+        (r:Repertoire { id: $repertoireId })
+`;
 
-    if (!authSession?.user) {
-        return;
-    }
+const ROOT_ID = new MovesTreeNode().getMoveHash();
 
-    const userId = authSession.user.id;
-    const session = getNeoSession();
+const failed = {
+    success: false,
+    error: "The change couldn't be saved.",
+} as const;
 
-    const query = `
-        MATCH (u: User {id: $userId })
-        MATCH (u)-[:OWNS|HAS_EDIT_ACCESS]->(r: Repertoire {id: $repertoireId})
-        MATCH (n: Move {id: $nodeId})
-        MATCH (p: Move {id: $parentId})
-        OPTIONAL MATCH (r)-[rel:LEAF]->(p)
-        DELETE rel
-        CREATE (r)-[:LEAF]->(n)
-    `;
+/**
+ * Saves the last move of a line, given as UCI moves from the starting
+ * position. Moves are shared between all repertoires, so the line is replayed
+ * here, and nothing the browser sends about a move is trusted.
+ */
+export const addMove = async (
+    repertoireId: string,
+    line: string[]
+): ServerActionResponse<never> => {
+    const parsed = LineArgs.safeParse({ repertoireId, line });
+    if (!parsed.success) return failed;
+
+    const user = await getActiveUser();
+    if (!user) return { success: false, error: "Unauthorized" };
+
+    const lastNode = playUciLine(parsed.data.line);
+    if (!lastNode) return failed;
+
+    const moves = lastNode.getAllMoves().map((node) => {
+        const promotion = node.promotedTo();
+        return {
+            id: node.getMoveHash(),
+            parentId: node.parent.getMoveHash(),
+            name: node.getAlgebraicNotation(),
+            from: node.from,
+            to: node.to,
+            promotion: promotion ? promotion[1] : "x",
+        };
+    });
 
     try {
-        await session.run(query, {
-            repertoireId: repertoire,
-            parentId,
-            nodeId,
-            userId,
+        return await writeTransaction(async (run) => {
+            const params = { userId: user.id, repertoireId };
+            const editable = await run(
+                `${EDITABLE_REPERTOIRE} RETURN r.id AS id`,
+                params
+            );
+            if (editable.length === 0) return failed;
+
+            await run(
+                `MERGE (root:Move { id: $rootId })
+                ON CREATE SET root.name = "root"`,
+                { rootId: ROOT_ID }
+            );
+            await run(
+                `UNWIND $moves AS move
+                MERGE (m:Move { id: move.id })
+                ON CREATE SET
+                    m.name = move.name,
+                    m.from = move.from,
+                    m.to = move.to,
+                    m.promotion = move.promotion`,
+                { moves }
+            );
+            await run(
+                `UNWIND $moves AS move
+                MATCH (p:Move { id: move.parentId })
+                MATCH (m:Move { id: move.id })
+                MERGE (p)-[:IS_PARENT_OF]->(m)`,
+                { moves }
+            );
+            await run(
+                `${EDITABLE_REPERTOIRE}
+                MATCH (leaf:Move { id: $leafId })
+                OPTIONAL MATCH (r)-[old:LEAF]->(:Move { id: $parentId })
+                DELETE old
+                WITH DISTINCT r, leaf
+                MERGE (r)-[:LEAF]->(leaf)`,
+                {
+                    ...params,
+                    leafId: lastNode.getMoveHash(),
+                    parentId: lastNode.parent.getMoveHash(),
+                }
+            );
+
+            return { success: true };
         });
     } catch (e) {
-        console.log(e);
-    } finally {
-        await session.close();
+        console.error("Saving a move failed:", e);
+        return failed;
     }
 };
 
-export const addMove = async (moveData: MoveData) => {
-    const authSession = await auth();
-
-    if (!authSession?.user) {
-        return;
-    }
-
-    const session = getNeoSession();
-    const move = moveData.move;
-    const query = `
-        OPTIONAL MATCH (p:Move {id: $parentId})
-        MERGE (m:Move {id: $id})
-        ON CREATE SET
-            m.name = $name,
-            m.from = $from,
-            m.to = $to,
-            m.promotion = $promotion
-        WITH p, m
-        WHERE p IS NOT NULL
-        MERGE (p)-[:IS_PARENT_OF]->(m)
-        RETURN m { .id, .name } AS move
-    `;
-
-    try {
-        await session.run(query, {
-            parentId: moveData.parent,
-            id: move.id,
-            name: move.name,
-            from: move.from,
-            to: move.to,
-            promotion: move.promotion ?? "x",
-        });
-        await createLeafRelation(moveData.repertoire, moveData.parent, move.id);
-    } catch (err) {
-        console.log(err);
-    } finally {
-        await session.close();
-    }
-};
-
+/** Cuts lines from a repertoire, optionally making an earlier move a leaf. */
 export const manageLeaves = async (
     repertoireId: string,
     remove: string[],
     add: string | undefined
-) => {
-    const authSession = await auth();
+): ServerActionResponse<never> => {
+    const parsed = LeavesArgs.safeParse({ repertoireId, remove, add });
+    if (!parsed.success) return failed;
 
-    if (!authSession?.user) {
-        return;
-    }
+    const user = await getActiveUser();
+    if (!user) return { success: false, error: "Unauthorized" };
 
-    const userId = authSession.user.id;
-    const session = getNeoSession();
+    const params = { ...parsed.data, userId: user.id };
 
     try {
-        if (remove.length > 0) {
-            const removeQuery = `
-                MATCH (u: User {id: $userId })
-                MATCH (u)-[:OWNS|HAS_EDIT_ACCESS]->(r:Repertoire {id: $repertoireId})
-                UNWIND $remove AS nodeId
-                MATCH (r)-[rel:LEAF]->(m:Move {id: nodeId})
-                DELETE rel
-            `;
-            await session.run(removeQuery, { repertoireId, remove, userId });
-        }
+        return await writeTransaction(async (run) => {
+            const editable = await run(
+                `${EDITABLE_REPERTOIRE} RETURN r.id AS id`,
+                params
+            );
+            if (editable.length === 0) return failed;
 
-        if (add) {
-            const addQuery = `
-                MATCH (u: User {id: $userId })
-                MATCH (u)-[:OWNS|HAS_EDIT_ACCESS]->(r:Repertoire {id: $repertoireId})
-                MATCH (m:Move {id: $add})
-                MERGE (r)-[:LEAF]->(m)
-            `;
-            await session.run(addQuery, { repertoireId, add, userId });
-        }
-    } catch (err) {
-        console.error("Error managing leaves:", err);
-        throw err;
-    } finally {
-        await session.close();
+            await run(
+                `${EDITABLE_REPERTOIRE}
+                MATCH (r)-[rel:LEAF]->(m:Move)
+                WHERE m.id IN $remove
+                DELETE rel`,
+                params
+            );
+
+            // The starting position isn't a line, so it's never a leaf
+            if (add && add !== ROOT_ID) {
+                await run(
+                    `${EDITABLE_REPERTOIRE}
+                    MATCH (m:Move { id: $add })
+                    MERGE (r)-[:LEAF]->(m)`,
+                    params
+                );
+            }
+
+            return { success: true };
+        });
+    } catch (e) {
+        console.error("Cutting a line failed:", e);
+        return failed;
     }
 };

@@ -1,49 +1,44 @@
 import { validatePassword } from "@/components/auth-forms/utils";
-import { json, z } from "zod/v4";
-import { nicknameRegex } from "../utils";
+import { z } from "zod";
+import {
+    liRatings,
+    liRatingsAvgs,
+    liTimeControls,
+    MAX_DEPTH,
+    MIN_DEPTH,
+    nicknameRegex,
+} from "../utils";
 
-export const BaseNodeSchema = z.object({
-    elementId: z.string(),
-    identity: z.object({
-        low: z.number(),
-        high: z.number(),
-    }),
-    labels: z.tuple([z.string()]),
+const squareSchema = z.tuple([
+    z.number().int().min(0).max(7),
+    z.number().int().min(0).max(7),
+]);
+
+export const LineMoveSchema = z.object({
+    from: squareSchema,
+    to: squareSchema,
+    promotion: z.string(),
 });
 
-export const MoveSchema = BaseNodeSchema.extend({
-    properties: z.object({
-        from: z.tuple([z.number(), z.number()]),
-        id: z.string(),
-        name: z.string(),
-        promotion: z.string(),
-        to: z.tuple([z.number(), z.number()]),
-    }),
+/** Lines of a repertoire, each a list of moves from the starting position. */
+export const LinesSchema = z.array(z.array(LineMoveSchema));
+
+export const IdSchema = z.string().min(1).max(64);
+
+export const LineArgs = z.object({
+    repertoireId: IdSchema,
+    line: z
+        .array(z.string().regex(/^[a-h][1-8][a-h][1-8][qrbn]?$/))
+        .min(1)
+        .max(400),
 });
 
-export const RootSchema = BaseNodeSchema.extend({
-    properties: z.object({
-        id: z.string(),
-        name: z.string(),
-    }),
-});
+const moveIdSchema = z.string().regex(/^[0-9a-f]{64}$/);
 
-export const RootSegmentSchema = z.looseObject({
-    end: MoveSchema,
-    start: RootSchema,
-    relationship: z.object({}),
-});
-
-export const MoveSegmentSchema = z.looseObject({
-    end: MoveSchema,
-    start: MoveSchema,
-    relationship: z.object({}),
-});
-
-export const PathSchema = z.object({
-    end: MoveSchema,
-    start: RootSchema,
-    segments: z.tuple([RootSegmentSchema]).rest(MoveSegmentSchema),
+export const LeavesArgs = z.object({
+    repertoireId: IdSchema,
+    remove: z.array(moveIdSchema).max(20_000),
+    add: moveIdSchema.optional(),
 });
 
 export const OpeningExplorer = z.object({
@@ -54,7 +49,6 @@ export const OpeningExplorer = z.object({
 export const PopularMove = z.looseObject({
     uci: z.string(),
     san: z.string(),
-    averageRating: z.number().positive(),
     white: z.number().nonnegative(),
     black: z.number().nonnegative(),
     draws: z.number().nonnegative(),
@@ -70,17 +64,28 @@ export const LichessMovePopularityResponse = z.looseObject({
 
 export const nicknameSchema = z.string().min(3).max(20).regex(nicknameRegex);
 
+// Emails are compared in lowercase, so each address has one account
+export const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
+
+// bcrypt ignores everything after 72 bytes
 export const passwordSchema = z
     .string()
     .min(8, "Password must be at least 8 characters long.")
-    .refine(validatePassword, "Password does not meet requirements.");
+    .refine(
+        (password) => new TextEncoder().encode(password).length <= 72,
+        "Password is too long."
+    )
+    .refine(
+        (password) => validatePassword(password) === true,
+        "Password does not meet requirements."
+    );
 
-export const identifierSchema = nicknameSchema.or(z.email());
+export const identifierSchema = z.union([nicknameSchema, emailSchema]);
 
 export const RegisterSchema = z
     .object({
         nickname: nicknameSchema,
-        email: z.email(),
+        email: emailSchema,
         password: passwordSchema,
         confirmPassword: passwordSchema,
     })
@@ -89,50 +94,22 @@ export const RegisterSchema = z
         message: "Passwords don't match.",
     });
 
-export const RegisterUserResponse = z.object({
-    id: z.uuidv4(),
-    email: z.email(),
-    nickname: z.string(),
-});
-
-export const VerificationTokenResponse = z.object({
-    expires: z.number(),
-});
-
-// completeProfile
-export const CompleteProfileArgs = z.object({
-    id: z.uuidv4(),
-    nickname: nicknameSchema,
-});
-
-// login
+// login. The password rules only apply to new passwords.
 export const LoginArgs = z.object({
     identifier: identifierSchema,
-    password: passwordSchema,
+    password: z.string().min(1).max(200),
 });
 
-export const DbUserSchema = z.object({
-    email: z.email(),
-    id: z.string(),
-    nickname: z.optional(nicknameSchema).nullable(),
-    emailVerified: z.optional(z.looseObject({})).nullable(),
-    password: z.optional(z.string()),
-});
+export const TokenSchema = z.string().min(1).max(128);
 
-// passwordRecovery
-export const NewTokenSchema = z.object({
-    email: z.email(),
-    token: z.string(),
-});
-
-export const ChangePasswordSArgs = z.object({
-    token: z.string(),
+export const ChangePasswordArgs = z.object({
+    token: TokenSchema,
     newPassword: passwordSchema,
 });
 
 // edit repertoire
 export const RepertoireEditDataSchema = z.object({
-    name: z.string().min(1).max(100),
+    name: z.string().trim().min(1).max(100),
     visibility: z.enum(["public", "private"]),
     color: z.enum(["white", "black"]),
 
@@ -144,19 +121,52 @@ export const RepertoireEditDataSchema = z.object({
     ),
 });
 
-export const RepertoireSchema = z.object({
-    id: z.string(),
-    name: z.string().min(1),
-    visibility: z.enum(["public", "private"]),
+export const CreateRepertoireArgs = z.object({
+    name: z.string().trim().min(1).max(100),
     color: z.enum(["white", "black"]),
-
-    hasAccess: z.array(
-        z.object({
-            nickname: z.string().min(3),
-            mode: z.enum(["edit", "readonly"]),
-        })
-    ),
 });
+
+const listOf = <T extends string | number>(allowed: readonly T[]) =>
+    z.string().refine((value) => {
+        const items = value.split(",");
+        const known = allowed.map(String);
+        return (
+            items.every((item) => known.includes(item)) &&
+            new Set(items).size === items.length
+        );
+    });
+
+export const ExplorerQuerySchema = z.object({
+    db: z.enum(["players", "masters"]),
+    fen: z
+        .string()
+        .max(100)
+        .regex(/^[pnbrqkPNBRQK1-8/]+ [wb] [KQkq-]+ [a-h1-8-]+ \d+ \d+$/),
+    moves: z.coerce.number().int().min(1).max(30),
+    speeds: listOf(liTimeControls).optional(),
+    ratings: listOf(liRatings).optional(),
+});
+
+export const RepertoireFieldArgs = z
+    .discriminatedUnion("field", [
+        z.object({
+            field: z.literal("timeControls"),
+            value: listOf(liTimeControls),
+        }),
+        z.object({ field: z.literal("ratings"), value: listOf(liRatingsAvgs) }),
+        z.object({
+            field: z.literal("depth"),
+            value: z.string().refine((value) => {
+                const depth = Number(value);
+                return (
+                    Number.isInteger(depth) &&
+                    depth >= MIN_DEPTH &&
+                    depth <= MAX_DEPTH
+                );
+            }),
+        }),
+    ])
+    .and(z.object({ id: IdSchema }));
 
 export const RepertoireCreatedSchema = z.object({
     id: z.string(),
@@ -204,16 +214,14 @@ export const SharedRepertoireData = z.object({
     }),
 });
 
-const stringToJSONSchema = z
-    .string()
-    .transform((str, ctx): z.infer<ReturnType<typeof json>> => {
-        try {
-            return JSON.parse(str);
-        } catch {
-            ctx.addIssue({ code: "custom", message: "Invalid JSON" });
-            return z.NEVER;
-        }
-    });
+const jsonSchema = z.string().transform((value, ctx): unknown => {
+    try {
+        return JSON.parse(value);
+    } catch {
+        ctx.addIssue({ code: "custom", message: "Invalid JSON" });
+        return z.NEVER;
+    }
+});
 
 export const SpacedPuzzleSchema = z.object({
     next_attempt: z.string().refine((val) => !isNaN(Date.parse(val)), {
@@ -225,5 +233,10 @@ export const SpacedPuzzleSchema = z.object({
 });
 
 export const SpacedPuzzleDataSchema = z.object({
-    puzzles: stringToJSONSchema.pipe(z.record(z.string(), SpacedPuzzleSchema)),
+    puzzles: jsonSchema.pipe(z.record(z.string(), SpacedPuzzleSchema)),
 });
+
+/** Number of mistakes made in each position. */
+export const PuzzleResultSchema = z
+    .record(moveIdSchema, z.number().int().min(0).max(1000))
+    .refine((result) => Object.keys(result).length <= 500);

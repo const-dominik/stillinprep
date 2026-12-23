@@ -1,28 +1,25 @@
-import { z } from "zod/v4";
+import { z } from "zod";
 import {
-    DbUserSchema,
     OwnedRepertoireData,
     PublicRepertoireData,
     SharedRepertoireData,
 } from "../schema";
-import { Paths, Repertoire } from "./types";
+import { Line } from "./types";
 
-export type DbRepertoiresResponse = Promise<Repertoire[]>;
-export type DbRepertoireResponse = Promise<DbRepertoire | undefined>;
 export type DbRepertoire = {
-    paths: Paths;
+    paths: Line[];
     timeControls: string | null;
     ratings: string | null;
     depth: string | null;
     color: "white" | "black";
+    name?: string;
+    canEdit?: boolean;
 };
 
 export type DbGlobalRepertoire = {
-    white: Paths;
-    black: Paths;
+    white: Line[];
+    black: Line[];
 };
-
-export type DbUser = z.infer<typeof DbUserSchema>;
 
 export type ServerActionResponse<T> = Promise<
     | {

@@ -1,9 +1,8 @@
 import {
     Chessboard,
     LiDbAvgRating,
+    Line,
     MoveType,
-    PathNodes,
-    Paths,
     PiecePosition,
     Pieces,
     Player,
@@ -54,11 +53,11 @@ const enPassantDetection = (
     return false;
 };
 
-export const mergePathsIntoTree = (segments: PathNodes[]) => {
+export const mergePathsIntoTree = (lines: Line[]) => {
     const root = new MovesTreeNode();
     let lastMove = root;
     let longest = 0;
-    for (const path of segments) {
+    for (const path of lines) {
         let current = root;
 
         for (const move of path) {
@@ -110,19 +109,6 @@ export const mergePathsIntoTree = (segments: PathNodes[]) => {
 
     return [root, lastMove];
 };
-
-export const flattenResult = (paths: Paths) =>
-    paths!.map((path) =>
-        // this reduce just returns for each path it's simple flat version - list of nodes from root to leaf
-        path.segments.reduce<PathNodes>(
-            (arr, segment) => {
-                arr.push(segment.end.properties);
-
-                return arr;
-            },
-            [] as unknown as PathNodes
-        )
-    );
 
 const timeControlGuard = (s: string): s is TimeControl =>
     (liTimeControls as string[]).includes(s);

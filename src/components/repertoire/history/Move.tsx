@@ -1,3 +1,4 @@
+import { isMoveOnPath } from "@/components/utils/chessLogic";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { manageLeaves } from "@/lib/actions/move";
 import { useConfirm } from "@/lib/context/confirm/ConfirmContext";
@@ -41,27 +42,14 @@ const Move = ({
         classes.push(styles["analysis-node"]);
     }
 
-    const handleDbRelations = (node: MovesTreeNode) => {
-        if (node.children.length === 0) {
-            manageLeaves(
-                repertoireId,
-                [node.getMoveHash()],
-                node.parent.children.length > 1
-                    ? undefined
-                    : node.parent.getMoveHash()
-            );
-        } else {
-            const leaves = getTreeLeavesHashes(node);
-
-            manageLeaves(
-                repertoireId,
-                leaves,
-                node.parent.children.length > 1
-                    ? undefined
-                    : node.parent.getMoveHash()
-            );
-        }
-    };
+    const saveLineCut = (node: MovesTreeNode) =>
+        manageLeaves(
+            repertoireId,
+            getTreeLeavesHashes(node),
+            node.parent.children.length > 1
+                ? undefined
+                : node.parent.getMoveHash()
+        );
 
     const handleLineCut = async (e: MouseEvent) => {
         e.stopPropagation();
@@ -71,12 +59,9 @@ const Move = ({
         );
 
         if (isSure) {
-            handleDbRelations(move);
-
-            move.parent.children = move.parent.children.filter(
-                (node) => node !== move
-            );
-            if (currentNode.moveId >= move.parent.moveId) {
+            saveLineCut(move);
+            move.remove();
+            if (isMoveOnPath(currentNode, move)) {
                 setLine(move.parent);
             } else {
                 setLastNode(move.parent);

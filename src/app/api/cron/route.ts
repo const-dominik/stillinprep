@@ -1,20 +1,22 @@
-import { sendDatabaseHealthcheck } from "@/lib/actions/sendDbHealthcheck";
-import { NextRequest } from "next/server";
+import { readQuery } from "@/lib/neo4j";
+import { NextRequest, NextResponse } from "next/server";
 
-const keepDbAlive = async (request: NextRequest) => {
-    const authHeader = request.headers.get("authorization");
-    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-        return new Response("Unauthorized", {
-            status: 401,
-        });
+/** Runs daily, as the hosted database gets paused when nobody uses it. */
+export const GET = async (request: NextRequest) => {
+    const secret = process.env.CRON_SECRET;
+
+    if (
+        !secret ||
+        request.headers.get("authorization") !== `Bearer ${secret}`
+    ) {
+        return new NextResponse("Unauthorized", { status: 401 });
     }
 
-    const result = await sendDatabaseHealthcheck();
-
-    return new Response(JSON.stringify({ success: result.success }), {
-        status: result.success ? 200 : 500,
-        headers: { "Content-Type": "application/json" },
-    });
+    try {
+        await readQuery("MATCH (r:Repertoire) RETURN count(r) AS count");
+        return NextResponse.json({ success: true });
+    } catch (e) {
+        console.error("Database healthcheck failed:", e);
+        return NextResponse.json({ success: false }, { status: 500 });
+    }
 };
-
-export { keepDbAlive as GET };

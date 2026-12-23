@@ -83,6 +83,7 @@ describe("MovePopularity component", () => {
             expect(mockGetPopularMoves).toHaveBeenCalledWith(
                 "masters",
                 expect.anything(),
+                expect.anything(),
                 expect.anything()
             );
         });
@@ -135,5 +136,23 @@ describe("MovePopularity component", () => {
                 )
             ).toBeInTheDocument()
         );
+    });
+
+    it("offers a retry when Lichess can't be reached", async () => {
+        jest.spyOn(console, "error").mockImplementationOnce(() => {});
+        mockGetPopularMoves.mockRejectedValueOnce(new Error("offline"));
+
+        render(
+            <TestProviders current={mockNode}>
+                <MovePopularity
+                    settings={movePopularitySettings}
+                    setSettings={jest.fn()}
+                />
+            </TestProviders>
+        );
+
+        fireEvent.click(await screen.findByText("Try again"));
+
+        expect(await screen.findByText("e5")).toBeInTheDocument();
     });
 });

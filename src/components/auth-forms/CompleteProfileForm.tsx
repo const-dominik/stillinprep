@@ -12,7 +12,7 @@ type CompleteProfileData = {
     nickname: string;
 };
 
-const CompleteProfileForm = ({ id }: { id: string }) => {
+const CompleteProfileForm = () => {
     const router = useRouter();
     const {
         register,
@@ -32,7 +32,7 @@ const CompleteProfileForm = ({ id }: { id: string }) => {
             setSuccess("");
 
             setAwaiting(true);
-            const response = await completeProfile(id, data.nickname);
+            const response = await completeProfile(data.nickname);
 
             setAwaiting(false);
 
@@ -40,10 +40,10 @@ const CompleteProfileForm = ({ id }: { id: string }) => {
                 setError(response.error!);
             } else {
                 setSuccess("Completed!");
-                router.push("/");
+                router.replace("/repertoire");
             }
         },
-        [id, router]
+        [router]
     );
 
     const nickInput = register("nickname", {

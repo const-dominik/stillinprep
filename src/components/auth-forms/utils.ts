@@ -1,5 +1,3 @@
-import { CredentialsSignin } from "next-auth";
-
 export const validatePassword = (password: string) => {
     const messages = [];
     if (password.length < 8)
@@ -16,20 +14,6 @@ export const validatePassword = (password: string) => {
     }
     return true;
 };
-
-export class InvalidCredentials extends CredentialsSignin {
-    code = "invalidCredentials";
-}
-
-export class SomethingWentWrong extends CredentialsSignin {
-    code = "wrong";
-    message = "Sorry. Something went wrong.";
-}
-
-export class BadCredentials extends CredentialsSignin {
-    code = "400";
-    message = "Both password and identifier must be passed.";
-}
 
 export const getErrorMessage = (code: string) => {
     if (code === "invalidCredentials") return "Credentials are invalid.";

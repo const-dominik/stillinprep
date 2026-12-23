@@ -1,12 +1,8 @@
 import { usePosition } from "@/lib/context/current-position/PositionContext";
-import {
-    DbType,
-    LichessResponse,
-    MovePopualritySettings,
-} from "@/lib/types/types";
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
+import { useDebouncedRequest } from "@/lib/hooks/useDebouncedRequest";
+import { DbType, MovePopualritySettings } from "@/lib/types/types";
+import { Dispatch, SetStateAction, useCallback, useState } from "react";
 import { CiSettings } from "react-icons/ci";
-import { useDebounce } from "use-debounce";
 import LichessDbSettings from "./LichessDbSettings";
 import { getPopularMoves } from "./logic";
 import MoveItem from "./MoveItem";
@@ -24,25 +20,17 @@ const MovePopularity = ({
     const [db, setDb] = useState<DbType>("players");
 
     const [toggleSettings, setToggleSettings] = useState(false);
-    const [popularMoves, setPopularMoves] = useState<LichessResponse | null>(
-        null
+
+    const loadMoves = useCallback(
+        (signal: AbortSignal) =>
+            getPopularMoves(db, settings, currentNode, signal),
+        [db, settings, currentNode]
     );
-
-    const [debouncedCurrentNode] = useDebounce(currentNode, 150);
-    const [debouncedSettings] = useDebounce(settings, 300);
-
-    useEffect(() => {
-        const getMoves = async () => {
-            const moves = await getPopularMoves(
-                db,
-                debouncedSettings,
-                currentNode
-            );
-            setPopularMoves(moves);
-        };
-        setPopularMoves(null);
-        getMoves();
-    }, [debouncedCurrentNode, debouncedSettings, db, currentNode]);
+    const {
+        data: popularMoves,
+        status,
+        retry,
+    } = useDebouncedRequest(loadMoves, 200);
 
     const activeOptionClasses = [
         styles["db-option"],
@@ -86,6 +74,14 @@ const MovePopularity = ({
                     settings={settings}
                     setSettings={setSettings}
                 />
+            )}
+            {status === "error" && (!toggleSettings || db === "masters") && (
+                <div className={styles["no-move-info"]} role="alert">
+                    Couldn&apos;t load moves from Lichess.{" "}
+                    <button type="button" onClick={retry}>
+                        Try again
+                    </button>
+                </div>
             )}
             {popularMoves && (!toggleSettings || db === "masters") && (
                 <div className={styles["popular-moves-container"]}>

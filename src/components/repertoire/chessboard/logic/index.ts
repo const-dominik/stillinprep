@@ -6,29 +6,15 @@ import {
     Pieces,
     Player,
 } from "@/lib/types/types";
-import { blackPromotionPieces, whitePromotionPieces } from "@/lib/utils";
+import {
+    blackPromotionPieces,
+    moveToMoveHistory,
+    whitePromotionPieces,
+} from "@/lib/utils";
 import styles from "../styles/Square.module.scss";
 
-export const addMoveToDb = (node: MovesTreeNode, repertoireId: string) => {
-    const parentId = node.parent.getMoveHash();
-    const promotion = node.promotedTo();
-
-    const currentMoveData = {
-        name: node.getAlgebraicNotation(),
-        from: node.from,
-        to: node.to,
-        promotion: promotion ? promotion[1] : null,
-        id: node.getMoveHash(),
-    };
-
-    const moveData = {
-        parent: parentId,
-        repertoire: repertoireId,
-        move: currentMoveData,
-    };
-
-    addMove(moveData);
-};
+export const addMoveToDb = (node: MovesTreeNode, repertoireId: string) =>
+    addMove(repertoireId, moveToMoveHistory(node).split(" "));
 
 export const getSquareClasses = (
     isDark: boolean,

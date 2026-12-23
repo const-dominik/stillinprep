@@ -1,22 +1,17 @@
 import VerifyEmail from "@/components/auth-forms/VerifyEmailForm";
 import { auth } from "@/lib/auth";
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+
+export const metadata: Metadata = { title: "Verify your email" };
 
 const Page = async () => {
     const session = await auth();
 
-    if (!session || !session.user) {
-        return redirect("/login");
-    }
+    if (!session?.user) redirect("/login");
+    if (session.user.isVerified) redirect("/repertoire");
 
-    const isCredentialsProvider = session.user.password;
-    const isVerified = isCredentialsProvider && session.user.emailVerified;
-
-    if (!isCredentialsProvider || isVerified) {
-        return redirect("/");
-    }
-
-    return <VerifyEmail email={session.user.email} />;
+    return <VerifyEmail />;
 };
 
 export default Page;

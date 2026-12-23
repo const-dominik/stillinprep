@@ -1,14 +1,11 @@
 import { MovesTreeNode } from "@/components/utils/MovesTree";
-import {
-    flattenResult,
-    mergePathsIntoTree,
-} from "@/components/utils/parseDbResponse";
+import { mergePathsIntoTree } from "@/components/utils/parseDbResponse";
 import { saveSpacedRepetitionData } from "@/lib/actions/puzzles";
 import { getRepertoire } from "@/lib/actions/repertoire";
 import { DbGlobalRepertoire } from "@/lib/types/backend-types";
 import {
+    Line,
     MyOption,
-    Paths,
     Pieces,
     Puzzle,
     PuzzleFeedback,
@@ -16,16 +13,16 @@ import {
     SpacedPuzzleData,
 } from "@/lib/types/types";
 import { getOppositePlayer, getTreeLeaves, shuffle } from "@/lib/utils";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 const getMovesUp = () => (Math.floor(Math.random() * 3) + 1) * 2 - 1;
 
 export const createPuzzlesFromTree = (
-    paths: Paths,
+    paths: Line[],
     color: "white" | "black"
 ): Puzzle[] => {
     if (!paths.length) return [];
-    const [root] = mergePathsIntoTree(flattenResult(paths));
+    const [root] = mergePathsIntoTree(paths);
     const puzzles = [];
 
     let leaves = getTreeLeaves(root).map((leaf) =>
@@ -219,7 +216,9 @@ class SpacedRepetitionManager {
         getPuzzleMoveIdsByColor(currentPuzzle).forEach((id) => {
             this.wrongNodes[id] ??= 0;
         });
+        // Sent once per puzzle: every save counts as another review
         saveSpacedRepetitionData(this.wrongNodes);
+        this.wrongNodes = {};
 
         this.currentPosition++;
         return true;
@@ -243,6 +242,8 @@ export const usePuzzleManager = (
     const [loading, setLoading] = useState(false);
     const [autoSkip, setAutoSkip] = useState(false);
     const [spacedPosition, setSpacedPosition] = useState(0);
+    const [hasLoaded, setHasLoaded] = useState(false);
+    const [attempt, setAttempt] = useState(0);
 
     const globalPuzzles = useMemo(() => {
         const { white, black } = paths;
@@ -251,48 +252,36 @@ export const usePuzzleManager = (
         return [...whitePuzzles, ...blackPuzzles];
     }, [paths]);
 
-    const spacedManagerRef = useRef<SpacedRepetitionManager | null>(null);
-
-    useEffect(() => {
-        if (globalPuzzles.length && !spacedManagerRef.current) {
-            spacedManagerRef.current = new SpacedRepetitionManager(
-                spacedData,
-                globalPuzzles
-            );
-        }
-    }, [globalPuzzles, spacedData]);
+    const [spacedManager] = useState(
+        () => new SpacedRepetitionManager(spacedData, globalPuzzles)
+    );
 
     const currentPuzzle = useMemo(() => {
-        if (mode === "spaced" && spacedManagerRef.current) {
-            return spacedManagerRef.current.getCurrentPuzzle();
+        if (mode === "spaced") {
+            return spacedManager.getCurrentPuzzle();
         }
         return puzzles[currentIndex] || null;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [mode, puzzles, currentIndex, spacedPosition]);
+    }, [mode, puzzles, currentIndex, spacedPosition, spacedManager]);
 
     const handleFeedback = useCallback(
         (status: PuzzleFeedback, nodeId?: string) => {
             setFeedback(status);
 
-            if (
-                status === "wrong" &&
-                nodeId &&
-                mode === "spaced" &&
-                spacedManagerRef.current
-            ) {
-                spacedManagerRef.current.markWrongNode(nodeId);
+            if (status === "wrong" && nodeId && mode === "spaced") {
+                spacedManager.markWrongNode(nodeId);
             }
         },
-        [mode]
+        [mode, spacedManager]
     );
 
     const nextPuzzle = useCallback(() => {
-        if (mode === "spaced" && spacedManagerRef.current) {
+        if (mode === "spaced") {
             if (feedback === "correct") {
-                spacedManagerRef.current.completeCurrentPuzzle();
+                spacedManager.completeCurrentPuzzle();
             }
 
-            if (spacedManagerRef.current.isComplete()) {
+            if (spacedManager.isComplete()) {
                 setFeedback("done");
             } else {
                 setFeedback("go");
@@ -307,7 +296,7 @@ export const usePuzzleManager = (
                 setFeedback("done");
             }
         }
-    }, [mode, feedback, currentIndex, puzzles.length]);
+    }, [mode, feedback, currentIndex, puzzles.length, spacedManager]);
 
     useEffect(() => {
         if (feedback === "correct" && autoSkip) {
@@ -317,8 +306,11 @@ export const usePuzzleManager = (
     }, [feedback, autoSkip, nextPuzzle]);
 
     useEffect(() => {
+        let isCancelled = false;
+
         const loadPuzzlesForMode = async () => {
             setLoading(true);
+            setHasLoaded(true);
             setFeedback("go");
             setCurrentIndex(0);
 
@@ -332,6 +324,7 @@ export const usePuzzleManager = (
                     case "repertoire":
                         if (repertoire) {
                             const data = await getRepertoire(repertoire.value);
+                            if (isCancelled) return;
                             if (data.success && data.value) {
                                 const repPuzzles = createPuzzlesFromTree(
                                     data.value.paths,
@@ -341,7 +334,7 @@ export const usePuzzleManager = (
                                 setFeedback(repPuzzles.length ? "go" : "done");
                             } else {
                                 setPuzzles([]);
-                                setFeedback("done");
+                                setFeedback("error");
                             }
                         } else {
                             setPuzzles([]);
@@ -352,40 +345,42 @@ export const usePuzzleManager = (
                     case "spaced":
                         setPuzzles([]);
                         setSpacedPosition(0);
-                        if (spacedManagerRef.current) {
-                            setFeedback(
-                                spacedManagerRef.current.getRemainingCount() > 0
-                                    ? "go"
-                                    : "done"
-                            );
-                        }
+                        setFeedback(
+                            spacedManager.getRemainingCount() > 0
+                                ? "go"
+                                : "done"
+                        );
                         break;
                 }
             } catch (error) {
                 console.error("Error loading puzzles:", error);
+                if (isCancelled) return;
                 setPuzzles([]);
-                setFeedback("done");
+                setFeedback("error");
             } finally {
-                setLoading(false);
+                if (!isCancelled) setLoading(false);
             }
         };
 
         loadPuzzlesForMode();
-    }, [mode, repertoire, globalPuzzles]);
+
+        return () => {
+            isCancelled = true;
+        };
+    }, [mode, repertoire, globalPuzzles, spacedManager, attempt]);
+
+    const retry = useCallback(() => setAttempt((prev) => prev + 1), []);
 
     const puzzlesNotLoaded = useMemo(() => {
         if (loading) return true;
-        if (feedback === "done") return false;
+        if (feedback === "done" || feedback === "error") return false;
 
         if (mode === "spaced") {
-            return (
-                !spacedManagerRef.current ||
-                spacedManagerRef.current.getRemainingCount() === 0
-            );
+            return spacedManager.getRemainingCount() === 0;
         }
 
         return !currentPuzzle;
-    }, [loading, feedback, mode, currentPuzzle]);
+    }, [loading, feedback, mode, currentPuzzle, spacedManager]);
 
     return {
         mode,
@@ -400,7 +395,9 @@ export const usePuzzleManager = (
         setAutoSkip,
         loading,
         puzzlesNotLoaded,
+        retry,
         spacedPuzzlesRemaining:
-            spacedManagerRef.current?.getRemainingCount() || 0,
+            // Puzzles are random, so the server would render another number
+            hasLoaded ? spacedManager.getRemainingCount() : 0,
     };
 };
