@@ -3,17 +3,13 @@ import { getAppUrl, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "@/styles/globals.scss";
 import type { Metadata } from "next";
-import { Old_Standard_TT, Source_Serif_4 } from "next/font/google";
+import { Archivo } from "next/font/google";
 
-const sourceSerif = Source_Serif_4({
-    variable: "--font-source-serif",
+const archivo = Archivo({
+    variable: "--font-archivo",
     subsets: ["latin", "latin-ext"],
-});
-
-const oldStandard = Old_Standard_TT({
-    variable: "--font-old-standard",
-    subsets: ["latin", "latin-ext"],
-    weight: "700",
+    // titles are narrower than the text
+    axes: ["wdth"],
 });
 
 export const metadata: Metadata = {
@@ -51,7 +47,7 @@ export default function RootLayout({
     return (
         <html
             lang="en"
-            className={`${sourceSerif.variable} ${oldStandard.variable}`}
+            className={archivo.variable}
             // the script below sets data-theme before React starts
             suppressHydrationWarning
         >

@@ -1,3 +1,5 @@
+@use "../../styles/mixins";
+
 .hero {
     display: grid;
     grid-template:
@@ -109,14 +111,14 @@
     text-align: left;
 
     &::before {
+        @include mixins.title;
+
         content: counter(step) ".";
         position: absolute;
         top: 0.45rem;
         left: 0.4rem;
         color: var(--text);
-        font-family: var(--font-title);
         font-size: 1.7rem;
-        font-weight: 700;
         line-height: 1.2;
     }
 

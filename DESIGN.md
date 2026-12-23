@@ -22,8 +22,10 @@ who sees them without the logo should still know which app it is.
     - empty rows of the moves table
     - the ground behind a page that is a single sheet, such as logging in
     - draws in a results bar, between White's paper and Black's ink
-- A short row of stripes ends with a slanted cut, so no stripe is chopped off. Don't
-  use them as a long band across a page.
+- A strip of them runs under the header, and above the footer of the landing page,
+  between two lines.
+- A band without a frame at its ends (`stripe-band` in `src/styles/_mixins.scss`) is
+  cut along the stripes, and starts and ends with a whole one.
 - The distance between them is a whole number of pixels across, or some stripes look
   thicker than others.
 - Next to a board or behind a sheet they are softer (`--line-soft`), so the board
@@ -35,7 +37,7 @@ who sees them without the logo should still know which app it is.
 
 - The knight from the board stands on a dark square, next to the name. The square
   stays on paper in dark mode, like the board.
-- The name is always written "Still in Prep", in the title font, and its capitals
+- The name is always written "Still in Prep", in the font of titles, and its capitals
   are level with the middle of the square.
 - Use the `Logo` component. On phones the header of the app shows the square alone.
 - The app icon is the same square. At 16px there is no room for stripes, so the
@@ -43,10 +45,10 @@ who sees them without the logo should still know which app it is.
 
 ## Fonts
 
-| Use                                 | Font                  | Token                          |
-| ----------------------------------- | --------------------- | ------------------------------ |
-| Page titles, panel titles, the name | Old Standard TT, bold | `--font-title`                 |
-| Text, buttons, moves and numbers    | Source Serif 4        | `--font-ui`, `--font-notation` |
+| Use                                 | Font                       | Token                          |
+| ----------------------------------- | -------------------------- | ------------------------------ |
+| Page titles, panel titles, the name | Archivo, 800, narrow (80%) | `title` in `_mixins.scss`      |
+| Text, buttons, moves and numbers    | Archivo                    | `--font-ui`, `--font-notation` |
 
 - Text is at least 0.9375rem, and usually 1rem to 1.125rem. Only coordinates and
   the numbers inside a results bar are smaller.
@@ -88,7 +90,7 @@ Text has a contrast of at least 4.5 to 1 in both themes.
 ## Lines, panels and space
 
 - No rounded corners, shadows or gradients as decoration.
-- Single lines go under the header and between the sections of a page.
+- The striped strip goes under the header. Single lines separate sections of a page.
 - Panels next to a board are framed, with a solid title bar (`panel`,
   `panel-header` and `panel-title` in `src/components/ui/ui.module.scss`). Rows are
   separated by `--line-soft`.

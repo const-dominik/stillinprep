@@ -1,12 +1,14 @@
+@use "../../../../styles/mixins";
+
 .container {
     max-width: 520px;
 }
 
 .title {
+    @include mixins.title;
+
     margin-bottom: 1.25rem;
-    font-family: var(--font-title);
     font-size: 1.75rem;
-    font-weight: 700;
 }
 
 .color {

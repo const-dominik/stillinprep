@@ -1,11 +1,13 @@
+@use "../../styles/mixins";
+
 .logo {
+    @include mixins.title;
+
     display: inline-flex;
     align-items: center;
     gap: 0.625rem;
     min-height: var(--control-height);
-    font-family: var(--font-title);
     font-size: 1.25rem;
-    font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
 }

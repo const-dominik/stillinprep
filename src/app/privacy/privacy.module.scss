@@ -1,3 +1,5 @@
+@use "../../styles/mixins";
+
 .page {
     max-width: 68ch;
     margin: 0 auto;
@@ -6,19 +8,18 @@
     line-height: 1.6;
 
     h1 {
+        @include mixins.title;
+
         margin-top: 2rem;
-        font-family: var(--font-title);
         font-size: 2.5rem;
-        font-weight: 700;
-        letter-spacing: -0.01em;
         line-height: 1.1;
     }
 
     h2 {
+        @include mixins.title;
+
         margin: 2rem 0 0.5rem;
-        font-family: var(--font-title);
         font-size: 1.375rem;
-        font-weight: 700;
     }
 
     ul {

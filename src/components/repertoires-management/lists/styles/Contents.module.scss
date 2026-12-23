@@ -1,3 +1,5 @@
+@use "../../../../styles/mixins";
+
 .contents {
     display: grid;
     gap: 2.25rem;
@@ -5,23 +7,20 @@
 }
 
 .title {
+    @include mixins.title;
+
     display: flex;
     align-items: baseline;
     gap: 0.75rem;
     padding-bottom: 0.375rem;
     border-bottom: 2px solid var(--line-strong);
-    font-family: var(--font-title);
     font-size: 1.375rem;
-    font-weight: 700;
 
     &::after {
+        @include mixins.stripe-band(1cap);
+
         content: "";
         flex: 1;
-        height: 1cap;
-
-        // cut along the stripes, so there is no half stripe at the ends
-        clip-path: polygon(1cap 0, 100% 0, calc(100% - 1cap) 100%, 0 100%);
-        background: var(--stripes);
     }
 }
 
@@ -38,12 +37,12 @@
     counter-increment: entry;
 
     &::before {
+        @include mixins.title;
+
         content: counter(entry) ".";
         flex: none;
         width: 1.75rem;
-        font-family: var(--font-title);
         font-size: 1.125rem;
-        font-weight: 700;
     }
 
     &:hover {

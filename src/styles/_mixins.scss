@@ -1,0 +1,34 @@
+// Titles, the name of the app, and big numbers
+@mixin title {
+    font-family: var(--font-ui);
+    font-stretch: 80%;
+    font-weight: 800;
+    letter-spacing: -0.005em;
+}
+
+// A band of stripes on its own, without a frame at its ends. It's cut along the
+// stripes, and starts and ends with a whole one: every 8px across there is a
+// stripe that is 1.7px wide, and the clip rounds down to the last one that fits.
+// 0.7071 is 1 / sqrt(2), because the gradient is measured across the stripes.
+@mixin stripe-band($height) {
+    // not exactly on a pixel, or the first stripe can come out thicker
+    --start: calc(#{$height} * 0.7071 + 0.07px);
+    --end: calc(
+        #{$height} + 1.7px + round(down, 100% - #{$height} - 1.7px, 8px)
+    );
+
+    height: $height;
+    background: repeating-linear-gradient(
+        135deg,
+        currentcolor var(--start) calc(var(--start) + 1.2px),
+        transparent calc(var(--start) + 1.2px) calc(var(--start) + 5.657px)
+    );
+
+    // 2px outside the first and last stripe, or their edges look faded
+    clip-path: polygon(
+        calc(#{$height} - 2px) 0,
+        calc(var(--end) + 2px) 0,
+        calc(var(--end) + 2px - #{$height}) 100%,
+        -2px 100%
+    );
+}

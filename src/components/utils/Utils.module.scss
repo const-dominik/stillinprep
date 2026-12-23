@@ -1,3 +1,5 @@
+@use "../../styles/mixins";
+
 .ground {
     display: grid;
     place-items: start center;
@@ -26,10 +28,9 @@
 }
 
 .title {
-    font-family: var(--font-title);
+    @include mixins.title;
+
     font-size: 2.25rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
     line-height: 1.1;
 }
 

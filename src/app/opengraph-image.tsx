@@ -55,13 +55,18 @@ const Image = async () => {
                 padding: "0 51px 0 72px",
                 background: "#ffffff",
                 color: INK,
-                fontFamily: "Source Serif 4",
+                fontFamily: "Archivo",
             }}
         >
             <div
                 style={{ display: "flex", flexDirection: "column", width: 480 }}
             >
-                <div style={{ fontFamily: "Old Standard TT", fontSize: 84 }}>
+                <div
+                    style={{
+                        fontFamily: "Archivo Narrow Titles",
+                        fontSize: 92,
+                    }}
+                >
                     {SITE_NAME}
                 </div>
                 <div style={{ fontSize: 37, color: "#4b4843", marginTop: 20 }}>
@@ -113,16 +118,12 @@ const Image = async () => {
             ...size,
             fonts: [
                 {
-                    name: "Source Serif 4",
-                    data: await loadFont(
-                        "source-serif-4-latin-400-normal.woff"
-                    ),
+                    name: "Archivo",
+                    data: await loadFont("archivo-latin-400.woff"),
                 },
                 {
-                    name: "Old Standard TT",
-                    data: await loadFont(
-                        "old-standard-tt-latin-700-normal.woff"
-                    ),
+                    name: "Archivo Narrow Titles",
+                    data: await loadFont("archivo-latin-800-narrow.woff"),
                 },
             ],
         }

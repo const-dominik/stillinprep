@@ -1,3 +1,5 @@
+@use "../../../../styles/mixins";
+
 .preview {
     position: sticky;
     top: 2rem;
@@ -14,9 +16,9 @@
 }
 
 .name {
-    font-family: var(--font-title);
+    @include mixins.title;
+
     font-size: 1.375rem;
-    font-weight: 700;
     overflow-wrap: anywhere;
 }
 

@@ -1,14 +1,38 @@
+@use "../../styles/mixins";
+
 .header {
     display: flex;
     align-items: center;
     gap: 1rem;
     height: var(--header-height);
-    padding: 0 1rem;
+    padding: 0 1rem var(--strip-height);
+    position: relative;
     border-bottom: 1px solid var(--line);
+
+    // a line, and under it a strip of the board
+    &::before {
+        content: "";
+        position: absolute;
+        inset: auto 0 var(--strip-height);
+        border-bottom: 1px solid var(--line);
+    }
+
+    &::after {
+        @include mixins.stripe-band(var(--strip-height));
+
+        content: "";
+        position: absolute;
+        inset: auto 1rem 0;
+        color: var(--line);
+    }
 
     @media (width < 400px) {
         gap: 0.375rem;
-        padding: 0 0.75rem;
+        padding-inline: 0.75rem;
+
+        &::after {
+            inset-inline: 0.75rem;
+        }
     }
 
     // small phones, and a large text size on others
@@ -52,12 +76,12 @@
 }
 
 .title {
+    @include mixins.title;
+
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    font-family: var(--font-title);
     font-size: 1.25rem;
-    font-weight: 700;
     text-align: center;
     text-overflow: ellipsis;
     white-space: nowrap;

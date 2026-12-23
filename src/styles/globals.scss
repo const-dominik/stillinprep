@@ -35,6 +35,7 @@
         currentcolor 0 1.2px,
         transparent 1.2px 5.657px
     );
+    --strip-height: 10px;
 
     // meaning
     --prep: light-dark(#17479e, #a3bffa); // blue pen: in your repertoire
@@ -71,10 +72,9 @@
     --board-frame: 0 0 0 2px var(--text);
 
     // type and shape
-    --font-ui: var(--font-source-serif), georgia, serif;
+    --font-ui: var(--font-archivo), arial, sans-serif;
     --font-notation: var(--font-ui);
-    --font-title: var(--font-old-standard), georgia, serif;
-    --header-height: 48px;
+    --header-height: 58px;
     --control-height: 32px;
 
     // one board square; pages that show a board override it
@@ -95,7 +95,7 @@ body {
     color: var(--text);
     background: var(--bg);
     font-family: var(--font-ui);
-    font-size: 1rem;
+    font-size: 0.9375rem;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
