@@ -14,6 +14,9 @@ the rule here first, then the screen.
 - The knight stands on the baseline of the name. Both have the same color.
 - Use the `Logo` component. Don't set the name in type next to a picture of the
   knight.
+- The app icon is the knight in ink on a white square with an ink frame. The frame
+  keeps it visible on light and dark browser tabs. The iPhone icon has no frame,
+  because the phone cuts off its corners.
 - On narrow phones the header of the app shows the knight alone.
 
 ## Fonts
