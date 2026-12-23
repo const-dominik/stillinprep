@@ -97,8 +97,8 @@ const Repertoire = ({
                     <Chessboard />
                 </div>
                 <div className={styles["repertoire-side"]}>
-                    <MoveHistory mode="regular" />
                     <HolesAnalysis settings={settings} />
+                    <MoveHistory mode="regular" />
                 </div>
                 <div className={styles["research-side"]}>
                     <StockfishAnalysis />

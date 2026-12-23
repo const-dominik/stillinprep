@@ -1,3 +1,5 @@
+@use "../../../../styles/mixins";
+
 .move-popularity {
     // the longest list gives way first when the window is low
     flex: 0 1000 auto;
@@ -35,18 +37,11 @@
     // As many whole rows as fit. The scrollbar is always there when some don't,
     // because no row is cut in half to show that there are more.
     > ul {
+        @include mixins.scrollbar;
+
         // and 1px, because there is no line under the last row
         max-height: round(down, 100% + 1px, var(--control-height) + 1px);
         overflow-y: auto;
-        scrollbar-color: auto;
-
-        &::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        &::-webkit-scrollbar-thumb {
-            background: var(--line-strong);
-        }
     }
 }
 

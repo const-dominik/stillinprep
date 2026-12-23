@@ -36,3 +36,17 @@
         -2px 100%
     );
 }
+
+// A scrollbar that is always there when a list is longer than its panel, also
+// where the system hides it until you scroll
+@mixin scrollbar {
+    scrollbar-color: auto;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: var(--line-strong);
+    }
+}

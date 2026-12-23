@@ -1,6 +1,9 @@
+@use "../../../styles/mixins";
+
+// above the moves, which keep most of the column
 .container {
     flex: 0 1 auto;
-    max-height: 50%;
+    max-height: 42%;
 
     @media (width < 1080px) {
         max-height: none;
@@ -8,7 +11,17 @@
 }
 
 .lines {
+    @include mixins.scrollbar;
+
+    // two rows, so the moves below don't jump while it looks for gaps
+    min-height: calc(2 * var(--control-height) + 1px);
     overflow-y: auto;
+
+    // A long list doesn't push the moves off the screen. Half a row shows that
+    // there are more, because phones hide the scrollbar.
+    @media (width < 1080px) {
+        max-height: calc(5.5 * var(--control-height) + 5px);
+    }
 
     li + li {
         border-top: 1px solid var(--line-soft);

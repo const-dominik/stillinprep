@@ -87,6 +87,8 @@ Text has a contrast of at least 4.5 to 1 in both themes.
 - It has one line around it (`--board-frame`).
 - It's the biggest thing on its page. On a desktop it's in the center, with panels
   on both sides. On a phone it comes first and the panels follow.
+- Gaps are the point of the app, so their panel is above the moves, and right under
+  the board on a phone.
 
 ## Lines, panels and space
 
