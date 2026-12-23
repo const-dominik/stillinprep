@@ -28,6 +28,15 @@
     --text-secondary: light-dark(#4b4843, #b8b3a8);
     --text-muted: light-dark(#6b675f, #989388);
 
+    // The stripes of a dark square, the mark of the brand. They take the color
+    // of the text and have nothing between them.
+    --stripes: repeating-linear-gradient(
+        135deg,
+        currentcolor 0 1.2px,
+        transparent 1.2px 6px
+    );
+    --strip-height: 10px;
+
     // meaning
     --prep: light-dark(#17479e, #a3bffa); // blue pen: in your repertoire
     --gap: light-dark(#c4261a, #ff9a8c); // red pen: a reply you can't answer
@@ -64,7 +73,7 @@
     --font-ui: var(--font-source-serif), georgia, serif;
     --font-notation: var(--font-ui);
     --font-title: var(--font-old-standard), georgia, serif;
-    --header-height: 48px;
+    --header-height: 58px;
     --control-height: 32px;
 
     // one board square; pages that show a board override it

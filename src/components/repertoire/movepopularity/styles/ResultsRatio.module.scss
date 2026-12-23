@@ -27,8 +27,14 @@
 .draw {
     @extend %part;
 
-    background: var(--square-dark);
+    background: var(--hatch-fine);
     color: var(--square-ink);
+
+    // stripes would run through the number
+    span {
+        padding: 1px 3px;
+        background: var(--square-light);
+    }
 }
 
 .black {

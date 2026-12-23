@@ -1,13 +1,7 @@
 .logo {
     display: inline-flex;
-    flex-flow: row wrap;
-
-    // the knight stands on the baseline of the text, and the line they share
-    // is centered
-    place-content: center start;
-    align-items: baseline;
-    gap: 0.4375rem;
-    min-width: 24px;
+    align-items: center;
+    gap: 0.625rem;
     min-height: var(--control-height);
     font-family: var(--font-title);
     font-size: 1.25rem;
@@ -16,12 +10,34 @@
     white-space: nowrap;
 }
 
-// the picture is only a shape, so the mark takes the color of the text
+// The knight from the board, on a dark square. Like the board, it stays on paper
+// in dark mode.
 .mark {
-    width: 14px;
-    height: 24px;
-    background: currentcolor;
-    mask: url("/logo/mark.webp") center / contain no-repeat;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1.5px solid var(--text);
+    background: repeating-linear-gradient(
+        135deg,
+        var(--square-ink) 0 1px,
+        var(--square-light) 1px 4.5px
+    );
+
+    img {
+        display: block;
+        width: 28px;
+        height: 28px;
+        filter: drop-shadow(0 0 1px var(--square-light))
+            drop-shadow(0 0 1px var(--square-light))
+            drop-shadow(0 0 1px var(--square-light));
+    }
+}
+
+// capitals are level with the middle of the square
+.name {
+    padding-top: 0.3125rem;
 }
 
 // On a phone the app header has room for the mark only.

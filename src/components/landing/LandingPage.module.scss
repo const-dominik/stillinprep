@@ -12,8 +12,21 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: 64px;
-    border-bottom: 3px double var(--line);
+    position: relative;
+    height: 72px;
+    padding-bottom: var(--strip-height);
+    border-bottom: 1px solid var(--line);
+
+    // a strip of the board
+    &::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: var(--strip-height);
+        border-top: 1px solid var(--line);
+        background: var(--stripes);
+        color: var(--line);
+    }
 }
 
 .account {
@@ -88,9 +101,20 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem 2rem;
-    padding: 1.5rem 0 2.5rem;
-    border-top: 3px double var(--line);
+    position: relative;
+    padding: 4.5rem 0 2.5rem;
     color: var(--text-secondary);
+
+    // one row of dark squares
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 3rem;
+        border: 1px solid var(--line);
+        background: var(--stripes);
+        color: var(--line);
+    }
 
     a {
         text-underline-offset: 3px;

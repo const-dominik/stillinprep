@@ -9,14 +9,25 @@
 }
 
 .move-history {
+    display: flex;
     flex: 1;
+    flex-direction: column;
     min-height: 0;
     overflow-y: auto;
+
+    // rows that aren't filled in yet are crossed out
+    &::after {
+        content: "";
+        flex: 1;
+        background: var(--stripes);
+        color: var(--line-soft);
+    }
 }
 
 // a row of a scoresheet: the number, then White's and Black's move
 .move-pair {
     display: grid;
+    flex: none;
     grid-template-columns: 2.75rem repeat(2, minmax(0, 1fr));
     border-bottom: 1px solid var(--line);
     font-size: 1.125rem;

@@ -1,11 +1,28 @@
+.ground {
+    display: grid;
+    place-items: start center;
+    min-height: 100dvh;
+    padding: clamp(1rem, 10dvh, 7rem) 1rem 1rem;
+    background: var(--stripes);
+
+    // softer than on the board, behind a whole page
+    color: var(--line-soft);
+}
+
 .page {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    width: min(360px, 100vw - 2rem);
-    min-height: 100dvh;
-    margin: 0 auto;
-    padding: clamp(2rem, 14dvh, 9rem) 0 2rem;
+    width: 100%;
+    max-width: 440px;
+    padding: 2.5rem;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--text);
+
+    @media (width < 640px) {
+        padding: 1.5rem;
+    }
 }
 
 .title {

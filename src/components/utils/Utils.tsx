@@ -19,7 +19,7 @@ import { FaGithub } from "react-icons/fa6";
 import formStyles from "./styles/formStyling.module.scss";
 import styles from "./Utils.module.scss";
 
-/** A single narrow column: sign-in, password and email pages. */
+/** A single sheet on a striped ground: sign-in, password and email pages. */
 export const SmallPage = ({
     title,
     children,
@@ -27,11 +27,13 @@ export const SmallPage = ({
     title: string;
     children: ReactNode;
 }) => (
-    <main className={styles.page}>
-        <Logo />
-        <h1 className={styles.title}>{title}</h1>
-        {children}
-    </main>
+    <div className={styles.ground}>
+        <main className={styles.page}>
+            <Logo />
+            <h1 className={styles.title}>{title}</h1>
+            {children}
+        </main>
+    </div>
 );
 
 /** For people whose account isn't finished, who don't see the app header. */

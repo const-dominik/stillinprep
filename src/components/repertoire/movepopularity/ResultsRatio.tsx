@@ -32,7 +32,9 @@ const ResultsRatio = ({
                     style={{ flexBasis: `${drawsPercent}%` }}
                     title={`Drawn ${Math.round(drawsPercent)}%`}
                 >
-                    {drawsPercent >= 25 && `${Math.round(drawsPercent)}%`}
+                    {drawsPercent >= 25 && (
+                        <span>{Math.round(drawsPercent)}%</span>
+                    )}
                 </div>
             )}
 

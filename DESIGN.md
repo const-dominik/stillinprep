@@ -8,16 +8,35 @@ paper.
 Check a new screen against this file. When a rule here gets in the way, change
 the rule here first, then the screen.
 
+## Stripes
+
+The diagonal stripes of a dark square are the main element of the brand. Someone
+who sees them without the logo should still know which app it is.
+
+- Use `--stripes`. It takes the color of the text and always runs in the same
+  direction, from bottom left to top right. `--hatch` is for the board itself,
+  because it has paper between the lines.
+- They go where there is nothing to read:
+    - a strip under the header, and one row above the footer of the landing page
+    - in a title bar, from the title to the buttons, and next to the titles of the
+      contents page
+    - empty rows of the moves table
+    - the ground behind a page that is a single sheet, such as logging in
+    - draws in a results bar, between White's paper and Black's ink
+- Next to a board or behind a sheet they are softer (`--line-soft`), so the board
+  stays the darkest thing on the page.
+- Never put them behind text, on a button, or on something you can pick. Yellow
+  marks what is picked.
+
 ## Logo
 
-- The name is always written "Still in Prep".
-- The knight stands on the baseline of the name. Both have the same color.
-- Use the `Logo` component. Don't set the name in type next to a picture of the
-  knight.
-- The app icon is the knight in ink on a white square with an ink frame. The frame
-  keeps it visible on light and dark browser tabs. The iPhone icon has no frame,
-  because the phone cuts off its corners.
-- On narrow phones the header of the app shows the knight alone.
+- The knight from the board stands on a dark square, next to the name. The square
+  stays on paper in dark mode, like the board.
+- The name is always written "Still in Prep", in the title font, and its capitals
+  are level with the middle of the square.
+- Use the `Logo` component. On phones the header of the app shows the square alone.
+- The app icon is the same square. At 16px there is no room for stripes, so the
+  browser tab shows the knight on plain paper.
 
 ## Fonts
 
@@ -66,7 +85,7 @@ Text has a contrast of at least 4.5 to 1 in both themes.
 ## Lines, panels and space
 
 - No rounded corners, shadows or gradients as decoration.
-- A double line goes under the header. Single lines separate sections of a page.
+- The striped strip goes under the header. Single lines separate sections of a page.
 - Panels next to a board are framed, with a solid title bar (`panel`,
   `panel-header` and `panel-title` in `src/components/ui/ui.module.scss`). Rows are
   separated by `--line-soft`.
