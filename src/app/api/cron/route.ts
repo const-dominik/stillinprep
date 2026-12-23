@@ -1,4 +1,5 @@
 import { readQuery } from "@/lib/neo4j";
+import { deleteOldStats } from "@/lib/server/explorer";
 import { NextRequest, NextResponse } from "next/server";
 
 /** Runs daily, as the hosted database gets paused when nobody uses it. */
@@ -14,6 +15,7 @@ export const GET = async (request: NextRequest) => {
 
     try {
         await readQuery("MATCH (r:Repertoire) RETURN count(r) AS count");
+        await deleteOldStats();
         return NextResponse.json({ success: true });
     } catch (e) {
         console.error("Database healthcheck failed:", e);

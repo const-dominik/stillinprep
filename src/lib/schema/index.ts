@@ -142,7 +142,7 @@ export const ExplorerQuerySchema = z.object({
         .string()
         .max(100)
         .regex(/^[pnbrqkPNBRQK1-8/]+ [wb] [KQkq-]+ [a-h1-8-]+ \d+ \d+$/),
-    moves: z.coerce.number().int().min(1).max(30),
+    moves: z.coerce.number().int().min(1).max(12),
     speeds: listOf(liTimeControls).optional(),
     ratings: listOf(liRatings).optional(),
 });

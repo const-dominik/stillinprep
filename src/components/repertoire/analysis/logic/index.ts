@@ -1,19 +1,28 @@
-import { getLastFour } from "@/components/utils/chessAlgebraicNotation";
+import {
+    getLastFour,
+    parseMove,
+} from "@/components/utils/chessAlgebraicNotation";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import {
     ExplorerOptions,
-    FeedbackLine,
     LichessResponse,
     Player,
+    RepertoireFeedback,
 } from "@/lib/types/types";
+import { getOppositePlayer, getPositionKey } from "@/lib/utils";
 import { fetchExplorer } from "../../repertoire-utils";
 
-type LineStats = [line: string, count: number, node: MovesTreeNode];
+type Hole = { node: MovesTreeNode; move: string; chance: number };
+type Position = { node: MovesTreeNode; chance: number };
 
 const MIN_GAMES = 5;
+const MAX_HOLES = 10;
 
 // Lichess allows one request at a time, so a big tree could take minutes
 const MAX_POSITIONS = 60;
+
+// Anything rarer than 1 in 1000 games isn't worth a request or a warning
+const MIN_CHANCE = 1 / 1000;
 
 const sumGames = ({
     white,
@@ -22,30 +31,91 @@ const sumGames = ({
 }: Pick<LichessResponse, "white" | "draws" | "black">): number =>
     white + draws + black;
 
-// Lichess writes castling with letters, and this app with zeros
-const normalizeSan = (san: string) => san.replaceAll("O", "0");
+const getKey = (node: MovesTreeNode) => getPositionKey(node.getFEN());
+
+/** Answers the repertoire has in each position where the user is to move. */
+const collectAnswers = (color: Player, node: MovesTreeNode) => {
+    let root = node;
+    while (root.parent !== root) root = root.parent;
+
+    const answers = new Map<string, MovesTreeNode[]>();
+    const stack = [root];
+    while (stack.length > 0) {
+        const current = stack.pop()!;
+        stack.push(...current.children);
+
+        if (
+            current.getCurrentPlayer() === color &&
+            current.children.length > 0
+        ) {
+            const key = getKey(current);
+            answers.set(key, [
+                ...(answers.get(key) ?? []),
+                ...current.children,
+            ]);
+        }
+    }
+    return answers;
+};
+
+/** The position after a move, without adding the move to the repertoire. */
+const getKeyAfter = (node: MovesTreeNode, san: string) => {
+    const [from, to, piece, board] = parseMove(san, node);
+    const next = new MovesTreeNode(piece, from, to, board);
+    next.parent = node;
+    next.player = getOppositePlayer(node.player);
+    return getKey(next);
+};
 
 /**
- * Finds popular replies that the repertoire has no answer to, starting from
- * positions where the opponent is to move.
+ * Finds popular replies that the repertoire has no answer to.
+ *
+ * The chance of a position counts only the moves of the opponent, as the user
+ * always plays their own. Positions are checked from the most to the least
+ * likely one, so the search can stop as soon as the remaining ones are too
+ * unlikely to contain a hole worth showing.
  */
-const getRepertoireFeedback = async (
-    subTree: MovesTreeNode,
+const findHoles = async (
+    color: Player,
+    start: MovesTreeNode,
     explorerOptions: Omit<ExplorerOptions, "fen">,
-    budget: { positions: number },
     signal?: AbortSignal
-): Promise<LineStats[]> => {
-    const holes: LineStats[] = [];
-    let allGames = 0;
+) => {
+    const answers = collectAnswers(color, start);
+    const checked = new Set<string>();
+    let holes: Hole[] = [];
 
-    // Breadth first, so the budget goes to the most common positions
-    const queue: { node: MovesTreeNode; line: string }[] = [
-        { node: subTree, line: subTree.getAlgebraicNotation() },
-    ];
+    let queue: Position[] = (
+        start.getCurrentPlayer() === color ? start.children : [start]
+    ).map((node) => ({ node, chance: 1 }));
 
-    while (queue.length > 0 && budget.positions > 0) {
-        const { node, line } = queue.shift()!;
-        budget.positions--;
+    const takeMostLikely = () => {
+        const next = queue.reduce((a, b) => (b.chance > a.chance ? b : a));
+        queue = queue.filter((position) => position !== next);
+        return next;
+    };
+
+    let isComplete = true;
+
+    while (queue.length > 0) {
+        const { node, chance } = takeMostLikely();
+
+        // No later position can have a hole more likely than the listed ones
+        if (
+            holes.length === MAX_HOLES &&
+            holes[MAX_HOLES - 1].chance >= chance
+        ) {
+            break;
+        }
+
+        // The same position can be reached with a different order of moves
+        const key = getKey(node);
+        if (checked.has(key)) continue;
+
+        if (checked.size === MAX_POSITIONS) {
+            isComplete = false;
+            break;
+        }
 
         let stats: LichessResponse;
         try {
@@ -55,68 +125,38 @@ const getRepertoireFeedback = async (
             );
         } catch (e) {
             // Show what was found so far, unless there is nothing to show
-            if (node === subTree || signal?.aborted) throw e;
+            if (checked.size === 0 || signal?.aborted) throw e;
+            isComplete = false;
             break;
         }
+        checked.add(key);
 
         const games = sumGames(stats);
-        if (node === subTree) allGames = games;
         if (games < MIN_GAMES) continue;
 
         for (const move of stats.moves) {
-            const child = node.children.find(
-                (child) =>
-                    child.getAlgebraicNotation() === normalizeSan(move.san)
-            );
+            const moveChance = (chance * sumGames(move)) / games;
+            if (moveChance < MIN_CHANCE) continue;
 
-            if (!child || child.children.length === 0) {
-                holes.push([`${line} ${move.san}`, sumGames(move), node]);
-                continue;
-            }
-
-            for (const answer of child.children) {
-                queue.push({
-                    node: answer,
-                    line: `${line} ${move.san} ${answer.getAlgebraicNotation()}`,
-                });
+            const replies = answers.get(getKeyAfter(node, move.san));
+            if (replies) {
+                queue.push(
+                    ...replies.map((reply) => ({
+                        node: reply,
+                        chance: moveChance,
+                    }))
+                );
+            } else {
+                holes.push({ node, move: move.san, chance: moveChance });
             }
         }
+
+        holes = holes
+            .toSorted((a, b) => b.chance - a.chance)
+            .slice(0, MAX_HOLES);
     }
 
-    return holes
-        .toSorted(([, a], [, b]) => b - a)
-        .map(([line, count, node]) => [
-            line.replace(/^root /, ""),
-            count / allGames,
-            node,
-        ]);
-};
-
-export const getFeedback = async (
-    color: Player,
-    subTree: MovesTreeNode,
-    explorerOptions: Omit<ExplorerOptions, "fen">,
-    signal?: AbortSignal
-): Promise<LineStats[]> => {
-    const budget = { positions: MAX_POSITIONS };
-
-    if (subTree.getCurrentPlayer() !== color) {
-        return getRepertoireFeedback(subTree, explorerOptions, budget, signal);
-    }
-
-    const lines: LineStats[] = [];
-    for (const child of subTree.children) {
-        lines.push(
-            ...(await getRepertoireFeedback(
-                child,
-                explorerOptions,
-                budget,
-                signal
-            ))
-        );
-    }
-
-    return lines.toSorted(([, a], [, b]) => b - a);
+    return { holes, checkedPositions: checked.size, isComplete };
 };
 
 export const getFraction = (odds: number): string => {
@@ -129,29 +169,26 @@ export const getFraction = (odds: number): string => {
     return `1 in ${i}`;
 };
 
-export const getLastMove = (moves: string): string => {
-    const movesArr = moves.trim().split(/\s+/);
-    return movesArr[movesArr.length - 1] || "";
-};
-
-export const getFeedbackLines = async (
+export const getRepertoireFeedback = async (
     color: Player,
     currentNode: MovesTreeNode,
     explorerOptions: Omit<ExplorerOptions, "fen">,
     signal?: AbortSignal
-): Promise<FeedbackLine[]> => {
-    const feedback = await getFeedback(
+): Promise<RepertoireFeedback> => {
+    const { holes, ...rest } = await findHoles(
         color,
         currentNode,
         explorerOptions,
         signal
     );
-    const newLines = feedback.map<FeedbackLine>(([moves, odds, node]) => {
-        return {
-            odds: getFraction(odds),
-            line: getLastFour(moves, node),
+
+    return {
+        ...rest,
+        lines: holes.map(({ node, move, chance }) => ({
+            odds: getFraction(chance),
+            line: getLastFour(move, node),
+            move,
             fromNode: node,
-        };
-    });
-    return newLines;
+        })),
+    };
 };

@@ -187,7 +187,15 @@ export type SpacedPuzzleData = {
 export type FeedbackLine = {
     odds: string;
     line: string;
+    move: string;
     fromNode: MovesTreeNode;
+};
+
+export type RepertoireFeedback = {
+    lines: FeedbackLine[];
+    checkedPositions: number;
+    /** False when there were more positions that could have had a gap. */
+    isComplete: boolean;
 };
 
 /** What the app knows about the signed-in user. Safe to send to the browser. */
