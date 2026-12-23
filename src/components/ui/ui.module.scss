@@ -146,6 +146,9 @@ select.input {
     min-width: 0;
     min-height: 0;
     border: 1px solid var(--line-strong);
+
+    // rows inside ask how many letters fit, which depends on the text size too
+    container-type: inline-size;
 }
 
 .panel-header {
@@ -156,6 +159,7 @@ select.input {
     --surface-hover: var(--bar-hover);
 
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 0.25rem;
@@ -175,10 +179,9 @@ select.input {
 
     align-items: baseline;
     gap: 0.5rem;
-    min-width: 0;
+    min-width: min-content;
     font-size: 1.125rem;
     line-height: 1.2;
-    white-space: nowrap;
 
     // stripes fill the bar up to the buttons
     &::after {

@@ -8,6 +8,17 @@
     padding: 0 0.75rem;
     text-align: left;
 
+    // large text: the bar gets a line of its own
+    @container (width < 16em) {
+        grid-template-columns: 1fr auto auto;
+        gap: 0.375rem;
+        padding: 0.375rem;
+
+        > :nth-child(3) {
+            grid-area: 2 / 1 / auto / -1;
+        }
+    }
+
     &:hover {
         background: var(--surface-hover);
     }

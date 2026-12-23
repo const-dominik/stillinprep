@@ -59,9 +59,10 @@ const PuzzleInfo = ({
             {isPlaying && (
                 <div className={ui["panel-header"]}>
                     <h2 className={ui["panel-title"]}>
-                        <span
-                            className={`${styles.side} ${styles[puzzle.color]}`}
-                            aria-hidden="true"
+                        <img
+                            src={`/pieces/${puzzle.color === "white" ? "w" : "b"}P.svg`}
+                            alt=""
+                            className={styles.side}
                         />
                         {puzzle.color === "white" ? "White" : "Black"} to move
                     </h2>

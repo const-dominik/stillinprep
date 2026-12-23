@@ -12,10 +12,11 @@
 
 .header {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     position: relative;
-    height: 72px;
+    min-height: 72px;
     padding-bottom: var(--strip-height);
     border-bottom: 1px solid var(--line);
 

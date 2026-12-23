@@ -7,7 +7,7 @@ export class InvalidCredentials extends CredentialsSignin {
 
 export class SomethingWentWrong extends CredentialsSignin {
     code = "wrong";
-    message = "Sorry. Something went wrong.";
+    message = "Logging in failed.";
 }
 
 export class BadCredentials extends CredentialsSignin {

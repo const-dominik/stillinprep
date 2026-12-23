@@ -10,6 +10,15 @@
     gap: 0.5rem;
     padding-top: 1rem;
     border-top: 1px solid var(--line);
+
+    // with large text the names of the providers need two lines
+    button {
+        white-space: normal;
+    }
+
+    svg {
+        flex: none;
+    }
 }
 
 .links {

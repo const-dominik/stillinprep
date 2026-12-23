@@ -10,7 +10,9 @@ import { ServerActionResponse } from "../types/backend-types";
 import { RegistrationData } from "../types/types";
 
 const errors = {
-    somethingWrong: "Something went wrong on our side. Sorry!",
+    notVerified: "Couldn't check this link. Open it again in a minute.",
+    notSent: "Couldn't send the email. Try again in a minute.",
+    notCreated: "Couldn't finish creating your account. Try again in a minute.",
     doesntExist:
         "This link is invalid or was already used. If your account isn't verified, log in to get a new one.",
     expired: "This link has expired. We've sent you a new one.",
@@ -56,7 +58,7 @@ export const verifyEmail = async (
         return { success: false, error: errors.expired };
     } catch (e) {
         console.error("Email verification failed:", e);
-        return { success: false, error: errors.somethingWrong };
+        return { success: false, error: errors.notVerified };
     }
 };
 
@@ -71,7 +73,7 @@ export const resendVerificationEmail =
             return { success: true };
         } catch (e) {
             console.error("Sending verification email failed:", e);
-            return { success: false, error: errors.somethingWrong };
+            return { success: false, error: errors.notSent };
         }
     };
 
@@ -139,6 +141,6 @@ export const registerUser = async (
         return { success: true, message: successes.sent };
     } catch (e) {
         console.error("Registration failed:", e);
-        return { success: false, error: errors.somethingWrong };
+        return { success: false, error: errors.notCreated };
     }
 };

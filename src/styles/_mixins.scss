@@ -13,8 +13,12 @@
 @mixin stripe-band($height) {
     // not exactly on a pixel, or the first stripe can come out thicker
     --start: calc(#{$height} * 0.7071 + 0.07px);
-    --end: calc(
-        #{$height} + 1.7px + round(down, 100% - #{$height} - 1.7px, 8px)
+
+    // Nothing at all when there is only room for a stripe or two: below 40px the
+    // end is far to the left of the start.
+    --end: min(
+        #{$height} + 1.7px + round(down, 100% - #{$height} - 1.7px, 8px),
+        (100% - 40px) * 999
     );
 
     height: $height;
@@ -26,7 +30,7 @@
 
     // 2px outside the first and last stripe, or their edges look faded
     clip-path: polygon(
-        calc(#{$height} - 2px) 0,
+        min(#{$height} - 2px, var(--end)) 0,
         calc(var(--end) + 2px) 0,
         calc(var(--end) + 2px - #{$height}) 100%,
         -2px 100%

@@ -59,7 +59,7 @@ const HolesAnalysis = ({ settings }: { settings: MovePopualritySettings }) => {
                 <h2 className={ui["panel-title"]}>Gaps in your prep</h2>
                 <button
                     type="button"
-                    className={styles["reanalyse-button"]}
+                    className={styles.check}
                     onClick={onClick}
                     disabled={status === "loading"}
                 >

@@ -8,7 +8,7 @@ import { ServerActionResponse } from "../types/backend-types";
 const errors = {
     parsing: "This nickname isn't valid.",
     taken: "Nickname is taken.",
-    somethingWrong: "Sorry, something went wrong.",
+    notSaved: "Couldn't save your nickname. Try again in a minute.",
 };
 
 /** Sets the nickname of the signed-in user, if they don't have one yet. */
@@ -38,6 +38,6 @@ export const completeProfile = async (
         return { success: true };
     } catch (e) {
         console.error("Completing profile failed:", e);
-        return { success: false, error: errors.somethingWrong };
+        return { success: false, error: errors.notSaved };
     }
 };

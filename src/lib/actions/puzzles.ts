@@ -7,10 +7,11 @@ import { reviewPuzzle } from "../spacedRepetition";
 import { ServerActionResponse } from "../types/backend-types";
 import { SpacedPuzzleData } from "../types/types";
 
-const failed = {
-    success: false,
-    error: "Sorry. Something went wrong.",
-} as const;
+const failed = (what: string) =>
+    ({
+        success: false,
+        error: `Couldn't ${what}. Try again in a minute.`,
+    }) as const;
 
 export const getSpacedRepetitionData =
     async (): ServerActionResponse<SpacedPuzzleData> => {
@@ -33,7 +34,7 @@ export const getSpacedRepetitionData =
             };
         } catch (e) {
             console.error("Loading puzzle progress failed:", e);
-            return failed;
+            return failed("load your puzzle progress");
         }
     };
 
@@ -45,7 +46,7 @@ export const saveSpacedRepetitionData = async (
     puzzleResult: Record<string, number>
 ): ServerActionResponse<never> => {
     const parsed = PuzzleResultSchema.safeParse(puzzleResult);
-    if (!parsed.success) return failed;
+    if (!parsed.success) return failed("save your puzzle progress");
 
     const user = await getActiveUser();
     if (!user) return { success: false, error: "Unauthorized" };
@@ -81,6 +82,6 @@ export const saveSpacedRepetitionData = async (
         return { success: true };
     } catch (e) {
         console.error("Saving puzzle progress failed:", e);
-        return failed;
+        return failed("save your puzzle progress");
     }
 };

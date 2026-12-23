@@ -11,7 +11,8 @@ import { isEmail } from "../utils";
 
 const errors = {
     parse: "Wrong arguments.",
-    somethingWrong: "Sorry! Something went wrong.",
+    notSent: "Couldn't send the reset link. Try again in a minute.",
+    notChanged: "Couldn't change your password. Try again in a minute.",
     invalidToken: "Token invalid or expired. Reset again.",
 };
 
@@ -59,7 +60,7 @@ export const resetPassword = async (
         return { success: true, message: successes.sent };
     } catch (e) {
         console.error("Password reset failed:", e);
-        return { success: false, error: errors.somethingWrong };
+        return { success: false, error: errors.notSent };
     }
 };
 
@@ -94,6 +95,6 @@ export const changePassword = async (
         return { success: true, message: successes.changed };
     } catch (e) {
         console.error("Changing password failed:", e);
-        return { success: false, error: errors.somethingWrong };
+        return { success: false, error: errors.notChanged };
     }
 };

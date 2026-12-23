@@ -45,6 +45,9 @@
     align-items: start;
     gap: 4rem;
 
+    // the entries ask how many letters fit on a line
+    container-type: inline-size;
+
     @media (width < 1000px) {
         grid-template-columns: minmax(0, 1fr);
     }

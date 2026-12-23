@@ -25,7 +25,8 @@ who sees them without the logo should still know which app it is.
 - A strip of them runs under the header, and above the footer of the landing page,
   between two lines.
 - A band without a frame at its ends (`stripe-band` in `src/styles/_mixins.scss`) is
-  cut along the stripes, and starts and ends with a whole one.
+  cut along the stripes, and starts and ends with a whole one. It disappears when
+  there is only room for one or two.
 - The distance between them is a whole number of pixels across, or some stripes look
   thicker than others.
 - Next to a board or behind a sheet they are softer (`--line-soft`), so the board
@@ -101,6 +102,7 @@ Text has a contrast of at least 4.5 to 1 in both themes.
 ## Phones
 
 - Breakpoints: 1080px, where panels move under the board, and 640px.
+- With the text at 200%, nothing overlaps or runs off the screen: rows wrap.
 - Anything to tap is at least 44px tall (`--control-height`).
 - Show a short list as a list. Don't hide parts of it behind a sideways swipe.
 - The main action of a public page stays at the bottom of the screen.
@@ -113,6 +115,8 @@ Text has a contrast of at least 4.5 to 1 in both themes.
 
 ## Words
 
+- An error says what didn't work and what to do next: "Couldn't create the
+  repertoire. Try again in a minute."
 - An icon without a word next to it is only for things everyone knows: a trash can,
   arrows for the previous and next move, a gear. Anything else gets a word.
 - Short, plain sentences. Buttons say what they do: "Create an account", "Load your

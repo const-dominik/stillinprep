@@ -11,19 +11,15 @@
     padding: 0.75rem;
 }
 
-// a square as tall as the capitals next to it
+// a pawn on a light square, in the color that moves
 .side {
-    width: 1cap;
-    height: 1cap;
-    border: 1px solid var(--text);
-}
+    align-self: center;
+    width: 1.625rem;
+    height: 1.625rem;
 
-.white {
+    // taller than the text, which stays in the middle of the bar
+    margin-block: -0.25rem;
     background: var(--square-light);
-}
-
-.black {
-    background: var(--square-ink);
 }
 
 .feedback {

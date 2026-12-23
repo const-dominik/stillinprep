@@ -37,6 +37,7 @@
         order: 2;
         margin: 0 -1rem;
         padding: 0.625rem 1rem calc(0.625rem + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
         background: var(--bg);
 
         > * {

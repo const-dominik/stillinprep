@@ -27,10 +27,11 @@ import { RepertoireEditData } from "../types/types";
 import { getBaseDbRepertoire } from "../utils";
 
 const unauthorized = { success: false, error: "Unauthorized" } as const;
-const failed = {
-    success: false,
-    error: "Sorry. Something went wrong.",
-} as const;
+const failed = (what: string) =>
+    ({
+        success: false,
+        error: `Couldn't ${what}. Try again in a minute.`,
+    }) as const;
 
 const PUBLIC_REPERTOIRES_LIMIT = 200;
 
@@ -102,7 +103,7 @@ export const getRepertoires = async (): ServerActionResponse<DbRepertoires> => {
         };
     } catch (e) {
         console.error("Loading repertoires failed:", e);
-        return failed;
+        return failed("load your repertoires");
     }
 };
 
@@ -137,7 +138,7 @@ export const getGlobalRepertoire =
             };
         } catch (e) {
             console.error("Loading puzzles failed:", e);
-            return failed;
+            return failed("load your lines");
         }
     };
 
@@ -206,7 +207,7 @@ export const getRepertoire = async (
         };
     } catch (e) {
         console.error("Loading a repertoire failed:", e);
-        return failed;
+        return failed("load this repertoire");
     }
 };
 
@@ -251,7 +252,7 @@ export const createRepertoire = async (
         };
     } catch (e) {
         console.error("Creating a repertoire failed:", e);
-        return failed;
+        return failed("create the repertoire");
     }
 };
 
@@ -271,7 +272,7 @@ export const deleteRepertoire = async (
         return { success: true };
     } catch (e) {
         console.error("Deleting a repertoire failed:", e);
-        return failed;
+        return failed("delete the repertoire");
     }
 };
 
@@ -281,7 +282,7 @@ export const updateRepertoireField = async (
     value: string
 ): ServerActionResponse<never> => {
     const parsed = RepertoireFieldArgs.safeParse({ id, field, value });
-    if (!parsed.success) return failed;
+    if (!parsed.success) return failed("save this setting");
 
     const user = await getActiveUser();
     if (!user) return unauthorized;
@@ -295,10 +296,12 @@ export const updateRepertoireField = async (
             { id: parsed.data.id, value: parsed.data.value, userId: user.id }
         );
 
-        return updated.length > 0 ? { success: true } : failed;
+        return updated.length > 0
+            ? { success: true }
+            : failed("save this setting");
     } catch (e) {
         console.error("Updating a repertoire failed:", e);
-        return failed;
+        return failed("save this setting");
     }
 };
 
@@ -319,7 +322,7 @@ export const checkUserExists = async (
         return { success: true, value: found.length > 0 };
     } catch (e) {
         console.error("Looking up a user failed:", e);
-        return failed;
+        return failed("look up this player");
     }
 };
 
@@ -380,6 +383,6 @@ export const changeRepertoireSettings = async (
         });
     } catch (e) {
         console.error("Changing repertoire settings failed:", e);
-        return failed;
+        return failed("save the settings");
     }
 };

@@ -95,15 +95,17 @@ const MovePopularity = ({
                         </p>
                     )}
                     {popularMoves && (
-                        <ul>
-                            {popularMoves.moves.map((move) => (
-                                <MoveItem
-                                    move={move}
-                                    totalGames={totalGames}
-                                    key={move.san}
-                                />
-                            ))}
-                        </ul>
+                        <div className={styles.list}>
+                            <ul>
+                                {popularMoves.moves.map((move) => (
+                                    <MoveItem
+                                        move={move}
+                                        totalGames={totalGames}
+                                        key={move.san}
+                                    />
+                                ))}
+                            </ul>
+                        </div>
                     )}
                     {popularMoves?.moves.length === 0 && (
                         <p className={ui.note}>

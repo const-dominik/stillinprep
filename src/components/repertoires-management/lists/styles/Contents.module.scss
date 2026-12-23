@@ -2,6 +2,7 @@
 
 .contents {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2.25rem;
     counter-reset: entry;
 }
@@ -84,6 +85,11 @@
         .moves {
             grid-area: 2 / 1;
         }
+    }
+
+    // large text: one thing on a line
+    @container (width < 18em) {
+        display: block;
     }
 }
 

@@ -46,20 +46,15 @@
     font-variant-numeric: tabular-nums;
 }
 
-.reanalyse-button {
+.check {
     flex: none;
-    min-height: calc(var(--control-height) - 4px);
-    padding: 0 0.25rem;
-    font-size: 0.9375rem;
-    white-space: nowrap;
-    color: var(--text-secondary);
+    min-height: calc(var(--control-height) - 6px);
+    padding: 0 0.625rem;
+    background: var(--bg);
+    color: var(--bar);
+    font-weight: 500;
 
     &:disabled {
         opacity: 0.6;
-    }
-
-    &:hover:not(:disabled) {
-        background: var(--surface-hover);
-        color: var(--text);
     }
 }
