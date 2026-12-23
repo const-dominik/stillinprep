@@ -5,8 +5,9 @@ import { useCallback, useState } from "react";
 import ui from "../ui/ui.module.scss";
 import ExitRow from "./ExitRow";
 import styles from "./Games.module.scss";
+import RepertoireBuilder from "./RepertoireBuilder";
 import { compareGames, Comparison } from "./logic/compareGames";
-import { Game, GamesQuery, sites } from "./logic/types";
+import { GameCheck, sites } from "./logic/types";
 
 const SHOWN_AT_FIRST = 10;
 
@@ -34,13 +35,7 @@ const getSkipped = ({ withoutPrep, otherOpenings }: Comparison) => {
     return notes;
 };
 
-const GamesReport = ({
-    query,
-    games,
-}: {
-    query: GamesQuery;
-    games: Game[];
-}) => {
+const GamesReport = ({ query, games, checkedAt }: GameCheck) => {
     const [showsAll, setShowsAll] = useState(false);
 
     // Loaded again on every visit, so gaps that were just filled disappear
@@ -95,10 +90,17 @@ const GamesReport = ({
                 <p className={styles.summary} role="status">
                     None of these games can be compared with your repertoires
                     yet.{" "}
-                    <Link href="/repertoire">Add the openings you play</Link>,
-                    then come back.
+                    <Link href="/repertoire">Add the openings you play</Link> or
+                    build a repertoire from these games.
                 </p>
             )}
+            <p className={styles.explanation}>
+                Games loaded on{" "}
+                {new Intl.DateTimeFormat("en-US", {
+                    dateStyle: "medium",
+                }).format(checkedAt)}
+                . Check again to include newer ones.
+            </p>
             {skipped.length > 0 && (
                 <div className={styles.skipped}>
                     <p>Not counted:</p>
@@ -109,6 +111,10 @@ const GamesReport = ({
                     </ul>
                 </div>
             )}
+            <RepertoireBuilder
+                games={games}
+                isOpenAtFirst={checkedGames === 0}
+            />
             {exits.length > 0 && (
                 <>
                     <h2 className={styles.heading}>Where you left your prep</h2>

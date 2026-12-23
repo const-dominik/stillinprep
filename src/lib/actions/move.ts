@@ -1,18 +1,16 @@
 "use server";
 
-import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { playUciLine } from "@/components/utils/uci";
 import { getActiveUser } from "@/lib/auth";
 import { writeTransaction } from "@/lib/neo4j";
 import { LeavesArgs, LineArgs } from "../schema";
+import { ROOT_ID, writeMoves } from "../server/moves";
 import { ServerActionResponse } from "../types/backend-types";
 
 const EDITABLE_REPERTOIRE = `
     MATCH (:User { id: $userId })-[:OWNS|HAS_EDIT_ACCESS]->
         (r:Repertoire { id: $repertoireId })
 `;
-
-const ROOT_ID = new MovesTreeNode().getMoveHash();
 
 const failed = {
     success: false,
@@ -37,18 +35,6 @@ export const addMove = async (
     const lastNode = playUciLine(parsed.data.line);
     if (!lastNode) return failed;
 
-    const moves = lastNode.getAllMoves().map((node) => {
-        const promotion = node.promotedTo();
-        return {
-            id: node.getMoveHash(),
-            parentId: node.parent.getMoveHash(),
-            name: node.getAlgebraicNotation(),
-            from: node.from,
-            to: node.to,
-            promotion: promotion ? promotion[1] : "x",
-        };
-    });
-
     try {
         return await writeTransaction(async (run) => {
             const params = { userId: user.id, repertoireId };
@@ -58,28 +44,7 @@ export const addMove = async (
             );
             if (editable.length === 0) return failed;
 
-            await run(
-                `MERGE (root:Move { id: $rootId })
-                ON CREATE SET root.name = "root"`,
-                { rootId: ROOT_ID }
-            );
-            await run(
-                `UNWIND $moves AS move
-                MERGE (m:Move { id: move.id })
-                ON CREATE SET
-                    m.name = move.name,
-                    m.from = move.from,
-                    m.to = move.to,
-                    m.promotion = move.promotion`,
-                { moves }
-            );
-            await run(
-                `UNWIND $moves AS move
-                MATCH (p:Move { id: move.parentId })
-                MATCH (m:Move { id: move.id })
-                MERGE (p)-[:IS_PARENT_OF]->(m)`,
-                { moves }
-            );
+            await writeMoves(run, lastNode.getAllMoves());
             await run(
                 `${EDITABLE_REPERTOIRE}
                 MATCH (leaf:Move { id: $leafId })

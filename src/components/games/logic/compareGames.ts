@@ -1,9 +1,9 @@
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { mergePathsIntoTree } from "@/components/utils/parseDbResponse";
-import { playSanMove } from "@/components/utils/pgn";
 import { RepertoireLines } from "@/lib/types/backend-types";
 import { Player } from "@/lib/types/types";
 import { getPositionKey } from "@/lib/utils";
+import { createReplay } from "./replay";
 import { Game } from "./types";
 
 type RepertoireInfo = Pick<RepertoireLines, "id" | "name">;
@@ -62,37 +62,6 @@ const buildPrep = (repertoires: RepertoireLines[]): Prep => {
     }
 
     return { positions, depth };
-};
-
-/** Replays games in one tree, as most of them share their first moves. */
-const createReplay = () => {
-    const root = new MovesTreeNode();
-    const next = new Map<MovesTreeNode, Map<string, MovesTreeNode | null>>();
-    const keys = new Map<MovesTreeNode, string>();
-
-    const play = (node: MovesTreeNode, san: string) => {
-        const known = next.get(node) ?? new Map();
-        next.set(node, known);
-        if (!known.has(san)) known.set(san, playSanMove(node, san));
-        return known.get(san) as MovesTreeNode | null;
-    };
-
-    return {
-        replay: (moves: string[]) => {
-            const nodes = [root];
-            for (const san of moves) {
-                const node = play(nodes.at(-1)!, san);
-                if (!node) break;
-                nodes.push(node);
-            }
-            return nodes;
-        },
-        keyOf: (node: MovesTreeNode) => {
-            const key = keys.get(node) ?? getKey(node);
-            keys.set(node, key);
-            return key;
-        },
-    };
 };
 
 const uniqueMoves = (nodes: MovesTreeNode[]) => {

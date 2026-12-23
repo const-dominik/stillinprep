@@ -143,3 +143,60 @@
         color: var(--text);
     }
 }
+
+.builder {
+    margin-top: 1.25rem;
+}
+
+.builder-form {
+    margin-top: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.builder-color {
+    width: fit-content;
+    margin: 0.75rem 0;
+}
+
+.usual-lines {
+    max-height: 480px;
+    margin-bottom: 1rem;
+    border: solid var(--line);
+    border-width: 1px 0;
+    overflow-y: auto;
+}
+
+.usual-line {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.25rem;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--surface-hover);
+    }
+
+    input {
+        flex: none;
+    }
+}
+
+.line-picture {
+    flex: none;
+    width: 64px;
+}
+
+.builder-save {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+
+    > :first-child {
+        flex: 1 1 220px;
+    }
+}

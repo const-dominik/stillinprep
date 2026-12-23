@@ -1,0 +1,54 @@
+.container {
+    flex: none;
+}
+
+.count {
+    padding-right: 0.375rem;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.usual {
+    padding: 0 0.75rem 0.375rem;
+}
+
+.san {
+    font-family: var(--font-notation);
+    font-weight: 500;
+}
+
+.inaccuracy {
+    color: var(--gap);
+}
+
+.mistake,
+.blunder {
+    color: var(--danger);
+}
+
+.moves {
+    padding-bottom: 0.375rem;
+}
+
+.move {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: var(--control-height);
+    padding: 0 0.75rem;
+
+    &:hover {
+        background: var(--surface-hover);
+    }
+
+    &:focus-visible {
+        outline-offset: -2px;
+    }
+}
+
+.results {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+}

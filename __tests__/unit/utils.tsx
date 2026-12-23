@@ -344,6 +344,7 @@ export const getMockedStockfishAPI = (): StockfishAPI => ({
         },
     ],
     depth: 15,
+    checkedMove: null,
 });
 
 export const user: SessionUser = {

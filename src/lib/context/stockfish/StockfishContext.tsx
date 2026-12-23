@@ -1,3 +1,4 @@
+import { useGamePosition } from "@/components/games/logic/useGamePosition";
 import { useStockfish } from "@/lib/hooks/useStockfish";
 import { StockfishAPI } from "@/lib/types/types";
 import { createContext, ReactNode, useContext } from "react";
@@ -12,7 +13,8 @@ export const StockfishProvider = ({ children }: { children: ReactNode }) => {
     const { depth } = useRepertoire();
 
     const [debouncedNode] = useDebounce(currentNode, 350);
-    const stockfish = useStockfish(debouncedNode, depth);
+    const usualMove = useGamePosition(debouncedNode)?.usualMove;
+    const stockfish = useStockfish(debouncedNode, depth, usualMove?.uci);
 
     return <StockfishContext value={stockfish}>{children}</StockfishContext>;
 };

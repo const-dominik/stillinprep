@@ -16,7 +16,7 @@ const ListSection = ({
     search: string;
     setSearch: Dispatch<SetStateAction<string>>;
     hasRepertoires: boolean;
-    emptyText: string;
+    emptyText: ReactNode;
     hasResults: boolean;
     children: ReactNode;
 }) => (

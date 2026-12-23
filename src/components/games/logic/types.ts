@@ -23,3 +23,5 @@ export type Game = {
     /** In standard notation, from the starting position */
     moves: string[];
 };
+
+export type GameCheck = { query: GamesQuery; checkedAt: number; games: Game[] };

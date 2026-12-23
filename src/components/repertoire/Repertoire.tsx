@@ -19,8 +19,9 @@ import { MovePopualritySettings } from "@/lib/types/types";
 import { useState } from "react";
 import { MoveHintProvider, useShowReply } from "../board/MoveHint";
 import AppHeader from "../ui/AppHeader";
-import styles from "./Repertoire.module.scss";
 import HolesAnalysis from "./analysis/HolesAnalysis";
+import styles from "./Repertoire.module.scss";
+import YourGames from "./your-games/YourGames";
 
 const RepertoireWithProviders = ({
     repertoireId,
@@ -106,6 +107,7 @@ const Repertoire = ({
                 </div>
                 <div className={styles["research-side"]}>
                     <StockfishAnalysis />
+                    <YourGames />
                     <MovePopularity
                         settings={settings}
                         setSettings={setSettings}

@@ -51,6 +51,15 @@ export type StockfishAPI = {
     multiPV: Analysis;
     depth: number;
     setDepth: (depth: number) => void;
+    /** The move the hook was asked to check, once it's done */
+    checkedMove: CheckedMove | null;
+};
+
+export type CheckedMove = {
+    uci: string;
+    score: StockfishEval;
+    /** Score of the best move in the same position */
+    best: StockfishEval;
 };
 
 export type StockfishEval = {

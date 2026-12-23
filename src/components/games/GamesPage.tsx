@@ -12,14 +12,14 @@ import {
     PlayerNotFoundError,
     TooManyRequestsError,
 } from "./logic/fetchGames";
-import { Game, GamesQuery, Site, sites, Speed, speeds } from "./logic/types";
-import { saveQuery, useSavedQuery } from "./logic/useSavedQuery";
+import { saveCheck, useSavedCheck } from "./logic/savedCheck";
+import { GamesQuery, Site, sites, Speed, speeds } from "./logic/types";
 
-type Check = { query: GamesQuery; games: Game[] };
-
-// Kept while the app is open, so coming back from a repertoire shows the
-// report again without downloading the games
-let lastCheck: Check | null = null;
+const defaultQuery: GamesQuery = {
+    site: "lichess",
+    username: "",
+    speed: "all",
+};
 
 const getErrorMessage = (error: unknown, { site, username }: GamesQuery) => {
     if (error instanceof PlayerNotFoundError) {
@@ -32,11 +32,16 @@ const getErrorMessage = (error: unknown, { site, username }: GamesQuery) => {
 };
 
 const GamesPage = () => {
-    const savedQuery = useSavedQuery();
+    // Saved, so repertoires can show what was played, and so coming back here
+    // shows the report again without downloading the games
+    const check = useSavedCheck();
     const [changes, setChanges] = useState<Partial<GamesQuery>>({});
-    const { site, username, speed } = { ...savedQuery, ...changes };
+    const { site, username, speed } = {
+        ...defaultQuery,
+        ...check?.query,
+        ...changes,
+    };
 
-    const [check, setCheck] = useState(() => lastCheck);
     const [loadedGames, setLoadedGames] = useState<number | null>(null);
     const [error, setError] = useState("");
     const isLoading = loadedGames !== null;
@@ -63,7 +68,6 @@ const GamesPage = () => {
         const controller = new AbortController();
         request.current = controller;
         setError("");
-        setCheck(null);
         setLoadedGames(0);
 
         try {
@@ -73,9 +77,7 @@ const GamesPage = () => {
                 setLoadedGames
             );
             if (controller.signal.aborted) return;
-            lastCheck = { query, games };
-            saveQuery(query);
-            setCheck(lastCheck);
+            saveCheck({ query, games, checkedAt: Date.now() });
         } catch (e) {
             if (controller.signal.aborted) return;
             console.error("Loading games failed:", e);
@@ -161,7 +163,9 @@ const GamesPage = () => {
                             : `Loading your games... ${loadedGames} so far`}
                     </p>
                 )}
-                {check && <GamesReport {...check} />}
+                {check && !isLoading && !error && (
+                    <GamesReport key={check.checkedAt} {...check} />
+                )}
             </main>
         </>
     );

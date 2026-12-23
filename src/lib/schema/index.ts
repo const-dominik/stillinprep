@@ -25,12 +25,11 @@ export const LinesSchema = z.array(z.array(LineMoveSchema));
 
 export const IdSchema = z.string().min(1).max(64);
 
+const uciSchema = z.string().regex(/^[a-h][1-8][a-h][1-8][qrbn]?$/);
+
 export const LineArgs = z.object({
     repertoireId: IdSchema,
-    line: z
-        .array(z.string().regex(/^[a-h][1-8][a-h][1-8][qrbn]?$/))
-        .min(1)
-        .max(400),
+    line: z.array(uciSchema).min(1).max(400),
 });
 
 /** Address of a position: /repertoire/id?line=e2e4,e7e5&reply=g1f3 */
@@ -41,11 +40,7 @@ export const PositionParams = z.object({
         .regex(/^[a-h][1-8][a-h][1-8][qrbn]?(,[a-h][1-8][a-h][1-8][qrbn]?)*$/)
         .optional()
         .catch(undefined),
-    reply: z
-        .string()
-        .regex(/^[a-h][1-8][a-h][1-8][qrbn]?$/)
-        .optional()
-        .catch(undefined),
+    reply: uciSchema.optional().catch(undefined),
 });
 
 export const DrawingArgs = z.object({
@@ -160,6 +155,10 @@ export const RepertoireEditDataSchema = z.object({
 export const CreateRepertoireArgs = z.object({
     name: z.string().trim().min(1).max(100),
     color: z.enum(["white", "black"]),
+});
+
+export const RepertoireFromLinesArgs = CreateRepertoireArgs.extend({
+    lines: z.array(z.array(uciSchema).min(1).max(60)).min(1).max(300),
 });
 
 const listOf = <T extends string | number>(allowed: readonly T[]) =>

@@ -11,6 +11,7 @@ import { registerUser, verifyEmail } from "@/lib/actions/register";
 import {
     changeRepertoireSettings,
     createRepertoire,
+    createRepertoireFromLines,
     deleteRepertoire,
     getGlobalRepertoire,
     getOwnedLines,
@@ -264,6 +265,33 @@ describe("repertoires", () => {
 
         signInAs(null);
         expect((await getOwnedLines()).success).toBe(false);
+    });
+
+    it("creates a repertoire from lines, all at once", async () => {
+        await createUser("dana");
+        const create = (lines: string[][]) =>
+            createRepertoireFromLines({ name: "Mine", color: "black", lines });
+
+        const response = await create([
+            ["e2e4", "c7c6"],
+            ["e2e4", "c7c6", "d2d4", "d7d5"],
+            ["d2d4", "d7d5"],
+        ]);
+        if (!response.success) throw new Error(response.error);
+        const { id } = response.value!;
+        const { paths, color, canEdit } = await load(id);
+        expect(color).toBe("black");
+        expect(canEdit).toBe(true);
+        // the first line is a part of the second
+        expect(paths.map((line) => line.length).toSorted()).toEqual([2, 4]);
+
+        expect((await create([["e2e4"], ["e2e5"]])).success).toBe(false);
+        expect((await create([])).success).toBe(false);
+        signInAs(null);
+        expect((await create([["e2e4"]])).success).toBe(false);
+        expect(await readQuery("MATCH (r:Repertoire) RETURN r")).toHaveLength(
+            1
+        );
     });
 
     it("rejects illegal moves", async () => {

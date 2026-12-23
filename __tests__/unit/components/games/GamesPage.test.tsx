@@ -3,13 +3,21 @@ import {
     fetchGames,
     PlayerNotFoundError,
 } from "@/components/games/logic/fetchGames";
-import { getOwnedLines } from "@/lib/actions/repertoire";
+import {
+    createRepertoireFromLines,
+    getOwnedLines,
+} from "@/lib/actions/repertoire";
 import "@testing-library/jest-dom";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 jest.mock("next-auth/react", () => ({ signOut: jest.fn() }));
-jest.mock("@/lib/actions/repertoire", () => ({ getOwnedLines: jest.fn() }));
+jest.mock("@/lib/actions/repertoire", () => ({
+    getOwnedLines: jest.fn(),
+    createRepertoireFromLines: jest.fn(),
+}));
+const push = jest.fn();
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 jest.mock("@/components/games/logic/fetchGames", () => ({
     ...jest.requireActual("@/components/games/logic/fetchGames"),
     fetchGames: jest.fn(),
@@ -100,4 +108,42 @@ it("lists the gaps, links to them, and remembers the games", async () => {
     ).toBeVisible();
     expect(screen.getByLabelText("Lichess username")).toHaveValue("dana");
     expect(fetchGames).not.toHaveBeenCalled();
+});
+
+it("builds a repertoire from the lines that were kept", async () => {
+    (getOwnedLines as jest.Mock).mockResolvedValue({
+        success: true,
+        value: [],
+    });
+    (createRepertoireFromLines as jest.Mock).mockResolvedValue({
+        success: true,
+        value: { id: "new", name: "x" },
+    });
+    (fetchGames as jest.Mock).mockResolvedValue(
+        ["e4 e5 Nf3", "e4 c5 c3"].flatMap((moves, line) =>
+            [1, 2, 3].map((index) => ({
+                url: `https://lichess.org/${line}${index}`,
+                color: "white",
+                opponent: "erin",
+                points: 1,
+                playedAt: index,
+                moves: moves.split(" "),
+            }))
+        )
+    );
+    render(<GamesPage />);
+    await check("dana");
+
+    await userEvent.click(
+        await screen.findByRole("checkbox", { name: /1\.e4 c5 2\.c3/ })
+    );
+    await userEvent.click(
+        screen.getByRole("button", { name: "Create with 1 line" })
+    );
+    expect(createRepertoireFromLines).toHaveBeenCalledWith({
+        name: "What I play as White",
+        color: "white",
+        lines: [["e2e4", "e7e5", "g1f3"]],
+    });
+    expect(push).toHaveBeenCalledWith("/repertoire/new");
 });
