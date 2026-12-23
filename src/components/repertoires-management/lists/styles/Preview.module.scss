@@ -1,0 +1,28 @@
+.preview {
+    position: sticky;
+    top: 2rem;
+    display: grid;
+    gap: 1.25rem;
+
+    // room for the frame around the board
+    padding: 7px;
+
+    // nothing to point with, and no room next to the list
+    @media (width < 1000px) {
+        display: none;
+    }
+}
+
+.name {
+    font-family: var(--font-title);
+    font-size: 1.375rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.moves {
+    // two lines, so a longer line doesn't move anything
+    min-height: 2.9em;
+    color: var(--text-secondary);
+    font-family: var(--font-notation);
+}

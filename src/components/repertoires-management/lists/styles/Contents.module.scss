@@ -1,0 +1,123 @@
+.contents {
+    display: grid;
+    gap: 2.25rem;
+    counter-reset: entry;
+}
+
+.title {
+    padding-bottom: 0.375rem;
+    border-bottom: 2px solid var(--line-strong);
+    font-family: var(--font-title);
+    font-size: 1.375rem;
+    font-weight: 700;
+}
+
+.empty {
+    padding: 0.75rem 0;
+    color: var(--text-secondary);
+}
+
+.entry {
+    position: relative;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.625rem 0.5rem;
+    counter-increment: entry;
+
+    &::before {
+        content: counter(entry) ".";
+        flex: none;
+        width: 1.75rem;
+        font-family: var(--font-title);
+        font-size: 1.125rem;
+        font-weight: 700;
+    }
+
+    &:hover {
+        background: var(--surface-hover);
+    }
+
+    // marked only where the board next to the list shows it
+    @media (width >= 1000px) {
+        &.shown {
+            background: var(--marker);
+
+            .note,
+            .moves {
+                color: var(--text);
+            }
+        }
+    }
+}
+
+.line {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, auto) minmax(1rem, 1fr) auto;
+    align-items: baseline;
+    gap: 0 0.5rem;
+
+    // no room for the dots: the name gets the whole line
+    @media (width < 640px) {
+        grid-template-columns: minmax(0, 1fr) auto;
+
+        .link {
+            grid-column: 1 / -1;
+        }
+
+        .leader {
+            display: none;
+        }
+
+        .moves {
+            grid-area: 2 / 1;
+        }
+    }
+}
+
+.link {
+    font-size: 1.125rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+
+    // the whole entry opens the repertoire
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 2px solid var(--prep);
+            outline-offset: -2px;
+        }
+    }
+}
+
+.leader {
+    border-bottom: 2px dotted var(--text-muted);
+    transform: translateY(-0.25rem);
+}
+
+.note {
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+}
+
+.moves {
+    grid-column: 1 / -1;
+    color: var(--text-secondary);
+    font-family: var(--font-notation);
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+}
+
+// above the link, which covers the whole entry
+.settings {
+    position: relative;
+    align-self: center;
+}

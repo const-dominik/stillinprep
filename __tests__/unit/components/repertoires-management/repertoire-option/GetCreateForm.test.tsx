@@ -1,6 +1,6 @@
 import GetCreateForm from "@/components/repertoires-management/repertoire-option/GetCreateForm";
 import { createRepertoire } from "@/lib/actions/repertoire";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const pushMock = jest.fn();
@@ -31,7 +31,7 @@ describe("GetCreateForm", () => {
             label: "via Create button click",
             interact: async (input: HTMLElement) => {
                 await userEvent.type(input, "test repertoire");
-                const button = screen.getByText("Create");
+                const button = screen.getByText("Create repertoire");
                 await userEvent.click(button);
             },
         },
@@ -49,7 +49,7 @@ describe("GetCreateForm", () => {
             });
 
             render(<GetCreateForm />);
-            const input = screen.getByLabelText("New repertoire");
+            const input = screen.getByLabelText("Name it after the opening");
             await interact(input);
 
             expect(createRepertoire).toHaveBeenCalledWith(
@@ -69,7 +69,7 @@ describe("GetCreateForm", () => {
 
         await userEvent.click(screen.getByRole("button", { name: "Black" }));
         await userEvent.type(
-            screen.getByLabelText("New repertoire"),
+            screen.getByLabelText("Name it after the opening"),
             "Nimzo{enter}"
         );
 
@@ -78,23 +78,21 @@ describe("GetCreateForm", () => {
 
     it("says so when the repertoire can't be created", async () => {
         (createRepertoire as jest.Mock).mockRejectedValue(new Error("db"));
-        const setCreatingRepertoire = jest.fn();
-        render(<GetCreateForm setCreatingRepertoire={setCreatingRepertoire} />);
+        render(<GetCreateForm />);
 
         await userEvent.type(
-            screen.getByLabelText("New repertoire"),
+            screen.getByLabelText("Name it after the opening"),
             "Nimzo{enter}"
         );
 
         expect(await screen.findByRole("alert")).toBeTruthy();
-        expect(setCreatingRepertoire).toHaveBeenLastCalledWith("");
         expect(pushMock).not.toHaveBeenCalled();
     });
 
     it("doesn't try to create repertoire with empty/whitespace string name", async () => {
         render(<GetCreateForm />);
 
-        const input = screen.getByLabelText("New repertoire");
+        const input = screen.getByLabelText("Name it after the opening");
 
         await userEvent.click(input);
         await userEvent.keyboard("{enter}");
@@ -121,15 +119,34 @@ describe("GetCreateForm", () => {
             })
         );
 
-        const input = screen.getByLabelText("New repertoire");
+        const input = screen.getByLabelText("Name it after the opening");
 
         await userEvent.type(input, "test");
-        const button = screen.getByText("Create");
+        const button = screen.getByText("Create repertoire");
 
         for (let i = 0; i < 10; i++) {
             await userEvent.click(button);
         }
 
         expect(createRepertoire).toHaveBeenCalledTimes(1);
+    });
+
+    it("doesn't pull you back if you left while it was being created", async () => {
+        let finish: (value: unknown) => void = () => {};
+        (createRepertoire as jest.Mock).mockReturnValue(
+            new Promise((resolve) => (finish = resolve))
+        );
+        const { unmount } = render(<GetCreateForm />);
+        await userEvent.type(
+            screen.getByLabelText("Name it after the opening"),
+            "Nimzo{enter}"
+        );
+
+        unmount();
+        await act(async () =>
+            finish({ success: true, value: { id: "mock-id", name: "Nimzo" } })
+        );
+
+        expect(pushMock).not.toHaveBeenCalled();
     });
 });

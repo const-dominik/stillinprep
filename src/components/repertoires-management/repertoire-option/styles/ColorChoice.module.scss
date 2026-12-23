@@ -1,0 +1,37 @@
+.choice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.color {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--text-muted);
+    color: var(--text-secondary);
+
+    &:hover {
+        border-color: var(--text);
+        color: var(--text);
+    }
+
+    &[aria-pressed="true"] {
+        border-color: var(--text);
+        background: var(--marker);
+        box-shadow: inset 0 0 0 1px var(--text);
+        color: var(--text);
+        font-weight: 600;
+    }
+}
+
+// pieces are printed on paper, like on the board
+.king {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    background: var(--square-light);
+}
