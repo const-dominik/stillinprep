@@ -26,12 +26,14 @@ App should be launched at [http://localhost:3000](http://localhost:3000).
   `docker run --rm -p 7687:7687 -e NEO4J_AUTH=neo4j/testpassword neo4j:5-community`
 - `npm run lint` and `npm run typecheck`
 
+## Design
+
+Fonts, colors and layout rules are in [DESIGN.md](DESIGN.md).
+
 ## Docs on hand
 [Next.js Docs](https://nextjs.org/docs)
 
 [CSS Modules Docs](https://github.com/css-modules/css-modules)
-
-[Used color palette](https://coolors.co/palette/f8f9fa-e9ecef-dee2e6-ced4da-adb5bd-6c757d-495057-343a40-212529)
 
 [Jest Docs](https://jestjs.io/docs/)
 

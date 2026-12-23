@@ -1,7 +1,12 @@
 .logo {
     display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
+    flex-flow: row wrap;
+
+    // the knight stands on the baseline of the text, and the line they share
+    // is centered
+    place-content: center start;
+    align-items: baseline;
+    gap: 0.4375rem;
     min-width: 24px;
     min-height: var(--control-height);
     font-family: var(--font-title);
