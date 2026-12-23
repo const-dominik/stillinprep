@@ -4,12 +4,18 @@ import { moveToMoveHistory, toggleArrayItem } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { FormEvent, useId, useMemo, useState } from "react";
 import StaticBoard from "../board/StaticBoard";
+import { verdictTexts } from "../repertoire/your-games/logic";
 import ColorChoice from "../repertoires-management/repertoire-option/ColorChoice";
 import ui from "../ui/ui.module.scss";
 import { Field, FormStatus } from "../utils/Utils";
 import styles from "./Games.module.scss";
-import { getGamePositions, getUsualLines } from "./logic/gamePositions";
+import {
+    getGamePositions,
+    getUsualLines,
+    UsualLine,
+} from "./logic/gamePositions";
 import { Game } from "./logic/types";
+import { getMoveKey, getOwnMoves, useMoveChecks } from "./logic/useMoveChecks";
 
 const defaultNames = {
     white: "What I play as White",
@@ -38,6 +44,18 @@ const RepertoireBuilder = ({
             isOpen ? getUsualLines(getGamePositions(games, color), color) : [],
         [isOpen, games, color]
     );
+    const { mistakes, checked, total, hasFailed } = useMoveChecks(lines, color);
+    const mistakesIn = ({ node }: UsualLine) =>
+        getOwnMoves(node, color).flatMap(
+            (move) => mistakes.get(getMoveKey(move)) ?? []
+        );
+    const badLines = lines
+        .filter((line) => !skipped.includes(line.id))
+        .filter((line) =>
+            // Inaccuracies are often a choice, such as a gambit
+            mistakesIn(line).some(({ verdict }) => verdict !== "inaccuracy")
+        );
+
     const chosen = lines.filter(({ id }) => !skipped.includes(id));
     const name = names[color].trim();
 
@@ -94,40 +112,99 @@ const RepertoireBuilder = ({
                     </p>
                 ) : (
                     <>
+                        <div className={styles.checks}>
+                            <p role="status">
+                                {hasFailed
+                                    ? "Stockfish couldn't check these moves for mistakes."
+                                    : checked < total
+                                      ? `Checking for mistakes: ${checked} of ${total} moves...`
+                                      : mistakes.size === 0
+                                        ? "Stockfish found no mistakes in these moves."
+                                        : "Stockfish checked every move."}
+                            </p>
+                            {badLines.length > 0 && (
+                                <button
+                                    type="button"
+                                    className={ui.button}
+                                    onClick={() =>
+                                        setSkipped([
+                                            ...skipped,
+                                            ...badLines.map(({ id }) => id),
+                                        ])
+                                    }
+                                >
+                                    Leave out {badLines.length}{" "}
+                                    {badLines.length === 1 ? "line" : "lines"}{" "}
+                                    with mistakes
+                                </button>
+                            )}
+                        </div>
                         <ul className={styles["usual-lines"]}>
-                            {lines.map(({ id, node, games }) => (
-                                <li key={id}>
-                                    <label className={styles["usual-line"]}>
-                                        <input
-                                            type="checkbox"
-                                            checked={!skipped.includes(id)}
-                                            onChange={() =>
-                                                setSkipped(
-                                                    toggleArrayItem(id, skipped)
-                                                )
-                                            }
-                                        />
-                                        <span
-                                            className={styles["line-picture"]}
-                                        >
-                                            <StaticBoard
-                                                board={node.board}
-                                                flipped={color === "black"}
-                                                lastMove={node}
+                            {lines.map((line) => {
+                                const { id, node, games } = line;
+                                return (
+                                    <li key={id}>
+                                        <label className={styles["usual-line"]}>
+                                            <input
+                                                type="checkbox"
+                                                checked={!skipped.includes(id)}
+                                                onChange={() =>
+                                                    setSkipped(
+                                                        toggleArrayItem(
+                                                            id,
+                                                            skipped
+                                                        )
+                                                    )
+                                                }
                                             />
-                                        </span>
-                                        <span>
-                                            <span className={styles.line}>
-                                                {node.getLastMoves(Infinity)}
+                                            <span
+                                                className={
+                                                    styles["line-picture"]
+                                                }
+                                            >
+                                                <StaticBoard
+                                                    board={node.board}
+                                                    flipped={color === "black"}
+                                                    lastMove={node}
+                                                />
                                             </span>
-                                            <span className={styles.results}>
-                                                {" "}
-                                                {games} games
+                                            <span>
+                                                <span className={styles.line}>
+                                                    {node.getLastMoves(
+                                                        Infinity
+                                                    )}
+                                                </span>
+                                                <span
+                                                    className={styles.results}
+                                                >
+                                                    {" "}
+                                                    {games} games
+                                                </span>
+                                                {mistakesIn(line).map(
+                                                    ({
+                                                        move,
+                                                        best,
+                                                        verdict,
+                                                    }) => (
+                                                        <span
+                                                            key={move}
+                                                            className={`${styles.found} ${styles[verdict]}`}
+                                                        >
+                                                            {move} is{" "}
+                                                            {
+                                                                verdictTexts[
+                                                                    verdict
+                                                                ]
+                                                            }
+                                                            : {best} is better.
+                                                        </span>
+                                                    )
+                                                )}
                                             </span>
-                                        </span>
-                                    </label>
-                                </li>
-                            ))}
+                                        </label>
+                                    </li>
+                                );
+                            })}
                         </ul>
                         <div className={styles["builder-save"]}>
                             <Field label="Repertoire name">

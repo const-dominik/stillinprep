@@ -7,12 +7,9 @@ import { MovesTreeNode } from "../utils/MovesTree";
 import styles from "./Games.module.scss";
 import { GameExit } from "./logic/compareGames";
 import { Site, sites } from "./logic/types";
+import { withNumber } from "./logic/withNumber";
 
 const SHOWN_MOVES = 3;
-
-/** A move with its number: "3.Bb5" or "3...a6" */
-const withNumber = (node: MovesTreeNode) =>
-    `${node.moveId}${node.player === "white" ? "." : "..."}${node.getAlgebraicNotation()}`;
 
 const listMoves = (nodes: MovesTreeNode[]) => {
     const [first, ...others] = nodes.slice(0, SHOWN_MOVES);

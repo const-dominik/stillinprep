@@ -200,3 +200,27 @@
         flex: 1 1 220px;
     }
 }
+
+.checks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    min-height: var(--control-height);
+    margin-bottom: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.found {
+    display: block;
+}
+
+.inaccuracy {
+    color: var(--gap);
+}
+
+.mistake,
+.blunder {
+    color: var(--danger);
+}

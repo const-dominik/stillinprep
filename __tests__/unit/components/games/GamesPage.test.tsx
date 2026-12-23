@@ -23,6 +23,32 @@ jest.mock("@/components/games/logic/fetchGames", () => ({
     fetchGames: jest.fn(),
 }));
 
+// Calls everything but 2.c3 the best move, and 2.c3 a blunder
+jest.mock("@/lib/hooks/useStockfish", () => ({
+    loadEngine: async () => {
+        let listener: (line: string) => void;
+        let fen = "";
+        return {
+            addMessageListener: (added: typeof listener) => (listener = added),
+            terminate: () => {},
+            postMessage: (command: string) => {
+                if (command.startsWith("position")) fen = command;
+                if (!command.startsWith("go")) return;
+                const only = command.split("searchmoves ")[1];
+                const best = fen.includes("PPPP1PPP/RNBQKBNR w")
+                    ? "g1f3"
+                    : "e2e4";
+                setTimeout(() => {
+                    listener(
+                        `info depth 15 multipv 1 score cp ${only ? -300 : 30} pv ${only ?? best}`
+                    );
+                    listener("bestmove x");
+                });
+            },
+        };
+    },
+}));
+
 const lines = (...moves: [number, number, number, number][]) => [
     moves.map(([y, x, toY, toX]) => ({
         from: [y, x],
@@ -134,8 +160,14 @@ it("builds a repertoire from the lines that were kept", async () => {
     render(<GamesPage />);
     await check("dana");
 
+    expect(
+        await screen.findByRole("checkbox", {
+            name: /1\.e4 c5 2\.c3 3 games 2\.c3 is a blunder: Nf3 is better\./,
+        })
+    ).toBeChecked();
+    expect(screen.getByText("Stockfish checked every move.")).toBeVisible();
     await userEvent.click(
-        await screen.findByRole("checkbox", { name: /1\.e4 c5 2\.c3/ })
+        screen.getByRole("button", { name: "Leave out 1 line with mistakes" })
     );
     await userEvent.click(
         screen.getByRole("button", { name: "Create with 1 line" })

@@ -12,16 +12,10 @@ import {
     parseStockfishResponse,
     parseStockfishScore,
 } from "../stockfish/logic";
-import { judgeMove, Verdict } from "./logic";
+import { judgeMove, verdictTexts } from "./logic";
 import styles from "./YourGames.module.scss";
 
 const SHOWN_MOVES = 3;
-
-const verdictTexts: Record<Exclude<Verdict, "good">, string> = {
-    inaccuracy: "an inaccuracy",
-    mistake: "a mistake",
-    blunder: "a blunder",
-};
 
 /** Whether the engine agrees with the move the user usually plays. */
 const UsualMove = ({ move }: { move: PlayedMove }) => {

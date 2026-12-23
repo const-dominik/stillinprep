@@ -2,6 +2,12 @@ import { Player, StockfishEval } from "@/lib/types/types";
 
 export type Verdict = "good" | "inaccuracy" | "mistake" | "blunder";
 
+export const verdictTexts: Record<Exclude<Verdict, "good">, string> = {
+    inaccuracy: "an inaccuracy",
+    mistake: "a mistake",
+    blunder: "a blunder",
+};
+
 /**
  * How likely a player is to win, from -1 to 1. A pawn matters less when the
  * game is already decided, so moves are judged by this and not by the score.
