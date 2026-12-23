@@ -21,7 +21,7 @@ describe("MoveItem", () => {
         );
 
         expect(screen.getByText("e4")).toBeInTheDocument();
-        expect(screen.getByText("40.00%")).toBeInTheDocument();
+        expect(screen.getByText("40%")).toBeInTheDocument();
         expect(screen.getByText("2,000")).toBeInTheDocument();
     });
 });

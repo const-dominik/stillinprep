@@ -1,10 +1,14 @@
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
 import { LichessPopularMove } from "@/lib/types/types";
+import { isInPrep, PrepMove } from "../InPrep";
 import { setLineOnClick } from "../repertoire-utils";
 import { calculateMoveStats } from "./logic";
 import ResultsRatio from "./ResultsRatio";
 import styles from "./styles/MoveItem.module.scss";
+
+const formatShare = (percentage: number) =>
+    percentage < 1 ? "<1%" : `${Math.round(percentage)}%`;
 
 const MoveItem = ({
     move,
@@ -22,33 +26,35 @@ const MoveItem = ({
     const { id: repertoireId } = useRepertoire();
 
     return (
-        <div
-            className={styles["popular-move"]}
-            onClick={() =>
-                setLineOnClick(
-                    setCurrentNode,
-                    setLastNode,
-                    currentNode,
-                    move.san,
-                    repertoireId
-                )
-            }
-        >
-            <div className={styles["move-info"]}>
-                <div className={styles["move-data-25"]}>{move.san}</div>
-                <div className={styles["move-data-25"]}>
-                    {percentage.toFixed(2)}%
-                </div>
-                <div className={styles["move-data-50"]}>
+        <li>
+            <button
+                type="button"
+                className={styles["popular-move"]}
+                onClick={() =>
+                    setLineOnClick(
+                        setCurrentNode,
+                        setLastNode,
+                        currentNode,
+                        move.san,
+                        repertoireId
+                    )
+                }
+            >
+                <PrepMove
+                    san={move.san}
+                    inPrep={isInPrep(currentNode, move.san)}
+                />
+                <span className={styles.share}>{formatShare(percentage)}</span>
+                <ResultsRatio
+                    white={move.white}
+                    black={move.black}
+                    draws={move.draws}
+                />
+                <span className={styles.games}>
                     {new Intl.NumberFormat("en-US").format(totalGamesForMove)}
-                </div>
-            </div>
-            <ResultsRatio
-                white={move.white}
-                black={move.black}
-                draws={move.draws}
-            />
-        </div>
+                </span>
+            </button>
+        </li>
     );
 };
 

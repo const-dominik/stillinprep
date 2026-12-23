@@ -28,10 +28,10 @@ describe("GetCreateForm", () => {
             },
         },
         {
-            label: "via + button click",
+            label: "via Create button click",
             interact: async (input: HTMLElement) => {
                 await userEvent.type(input, "test repertoire");
-                const button = screen.getByText("+");
+                const button = screen.getByText("Create");
                 await userEvent.click(button);
             },
         },
@@ -48,16 +48,8 @@ describe("GetCreateForm", () => {
                 },
             });
 
-            render(
-                <GetCreateForm
-                    search=""
-                    setSearch={() => {}}
-                    hasRepertoires={false}
-                />
-            );
-            const input = screen.getByPlaceholderText(
-                "Enter name of your new repertoire for white..."
-            );
+            render(<GetCreateForm />);
+            const input = screen.getByLabelText("New repertoire");
             await interact(input);
 
             expect(createRepertoire).toHaveBeenCalledWith(
@@ -68,38 +60,41 @@ describe("GetCreateForm", () => {
         }
     );
 
-    it("renders repertoire search", async () => {
-        const setSearch = jest.fn();
+    it("creates a repertoire for the chosen color", async () => {
+        (createRepertoire as jest.Mock).mockResolvedValue({
+            success: true,
+            value: { id: "mock-id", name: "Nimzo" },
+        });
+        render(<GetCreateForm />);
 
-        render(
-            <GetCreateForm
-                search=""
-                setSearch={setSearch}
-                hasRepertoires={true}
-            />
+        await userEvent.click(screen.getByRole("button", { name: "Black" }));
+        await userEvent.type(
+            screen.getByLabelText("New repertoire"),
+            "Nimzo{enter}"
         );
 
-        const input = screen.getByPlaceholderText("Find repertoire...");
+        expect(createRepertoire).toHaveBeenCalledWith("Nimzo", "black");
+    });
 
-        expect(input);
+    it("says so when the repertoire can't be created", async () => {
+        (createRepertoire as jest.Mock).mockRejectedValue(new Error("db"));
+        const setCreatingRepertoire = jest.fn();
+        render(<GetCreateForm setCreatingRepertoire={setCreatingRepertoire} />);
 
-        await userEvent.type(input, "test");
+        await userEvent.type(
+            screen.getByLabelText("New repertoire"),
+            "Nimzo{enter}"
+        );
 
-        expect(setSearch).toHaveBeenCalledTimes(4);
+        expect(await screen.findByRole("alert")).toBeTruthy();
+        expect(setCreatingRepertoire).toHaveBeenLastCalledWith("");
+        expect(pushMock).not.toHaveBeenCalled();
     });
 
     it("doesn't try to create repertoire with empty/whitespace string name", async () => {
-        render(
-            <GetCreateForm
-                search=""
-                setSearch={jest.fn()}
-                hasRepertoires={false}
-            />
-        );
+        render(<GetCreateForm />);
 
-        const input = screen.getByPlaceholderText(
-            "Enter name of your new repertoire for white..."
-        );
+        const input = screen.getByLabelText("New repertoire");
 
         await userEvent.click(input);
         await userEvent.keyboard("{enter}");
@@ -111,13 +106,7 @@ describe("GetCreateForm", () => {
     });
 
     it("blocks creating more repertoires when waiting for creation", async () => {
-        render(
-            <GetCreateForm
-                search=""
-                setSearch={jest.fn()}
-                hasRepertoires={false}
-            />
-        );
+        render(<GetCreateForm />);
 
         (createRepertoire as jest.Mock).mockResolvedValue(
             new Promise((res) => {
@@ -132,12 +121,10 @@ describe("GetCreateForm", () => {
             })
         );
 
-        const input = screen.getByPlaceholderText(
-            "Enter name of your new repertoire for white..."
-        );
+        const input = screen.getByLabelText("New repertoire");
 
         await userEvent.type(input, "test");
-        const button = screen.getByText("+");
+        const button = screen.getByText("Create");
 
         for (let i = 0; i < 10; i++) {
             await userEvent.click(button);

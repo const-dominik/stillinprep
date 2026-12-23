@@ -1,5 +1,7 @@
 "use client";
 
+import ui from "@/components/ui/ui.module.scss";
+import { SmallPage } from "@/components/utils/Utils";
 import { useEffect } from "react";
 
 const ErrorPage = ({
@@ -14,13 +16,16 @@ const ErrorPage = ({
     }, [error]);
 
     return (
-        <main style={{ padding: "4rem 2rem", textAlign: "center" }}>
-            <h1>Something went wrong</h1>
-            <p>The page couldn&apos;t be loaded.</p>
-            <button type="button" onClick={reset}>
+        <SmallPage title="This page didn't load">
+            <p>Wait a moment, then try again.</p>
+            <button
+                type="button"
+                className={`${ui.button} ${ui.primary}`}
+                onClick={reset}
+            >
                 Try again
             </button>
-        </main>
+        </SmallPage>
     );
 };
 

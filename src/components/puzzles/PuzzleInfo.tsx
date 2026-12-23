@@ -1,25 +1,17 @@
 import { Puzzle, PuzzleFeedback } from "@/lib/types/types";
+import Link from "next/link";
 import { Dispatch, SetStateAction } from "react";
-import { FaPlay } from "react-icons/fa";
+import { LuCheck, LuX } from "react-icons/lu";
+import ui from "../ui/ui.module.scss";
 import styles from "./styles/PuzzleInfo.module.scss";
 
 const feedbacksMap: Record<PuzzleFeedback, string> = {
-    go: "What should you play here?",
-    other: "This is one of correct moves, what else can you play?",
-    correct: "Puzzle solved!",
-    wrong: "Wrong move!",
-    done: "All puzzles for this mode solved.",
-    error: "Couldn't load puzzles.",
-};
-
-const getWaitMessage = (
-    waiting: boolean,
-    puzzlesNotLoaded: boolean,
-    repertoireLoading: boolean
-) => {
-    if (waiting || puzzlesNotLoaded) return "Generating puzzles...";
-    if (repertoireLoading) return "Loading repertoire..";
-    return "";
+    go: "What did you prepare here?",
+    other: "That's in your repertoire too. Find the other move.",
+    correct: "Correct, that's your line.",
+    wrong: "That's not the move you prepared. Try again.",
+    done: "You've solved every puzzle in this set.",
+    error: "Couldn't load your puzzles.",
 };
 
 const PuzzleInfo = ({
@@ -30,54 +22,97 @@ const PuzzleInfo = ({
     nextPuzzle,
     retry,
     waiting,
-    puzzlesNotLoaded,
-    repertoireLoading,
+    needsRepertoire,
+    hasLines,
 }: {
     feedback: PuzzleFeedback;
-    puzzle: Puzzle;
+    puzzle: Puzzle | null;
     autoSkip: boolean;
     setAutoSkip: Dispatch<SetStateAction<boolean>>;
     nextPuzzle: () => void;
     retry: () => void;
     waiting: boolean;
-    puzzlesNotLoaded: boolean;
-    repertoireLoading: boolean;
+    needsRepertoire: boolean;
+    hasLines: boolean;
 }) => {
-    const waitMessage = getWaitMessage(
-        waiting,
-        puzzlesNotLoaded,
-        repertoireLoading
-    );
+    const getMessage = () => {
+        if (!hasLines)
+            return "Puzzles are made from your saved lines, and you don't have any yet.";
+        if (needsRepertoire) return "Choose which repertoire to practice.";
+        if (waiting) return "Preparing puzzles...";
+        return feedbacksMap[feedback];
+    };
+    const failed =
+        hasLines && !needsRepertoire && !waiting && feedback === "error";
+    const isPlaying =
+        hasLines &&
+        !needsRepertoire &&
+        !waiting &&
+        feedback !== "done" &&
+        feedback !== "error" &&
+        puzzle;
+
     return (
-        <div className={styles.container}>
-            <div className={styles["whose-turn"]}>
-                {puzzle.color.toUpperCase()} TO MOVE
-            </div>
-            <div className={styles["feedback"]}>
-                {waitMessage ? waitMessage : feedbacksMap[feedback]}
-            </div>
-            <div className={styles["auto-puzzle"]}>
-                <input
-                    type="checkbox"
-                    checked={autoSkip}
-                    onChange={() => setAutoSkip((skip) => !skip)}
-                />
-                <div onClick={() => setAutoSkip((skip) => !skip)}>
-                    Auto-skip to next puzzle
-                </div>
-            </div>
-            {feedback === "error" && !waitMessage && (
-                <button type="button" className={styles.next} onClick={retry}>
-                    TRY AGAIN
+        <section className={`${ui.panel} ${styles.container}`}>
+            {isPlaying && (
+                <h2 className={styles["whose-turn"]}>
+                    <span
+                        className={`${styles.side} ${styles[puzzle.color]}`}
+                        aria-hidden="true"
+                    />
+                    {puzzle.color === "white" ? "White" : "Black"} to move
+                </h2>
+            )}
+            <p
+                className={`${styles.feedback} ${isPlaying ? (styles[feedback] ?? "") : ""}`}
+                role="status"
+            >
+                {isPlaying && feedback === "correct" && (
+                    <LuCheck aria-hidden="true" />
+                )}
+                {isPlaying && feedback === "wrong" && (
+                    <LuX aria-hidden="true" />
+                )}
+                {getMessage()}
+            </p>
+            {!hasLines && (
+                <Link
+                    href="/repertoire"
+                    className={`${ui.button} ${ui.primary}`}
+                >
+                    Go to your repertoires
+                </Link>
+            )}
+            {failed && (
+                <button
+                    type="button"
+                    className={`${ui.button} ${ui.primary}`}
+                    onClick={retry}
+                >
+                    Try again
                 </button>
             )}
-            {!autoSkip && feedback === "correct" && (
-                <div className={styles.next} onClick={nextPuzzle}>
-                    <FaPlay fontSize="0.8rem" />
-                    NEXT
-                </div>
+            {isPlaying && (
+                <button
+                    type="button"
+                    className={`${ui.button} ${ui.primary}`}
+                    disabled={feedback !== "correct"}
+                    onClick={nextPuzzle}
+                >
+                    Next puzzle
+                </button>
             )}
-        </div>
+            {hasLines && (
+                <label className={styles["auto-puzzle"]}>
+                    <input
+                        type="checkbox"
+                        checked={autoSkip}
+                        onChange={() => setAutoSkip((skip) => !skip)}
+                    />
+                    Go to the next puzzle automatically
+                </label>
+            )}
+        </section>
     );
 };
 

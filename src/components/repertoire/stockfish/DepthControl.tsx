@@ -8,26 +8,31 @@ const DepthControl = ({
     depth: number;
 }) => {
     return (
-        <div>
-            <div className={styles["depth-controls"]}>
-                <div className={styles["depth-title"]}>Depth:</div>
-                <div
-                    className={styles["depth-control-btn"]}
-                    onClick={() => setDepth(depth - 1)}
-                >
-                    -
-                </div>
-                <div className={styles["depth-display"]}>{depth}</div>
-                <div
-                    className={styles["depth-control-btn"]}
-                    onClick={() => setDepth(depth + 1)}
-                >
-                    +
-                </div>
-            </div>
-            <div className={styles["depth-info"]}>
-                Depth affects engine performance!
-            </div>
+        <div
+            className={styles["depth-controls"]}
+            role="group"
+            aria-label="Engine depth"
+            title="Higher depth is more accurate and slower"
+        >
+            <span className={styles["depth-title"]}>Depth</span>
+            <button
+                type="button"
+                className={styles["depth-control-btn"]}
+                aria-label="Lower depth"
+                disabled={depth <= 1}
+                onClick={() => setDepth(depth - 1)}
+            >
+                -
+            </button>
+            <output className={styles["depth-display"]}>{depth}</output>
+            <button
+                type="button"
+                className={styles["depth-control-btn"]}
+                aria-label="Higher depth"
+                onClick={() => setDepth(depth + 1)}
+            >
+                +
+            </button>
         </div>
     );
 };

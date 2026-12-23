@@ -17,10 +17,7 @@ describe("DepthControl", () => {
         render(<DepthControl {...defaultProps} depth={20} />);
 
         expect(screen.getByText("20")).toBeInTheDocument();
-        expect(screen.getByText("Depth:")).toBeInTheDocument();
-        expect(
-            screen.getByText("Depth affects engine performance!")
-        ).toBeInTheDocument();
+        expect(screen.getByText("Depth")).toBeInTheDocument();
     });
 
     it("increases depth when + button is clicked", async () => {

@@ -1,49 +1,36 @@
 import Link from "next/link";
-import { CiEdit, CiRead } from "react-icons/ci";
+import ColorPiece from "./ColorPiece";
 import styles from "./styles.module.scss";
 
 const ListElement = ({
     name,
     owner,
+    color,
     accessMode,
     id,
-    isPublic,
 }: {
     name: string;
     id: string;
     owner: string;
+    color: "white" | "black";
     accessMode?: "readonly" | "edit";
-    isPublic?: boolean;
-}) => {
-    const ownerClass = accessMode ? "list-owner-30" : "list-owner-50";
-    return (
-        <Link
-            href={`/repertoire/${id}${isPublic ? "?type=public" : ""}`}
-            className={styles["link"]}
-        >
-            <div className={styles["list-element"]}>
-                <div className={styles["list-name"]}>{name}</div>
-                <div className={styles[ownerClass]}>{owner}</div>
-                {accessMode && (
-                    <div className={styles["list-accessMode"]}>
-                        {accessMode === "readonly" ? (
-                            <CiRead
-                                title="You can't make changes"
-                                fontSize="1.5rem"
-                                data-testid="readonly"
-                            />
-                        ) : (
-                            <CiEdit
-                                title="You can make changes"
-                                fontSize="1.5rem"
-                                data-testid="edit"
-                            />
-                        )}
-                    </div>
-                )}
-            </div>
+}) => (
+    <li className={styles.row}>
+        <span className={styles.piece}>
+            <ColorPiece color={color} />
+        </span>
+        <Link href={`/repertoire/${id}`} className={styles.link}>
+            {name}
         </Link>
-    );
-};
+        <span className={styles.meta}>
+            <span>{owner}</span>
+            {accessMode && (
+                <span data-testid={accessMode}>
+                    {accessMode === "readonly" ? "View only" : "Can edit"}
+                </span>
+            )}
+        </span>
+    </li>
+);
 
 export default ListElement;

@@ -1,11 +1,12 @@
 "use client";
 
+import ui from "@/components/ui/ui.module.scss";
 import styles from "@/components/utils/styles/formStyling.module.scss";
 import { resetPassword } from "@/lib/actions/passwordRecovery";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
-import { SmallWindowPage, UseFormInput } from "../utils/Utils";
+import { FormStatus, SmallPage, UseFormInput } from "../utils/Utils";
 
 type ForgotData = {
     identifier: string;
@@ -39,52 +40,36 @@ const ForgotPassword = () => {
         }
     }, []);
 
-    useEffect(() => {
-        const listener = (e: KeyboardEvent) => {
-            if (e.key === "Enter") {
-                e.preventDefault();
-
-                handleSubmit(onSubmit)();
-            }
-        };
-
-        document.addEventListener("keydown", listener);
-
-        return () => {
-            document.removeEventListener("keydown", listener);
-        };
-    }, [handleSubmit, onSubmit]);
-
     return (
-        <SmallWindowPage>
-            <div className={styles["window-content"]}>
-                <p className={styles.title}>Reset password</p>
-                {error && <p className={styles.error}>{error}</p>}
-                {success && <p className={styles.success}>{success}</p>}
-                {awaiting && (
-                    <p className={styles.awaiting}>Sending reset email...</p>
-                )}
-                <form className={styles.form}>
-                    <UseFormInput
-                        label="Nickname/Email"
-                        settings={register("identifier", {
-                            required: "Identifier is required!",
-                        })}
-                        error={errors["identifier"]}
-                    />
-                    <div
-                        className={styles.submit}
-                        onClick={handleSubmit(onSubmit)}
-                    >
-                        RESET
-                    </div>
-                </form>
-
-                <Link href="/login" className={styles["link"]} prefetch={true}>
-                    Remembered your password?
+        <SmallPage title="Reset your password">
+            <FormStatus error={error} success={success} />
+            <form
+                className={styles.form}
+                onSubmit={handleSubmit(onSubmit)}
+                noValidate
+            >
+                <UseFormInput
+                    label="Nickname or email"
+                    settings={register("identifier", {
+                        required: "Enter your nickname or email.",
+                    })}
+                    error={errors["identifier"]}
+                    autoComplete="username"
+                />
+                <button
+                    type="submit"
+                    className={`${ui.button} ${ui.primary}`}
+                    disabled={awaiting}
+                >
+                    {awaiting ? "Sending..." : "Send reset link"}
+                </button>
+            </form>
+            <div className={styles.links}>
+                <Link href="/login" className={styles.link} prefetch={true}>
+                    Back to log in
                 </Link>
             </div>
-        </SmallWindowPage>
+        </SmallPage>
     );
 };
 

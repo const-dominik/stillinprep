@@ -1,0 +1,12 @@
+.san,
+.in-prep {
+    font-family: var(--font-notation);
+    font-weight: 500;
+}
+
+.in-prep {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--prep);
+}

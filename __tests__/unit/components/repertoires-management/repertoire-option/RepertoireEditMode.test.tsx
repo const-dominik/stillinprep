@@ -55,13 +55,11 @@ describe("RepertoireEditMode", () => {
                 </TestProviders>
             );
 
-            expect(screen.getByText("Repertoire Settings")).toBeInTheDocument();
+            expect(screen.getByText("Repertoire settings")).toBeInTheDocument();
             expect(screen.getByLabelText("Name")).toBeInTheDocument();
             expect(screen.getByLabelText("Visibility")).toBeInTheDocument();
-            expect(
-                screen.getByLabelText("Users with Access")
-            ).toBeInTheDocument();
-            expect(screen.getByText("DELETE")).toBeInTheDocument();
+            expect(screen.getByLabelText("Share with")).toBeInTheDocument();
+            expect(screen.getByText("Delete repertoire")).toBeInTheDocument();
             expect(screen.getByText("Save")).toBeInTheDocument();
             expect(screen.getByText("Cancel")).toBeInTheDocument();
         });
@@ -75,7 +73,7 @@ describe("RepertoireEditMode", () => {
             const nameInput = screen.getByLabelText("Name") as HTMLInputElement;
             expect(nameInput.value).toBe(mockRepertoire.name);
 
-            expect(screen.getByDisplayValue("private")).toBeInTheDocument();
+            expect(screen.getByLabelText("Visibility")).toHaveValue("private");
             expect(screen.getByText("user1")).toBeInTheDocument();
             expect(screen.getByText("user2")).toBeInTheDocument();
         });
@@ -209,7 +207,7 @@ describe("RepertoireEditMode", () => {
                 </TestProviders>
             );
 
-            expect(screen.getByDisplayValue("public")).toBeInTheDocument();
+            expect(screen.getByLabelText("Visibility")).toHaveValue("public");
         });
     });
 });

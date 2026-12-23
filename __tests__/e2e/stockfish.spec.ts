@@ -14,9 +14,9 @@ test("Stockfish", async ({ page }) => {
     await test.step("loads some suggestions for first move", async () => {
         await page.waitForFunction(() => {
             const lines = document.querySelectorAll(
-                "div[class*='stockfish-line']"
+                "[data-testid='stockfish-move']"
             );
-            return lines.length === 5;
+            return lines.length === 3;
         });
     });
 
@@ -30,7 +30,7 @@ test("Stockfish", async ({ page }) => {
 
         await page.waitForFunction(() => {
             const lines = Array.from(
-                document.querySelectorAll("div[class*='stockfish-move']")
+                document.querySelectorAll("[data-testid='stockfish-move']")
             );
             const moves = lines.map((node) => node.textContent);
 
@@ -55,7 +55,7 @@ test("Stockfish", async ({ page }) => {
 
         await page.waitForFunction(() => {
             const lines = Array.from(
-                document.querySelectorAll("div[class*='stockfish-move']")
+                document.querySelectorAll("[data-testid='stockfish-move']")
             );
             const moves = lines.map((node) => node.textContent);
 
@@ -72,7 +72,7 @@ test("Stockfish", async ({ page }) => {
 
         await page.waitForFunction(() => {
             const lines = Array.from(
-                document.querySelectorAll("div[class*='stockfish-move']")
+                document.querySelectorAll("[data-testid='stockfish-move']")
             );
             const moves = lines.map((node) => node.textContent);
 
@@ -84,7 +84,7 @@ test("Stockfish", async ({ page }) => {
         // save old scores
         const scores = await page.evaluate(() => {
             const lines = Array.from(
-                document.querySelectorAll("div[class*='stockfish-score']")
+                document.querySelectorAll("[class*='stockfish-score']")
             );
             const moves = lines.map((node) => node.textContent);
             return moves;
@@ -96,19 +96,19 @@ test("Stockfish", async ({ page }) => {
         // after changing depth, moves should disappear while stockfish calculates
         await page.waitForFunction(() => {
             const lines = Array.from(
-                document.querySelectorAll("div[class*='stockfish-move']")
+                document.querySelectorAll("[data-testid='stockfish-move']")
             );
 
             return lines.length === 0;
         });
 
         // after a moment they should appear again
-        await page.waitForSelector("div[class*='stockfish-score']");
+        await page.waitForSelector("[class*='stockfish-score']");
 
         // very unlikely that newScores will be exactly equal prev scores
         const newScores = await page.evaluate(() => {
             const lines = Array.from(
-                document.querySelectorAll("div[class*='stockfish-score']")
+                document.querySelectorAll("[class*='stockfish-score']")
             );
             const moves = lines.map((node) => node.textContent);
             return moves;

@@ -13,8 +13,13 @@ const pushMock = jest.fn();
 
 describe("Singular repertoire element", () => {
     const defaultProps = {
-        name: "Test Repertoire",
-        id: "test-id-123",
+        repertoire: {
+            name: "Test Repertoire",
+            id: "test-id-123",
+            visibility: "private" as const,
+            color: "white" as const,
+            hasAccess: [],
+        },
         setEditedSettingsId: jest.fn(),
         creatingRepertoire: "",
     };

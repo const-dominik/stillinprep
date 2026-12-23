@@ -1,20 +1,12 @@
-@use "sass:color";
-@use "@/styles/variables" as v;
-
 .board {
-    width: calc(#{v.$square-size} * 8);
-    height: calc(#{v.$square-size} * 8);
-    border-radius: 5px;
+    flex: none;
+    width: calc(8 * var(--sq));
+    height: calc(8 * var(--sq));
+    border-radius: 4px;
     overflow: hidden;
 }
 
 .row {
     display: flex;
-    height: v.$square-size;
-    width: calc(#{v.$square-size} * 8);
-}
-
-.public-info {
-    height: 3vh;
-    margin-top: -3vh;
+    height: var(--sq);
 }

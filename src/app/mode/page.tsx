@@ -1,15 +1,7 @@
-import ModeChoice from "@/components/mode-choice/ModeChoice";
-import { protectRoute } from "@/lib/auth";
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-    title: "Choose a mode",
-};
-
-const Page = async () => {
-    await protectRoute();
-
-    return <ModeChoice />;
-};
+// The header links to both sections, so the old choice screen has no job left.
+// The route stays for existing bookmarks.
+const Page = () => redirect("/repertoire");
 
 export default Page;

@@ -113,7 +113,11 @@ describe("ScoreMeter", () => {
             multiPV: [],
         });
 
-        render(<ScoreMeter />);
+        render(
+            <TestProviders>
+                <ScoreMeter />
+            </TestProviders>
+        );
         const whiteScore = screen.getByTestId("whitescore");
 
         expect(whiteScore).toHaveStyle("--score-units: 4");

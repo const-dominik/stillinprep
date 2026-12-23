@@ -47,27 +47,31 @@ describe("Move component", () => {
         expect(setCurrentNode).toHaveBeenCalledWith(e4);
     });
 
-    it("shows a cross on hover", () => {
+    it("offers to delete moves in the editor but not in puzzles", () => {
         const [e4] = create_e4_e5_Nf3();
+        const name = "Delete e4 and the moves after it";
 
-        render(
+        const { rerender } = render(
             <TestProviders current={e4}>
-                <Move move={e4} setLine={jest.fn} isAnalysisNode={false} />,
+                <Move move={e4} setLine={jest.fn} isAnalysisNode={false} />
             </TestProviders>
         );
+        expect(screen.getByRole("button", { name })).toBeInTheDocument();
 
-        const moveElement = screen.getByText("e4");
-        expect(moveElement).toBeInTheDocument();
-        expect(screen.queryByText("X")).not.toBeInTheDocument();
-
-        fireEvent.mouseEnter(moveElement);
-        expect(screen.queryByText("X")).toBeInTheDocument();
-
-        fireEvent.mouseLeave(moveElement);
-        expect(screen.queryByText("X")).not.toBeInTheDocument();
+        rerender(
+            <TestProviders current={e4}>
+                <Move
+                    move={e4}
+                    setLine={jest.fn}
+                    isAnalysisNode={false}
+                    mode="puzzle"
+                />
+            </TestProviders>
+        );
+        expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
     });
 
-    it("displays modal and tries to remove line when cross is clicked", async () => {
+    it("displays modal and tries to remove line when delete is clicked", async () => {
         const [e4, e5] = create_e4_e5_Nf3();
         const setLastNode = jest.fn();
         const setLine = jest.fn();
@@ -82,20 +86,18 @@ describe("Move component", () => {
             </TestProviders>
         );
 
-        const moveElement = screen.getByText("e5");
-        fireEvent.mouseEnter(moveElement);
-
-        const cross = screen.getByText("X");
-        expect(cross).toBeInTheDocument();
-
-        fireEvent.click(cross);
+        fireEvent.click(
+            screen.getByRole("button", {
+                name: "Delete e5 and the moves after it",
+            })
+        );
         expect(
             await screen.findByText(
-                "Are you sure? This is irreversible and will cut this line up to e4."
+                "Delete e5 and every move after it? You can't undo this."
             )
         ).toBeInTheDocument();
 
-        const yes = await screen.findByText("Yes");
+        const yes = await screen.findByText("Delete moves");
         fireEvent.click(yes);
 
         await waitFor(() => {

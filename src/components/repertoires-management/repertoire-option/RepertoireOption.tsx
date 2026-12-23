@@ -1,57 +1,62 @@
-import { MouseEvent } from "react";
-import { CiSettings } from "react-icons/ci";
-
+import ui from "@/components/ui/ui.module.scss";
+import { Repertoire } from "@/lib/types/types";
 import Link from "next/link";
-import styles from "./styles/RepertoireViewMode.module.scss";
+import { MouseEvent } from "react";
+import { LuSettings } from "react-icons/lu";
+import ColorPiece from "../lists/ColorPiece";
+import listStyles from "../lists/styles.module.scss";
+import styles from "./styles/RepertoireOption.module.scss";
+
+const getSharingInfo = ({ visibility, hasAccess }: Repertoire) => {
+    if (visibility === "public") return "Public";
+    if (hasAccess.length > 0) return `Shared with ${hasAccess.length}`;
+    return "";
+};
 
 const RepertoireOption = ({
-    name,
-    id,
+    repertoire,
     setEditedSettingsId,
     creatingRepertoire,
 }: {
-    name: string;
-    id: string;
+    repertoire: Repertoire;
     setEditedSettingsId: (id: string) => void;
     creatingRepertoire: string;
 }) => {
-    const handleSettingsClick = (e: MouseEvent) => {
-        e.stopPropagation();
-        e.preventDefault();
+    const { id, name, color } = repertoire;
 
-        if (!creatingRepertoire) {
-            setEditedSettingsId(id);
-        }
-    };
-
+    // the page is about to move to the repertoire being created
     const handleLinkClick = (e: MouseEvent) => {
-        if (creatingRepertoire) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
+        if (creatingRepertoire) e.preventDefault();
     };
-
-    const classes = [styles["repertoire-element"]];
-    if (creatingRepertoire) {
-        classes.push(styles["cursor-disabled"]);
-    }
 
     return (
-        <Link
-            href={`/repertoire/${id}`}
-            className={styles["link"]}
-            onClick={handleLinkClick}
-        >
-            <div className={classes.join(" ")}>
+        <li className={listStyles.row}>
+            <span className={listStyles.piece}>
+                <ColorPiece color={color} />
+            </span>
+            <Link
+                href={`/repertoire/${id}`}
+                className={listStyles.link}
+                onClick={handleLinkClick}
+            >
                 {name}
-                <div className={styles["repertoire-settings"]}>
-                    <CiSettings
-                        onClick={handleSettingsClick}
-                        data-testid="settings"
-                    />
-                </div>
-            </div>
-        </Link>
+            </Link>
+            <span className={listStyles.meta}>
+                {getSharingInfo(repertoire)}
+            </span>
+            <button
+                type="button"
+                className={`${ui["icon-button"]} ${styles.settings}`}
+                aria-label={`Settings for ${name}`}
+                title="Settings"
+                data-testid="settings"
+                disabled={Boolean(creatingRepertoire)}
+                onClick={() => setEditedSettingsId(id)}
+            >
+                <LuSettings aria-hidden="true" />
+            </button>
+        </li>
     );
 };
+
 export default RepertoireOption;

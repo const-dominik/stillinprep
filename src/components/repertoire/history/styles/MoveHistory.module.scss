@@ -1,68 +1,25 @@
-@use "sass:color";
-@use "@/styles/utils" as *;
-@use "@/styles/variables" as v;
-
-@mixin custom-scrollbar($bg, $thumb) {
-    scrollbar-gutter: stable;
-
-    &::-webkit-scrollbar {
-        width: 8px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-        border-radius: 4px;
-        background: $thumb;
-    }
-
-    scrollbar-width: thin;
-    scrollbar-color: $thumb $bg;
-}
-
 .history-container {
-    display: flex;
-    align-items: flex-start;
+    flex: 1 1 0;
+    min-height: 160px;
 }
 
 .move-history {
-    width: calc(v.$square-size * 4);
-    height: calc(v.$square-size * 4);
-    background: v.$palette-7;
-    margin-left: calc(v.$square-size * 0.2);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    border-radius: calc(v.$square-size * 0.125);
-    overflow: hidden;
-}
-
-.long-history {
-    height: calc(v.$square-size * 8);
-}
-
-.sidebar-scroll-wrapper {
-    overflow: hidden auto;
-
-    @include custom-scrollbar(
-        color.adjust(v.$palette-7, $lightness: 5%),
-        color.adjust(v.$palette-7, $lightness: -10%)
-    );
-}
-
-.sidebar {
-    width: calc(v.$square-size * 4);
+    flex: 1;
+    min-height: 0;
+    padding: 0 0.375rem 0.375rem;
+    overflow-y: auto;
 }
 
 .move-pair {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 2px;
 }
 
 .move-number {
-    @extend %centered-flex;
-
-    width: calc(v.$square-size / 2);
-    background: v.$palette-5;
-    border-right: 1px solid v.$palette-4;
-    color: v.$palette-1;
-    font-size: calc(v.$square-size * 0.16);
+    padding-right: 0.5rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
 }

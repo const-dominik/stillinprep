@@ -1,120 +1,83 @@
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, FormEvent, SetStateAction, useState } from "react";
 
+import ui from "@/components/ui/ui.module.scss";
 import { createRepertoire } from "@/lib/actions/repertoire";
 import { useRouter } from "next/navigation";
-import { GiPawn } from "react-icons/gi";
+import ColorChoice from "./ColorChoice";
 import styles from "./styles/GetCreateForm.module.scss";
 
-const ColorChoice = ({
-    color,
-    onClick,
-}: {
-    color: "black" | "white";
-    onClick: (color: "black" | "white") => void;
-}) => {
-    const toggleColor = () => {
-        if (color === "black") {
-            return onClick("white");
-        }
-        return onClick("black");
-    };
-
-    const classes = [];
-
-    if (color === "black") {
-        classes.push(styles["for-black"]);
-    }
-
-    return (
-        <GiPawn
-            onClick={toggleColor}
-            className={classes.join(" ")}
-            title={`For ${color}`}
-        />
-    );
-};
-
 const GetCreateForm = ({
-    search,
-    setSearch,
-    hasRepertoires,
-    noAdd,
     setCreatingRepertoire,
 }: {
-    search: string;
-    setSearch: Dispatch<SetStateAction<string>>;
-    hasRepertoires: boolean;
-    noAdd?: boolean;
     setCreatingRepertoire?: Dispatch<SetStateAction<string>>;
 }) => {
     const [name, setName] = useState("");
     const [isCreating, setIsCreating] = useState(false);
-    const [creatingColor, setCreatingColor] = useState<"white" | "black">(
-        "white"
-    );
+    const [failed, setFailed] = useState(false);
+    const [color, setColor] = useState<"white" | "black">("white");
     const router = useRouter();
 
-    const addRepertoire = async () => {
-        if (name.trim().length === 0 || isCreating || name.trim().length > 100)
-            return;
+    const trimmedName = name.trim();
+    const isTooLong = trimmedName.length > 100;
+
+    const addRepertoire = async (e: FormEvent) => {
+        e.preventDefault();
+        if (!trimmedName || isCreating || isTooLong) return;
 
         setIsCreating(true);
-        if (setCreatingRepertoire) {
-            setCreatingRepertoire(name.trim());
-        }
-        const response = await createRepertoire(name.trim(), creatingColor);
+        setFailed(false);
+        setCreatingRepertoire?.(trimmedName);
 
-        if (response.success && response.value) {
+        const response = await createRepertoire(trimmedName, color).catch(
+            () => null
+        );
+
+        if (response?.success && response.value) {
             router.push(`/repertoire/${response.value.id}`);
+        } else {
+            setFailed(true);
+            setCreatingRepertoire?.("");
         }
 
         setIsCreating(false);
     };
 
     return (
-        <>
-            {!noAdd && (
-                <div className={styles["container-form"]}>
-                    <input
-                        type="text"
-                        placeholder={`Enter name of your new repertoire for ${creatingColor}...`}
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && addRepertoire()}
-                        className={styles["input"]}
-                    />
-
-                    <ColorChoice
-                        color={creatingColor}
-                        onClick={setCreatingColor}
-                    />
-                    {name.trim() && (
-                        <div
-                            className={styles["plus"]}
-                            onClick={() => !isCreating && addRepertoire()}
-                        >
-                            +
-                        </div>
-                    )}
-                </div>
-            )}
-            {setCreatingRepertoire && name.length > 100 && (
-                <p className={styles["error"]}>
+        <form className={styles.form} onSubmit={addRepertoire}>
+            <label htmlFor="new-repertoire" className={styles.label}>
+                New repertoire
+            </label>
+            <div className={styles.controls}>
+                <input
+                    id="new-repertoire"
+                    type="text"
+                    placeholder="Name, like Italian Game"
+                    autoComplete="off"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className={`${ui.input} ${styles.name}`}
+                />
+                <ColorChoice color={color} setColor={setColor} />
+                <button
+                    type="submit"
+                    className={`${ui.button} ${ui.primary}`}
+                    disabled={!trimmedName || isCreating || isTooLong}
+                >
+                    Create
+                </button>
+            </div>
+            {isTooLong && (
+                <p className={ui.error} role="alert">
                     Repertoire name can be at most 100 characters long.
                 </p>
             )}
-            {hasRepertoires && (
-                <div className={styles["container-form"]}>
-                    <input
-                        type="text"
-                        placeholder="Find repertoire..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className={styles["input"]}
-                    />
-                </div>
+            {failed && (
+                <p className={ui.error} role="alert">
+                    The repertoire wasn&apos;t created. Check your connection
+                    and try again.
+                </p>
             )}
-        </>
+        </form>
     );
 };
 

@@ -1,3 +1,4 @@
+import ui from "@/components/ui/ui.module.scss";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useCallback, useEffect } from "react";
 import { getNextOnPath } from "./logic";
@@ -19,6 +20,13 @@ const TreeNavigator = () => {
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
+            // arrow keys already mean something in a text field or a select
+            if (
+                event.target instanceof HTMLElement &&
+                event.target.closest("input, select, textarea, dialog")
+            )
+                return;
+
             if (event.key === "ArrowLeft") {
                 moveLeft();
             } else if (event.key === "ArrowRight") {
@@ -35,12 +43,24 @@ const TreeNavigator = () => {
 
     return (
         <div className={styles["tree-navigator"]}>
-            <div className={styles["arrow"]} onClick={() => moveLeft()}>
+            <button
+                type="button"
+                className={ui["icon-button"]}
+                aria-label="Previous move"
+                title="Previous move (left arrow key)"
+                onClick={moveLeft}
+            >
                 ←
-            </div>
-            <div className={styles["arrow"]} onClick={() => moveRight()}>
+            </button>
+            <button
+                type="button"
+                className={ui["icon-button"]}
+                aria-label="Next move"
+                title="Next move (right arrow key)"
+                onClick={moveRight}
+            >
                 →
-            </div>
+            </button>
         </div>
     );
 };

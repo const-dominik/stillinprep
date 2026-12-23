@@ -28,8 +28,8 @@ const Page = async ({ params }: Props) => {
 
     if (!response.success || !response.value) {
         return (
-            <SmallInfoPage>
-                Page doesn&apos;t exist or you&apos;re unauthorized.
+            <SmallInfoPage title="You can't open this repertoire">
+                It was deleted, or its owner hasn&apos;t shared it with you.
             </SmallInfoPage>
         );
     }

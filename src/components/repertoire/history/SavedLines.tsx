@@ -12,24 +12,21 @@ const SavedLines = ({
 }) => {
     const { currentNode, lastNode } = usePosition();
 
+    if (currentNode.children.length < 2) return null;
+
     return (
         <div className={styles["saved-lines"]}>
-            {currentNode.children.length > 1 && (
-                <>
-                    <p className={styles["saved-lines-header"]}>Saved lines:</p>
-                    {getOtherSavedLines(currentNode, lastNode).map(
-                        (node, index) => (
-                            <div
-                                className={styles["saved-line-move"]}
-                                key={`${index}${node.player}${node.moveId}`}
-                                onClick={() => setLine(node)}
-                            >
-                                {getAlgebraicMove(node)}
-                            </div>
-                        )
-                    )}
-                </>
-            )}
+            <p className={styles["saved-lines-header"]}>Saved lines:</p>
+            {getOtherSavedLines(currentNode, lastNode).map((node, index) => (
+                <button
+                    type="button"
+                    className={styles["saved-line-move"]}
+                    key={`${index}${node.player}${node.moveId}`}
+                    onClick={() => setLine(node)}
+                >
+                    {getAlgebraicMove(node)}
+                </button>
+            ))}
         </div>
     );
 };

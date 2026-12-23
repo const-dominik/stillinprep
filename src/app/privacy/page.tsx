@@ -1,50 +1,84 @@
+import Logo from "@/components/ui/Logo";
 import type { Metadata } from "next";
+import styles from "./privacy.module.scss";
 
 export const metadata: Metadata = {
     title: "Privacy policy",
     alternates: { canonical: "/privacy" },
 };
 
-const PrivacyPolicy = () => {
-    return (
-        <div>
-            <pre>
-                {`Privacy Policy
-Last updated: 8/15/2025
+const PrivacyPolicy = () => (
+    <main className={styles.page}>
+        <Logo />
+        <h1>Privacy Policy</h1>
+        <p>Last updated: 8/15/2025</p>
 
-1. Introduction
-This Privacy Policy explains how Still In Prep (“we”, “our”, or “us”) handles information when you use our application.
+        <h2>1. Introduction</h2>
+        <p>
+            This Privacy Policy explains how Still In Prep (“we”, “our”, or
+            “us”) handles information when you use our application.
+        </p>
 
-2. Information We Collect
-When you sign in using one of our supported login methods (Google, GitHub, or email/password), we collect:
-- Your email address (stored in our database for authentication purposes)
+        <h2>2. Information We Collect</h2>
+        <p>
+            When you sign in using one of our supported login methods (Google,
+            GitHub, or email/password), we collect:
+        </p>
+        <ul>
+            <li>
+                Your email address (stored in our database for authentication
+                purposes)
+            </li>
+        </ul>
+        <p>We do not store or process any other personal data.</p>
+        <p>
+            We do not access your Gmail messages, contacts, or any other data
+            from your Google account.
+        </p>
 
-We do not store or process any other personal data.
-We do not access your Gmail messages, contacts, or any other data from your Google account.
+        <h2>3. How We Use Information</h2>
+        <p>We use your email address only to:</p>
+        <ul>
+            <li>Authenticate your login</li>
+            <li>Identify your account in our system</li>
+        </ul>
 
-3. How We Use Information
-We use your email address only to:
-- Authenticate your login
-- Identify your account in our system
+        <h2>4. Data Sharing</h2>
+        <p>We do not share, sell, or rent your information to third parties.</p>
+        <p>Your data is only used to provide the features of the app.</p>
 
-4. Data Sharing
-We do not share, sell, or rent your information to third parties.
-Your data is only used to provide the features of the app.
+        <h2>5. Data Security</h2>
+        <p>
+            We use industry-standard security measures to protect your
+            information.
+        </p>
 
-5. Data Security
-We use industry-standard security measures to protect your information.
+        <h2>6. Your Choices</h2>
+        <p>
+            You can revoke our access to your Google account or GitHub account
+            at any time from your respective account settings:
+        </p>
+        <ul>
+            <li>
+                Google:{" "}
+                <a href="https://myaccount.google.com/permissions">
+                    https://myaccount.google.com/permissions
+                </a>
+            </li>
+            <li>
+                GitHub:{" "}
+                <a href="https://github.com/settings/connections/applications">
+                    https://github.com/settings/connections/applications
+                </a>
+            </li>
+        </ul>
 
-6. Your Choices
-You can revoke our access to your Google account or GitHub account at any time from your respective account settings:
-- Google: https://myaccount.google.com/permissions
-- GitHub: https://github.com/settings/connections/applications
-
-7. Contact Us
-If you have questions about this Privacy Policy, contact:
-stillinprep@gmail.com`}
-            </pre>
-        </div>
-    );
-};
+        <h2>7. Contact Us</h2>
+        <p>
+            If you have questions about this Privacy Policy, contact:{" "}
+            <a href="mailto:stillinprep@gmail.com">stillinprep@gmail.com</a>
+        </p>
+    </main>
+);
 
 export default PrivacyPolicy;

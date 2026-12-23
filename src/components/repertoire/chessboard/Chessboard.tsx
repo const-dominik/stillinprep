@@ -23,13 +23,11 @@ const Chessboard = ({
     feedbackFunction,
     puzzleTree,
     feedback,
-    isPublic,
 }: {
     mode?: "puzzle" | "regular";
     feedbackFunction?: (feedback: PuzzleFeedback, nodeId?: string) => void;
     puzzleTree?: Puzzle;
     feedback?: PuzzleFeedback;
-    isPublic?: boolean;
 }) => {
     const {
         board,
@@ -80,29 +78,19 @@ const Chessboard = ({
             onDragCancel={() => setDraggedPiece(null)}
             collisionDetection={closestCenter}
         >
-            <div>
-                {isPublic && (
-                    <p className={styles["public-info"]}>
-                        This is a public repertoire. Feel free to explore, but
-                        changes won&apos;t be saved.
-                    </p>
-                )}
-                <div className={styles.board}>
-                    {board.map((row, rowIndex) => {
-                        const y = color === "black" ? 7 - rowIndex : rowIndex;
-                        return (
-                            <div className={styles.row} key={rowIndex}>
-                                {row.map((_, colIndex) => {
-                                    const x =
-                                        color === "black"
-                                            ? 7 - colIndex
-                                            : colIndex;
-                                    return renderSquare(x, y);
-                                })}
-                            </div>
-                        );
-                    })}
-                </div>
+            <div className={styles.board}>
+                {board.map((row, rowIndex) => {
+                    const y = color === "black" ? 7 - rowIndex : rowIndex;
+                    return (
+                        <div className={styles.row} key={rowIndex}>
+                            {row.map((_, colIndex) => {
+                                const x =
+                                    color === "black" ? 7 - colIndex : colIndex;
+                                return renderSquare(x, y);
+                            })}
+                        </div>
+                    );
+                })}
             </div>
             <DragOverlay
                 adjustScale={false}
@@ -112,7 +100,7 @@ const Chessboard = ({
                 {draggedPiece && (
                     <Image
                         src={pieceAssets[draggedPiece]}
-                        alt="dragging"
+                        alt=""
                         width={0}
                         height={0}
                         sizes="5vw"

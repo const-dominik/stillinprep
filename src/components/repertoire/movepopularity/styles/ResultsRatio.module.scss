@@ -1,36 +1,37 @@
-@use "sass:color";
-@use "@/styles/utils" as *;
-@use "@/styles/variables" as v;
+%part {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0;
+}
 
 .bar {
     display: flex;
+    height: 16px;
+    border-radius: 3px;
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
     overflow: hidden;
-    border-radius: calc(v.$square-size * 0.125);
-    font-size: calc(v.$square-size * 0.14);
-    width: 100%;
-    height: calc(v.$square-size * 0.25);
+}
 
-    .white {
-        @extend %centered-flex;
+.white {
+    @extend %part;
 
-        padding: calc(v.$square-size * 0.04);
-        color: v.$palette-8;
-        background-color: v.$palette-2;
-    }
+    background: var(--square-light);
+    color: var(--bg);
+}
 
-    .draw {
-        @extend %centered-flex;
+.draw {
+    @extend %part;
 
-        padding: calc(v.$square-size * 0.04);
-        color: v.$palette-8;
-        background-color: v.$palette-4;
-    }
+    background: #7e8986;
+    color: var(--bg);
+}
 
-    .black {
-        @extend %centered-flex;
+.black {
+    @extend %part;
 
-        padding: calc(v.$square-size * 0.04);
-        color: v.$palette-2;
-        background-color: v.$palette-8;
-    }
+    background: #2d3331;
+    color: var(--text);
 }

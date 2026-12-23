@@ -20,9 +20,9 @@ const ResultsRatio = ({
                 <div
                     className={styles.white}
                     style={{ flexBasis: `${whitePercent}%` }}
-                    title={`${whitePercent.toFixed(2)}%`}
+                    title={`White won ${Math.round(whitePercent)}%`}
                 >
-                    {whitePercent >= 25 && `${whitePercent.toFixed(2)}%`}
+                    {whitePercent >= 25 && `${Math.round(whitePercent)}%`}
                 </div>
             )}
 
@@ -30,9 +30,9 @@ const ResultsRatio = ({
                 <div
                     className={styles.draw}
                     style={{ flexBasis: `${drawsPercent}%` }}
-                    title={`${drawsPercent.toFixed(2)}%`}
+                    title={`Drawn ${Math.round(drawsPercent)}%`}
                 >
-                    {drawsPercent >= 25 && `${drawsPercent.toFixed(2)}%`}
+                    {drawsPercent >= 25 && `${Math.round(drawsPercent)}%`}
                 </div>
             )}
 
@@ -40,9 +40,9 @@ const ResultsRatio = ({
                 <div
                     className={styles.black}
                     style={{ flexBasis: `${blackPercent}%` }}
-                    title={`${blackPercent.toFixed(2)}%`}
+                    title={`Black won ${Math.round(blackPercent)}%`}
                 >
-                    {blackPercent >= 25 && `${blackPercent.toFixed(2)}%`}
+                    {blackPercent >= 25 && `${Math.round(blackPercent)}%`}
                 </div>
             )}
         </div>

@@ -1,32 +1,26 @@
-@use "sass:color";
-@use "@/styles/utils" as *;
-@use "@/styles/variables" as v;
-
 .saved-lines {
-    width: calc(v.$square-size * 1.75);
-    background: v.$palette-7;
-    margin-left: calc(v.$square-size * 0.2);
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    border-radius: calc(v.$square-size * 0.125);
-    overflow: hidden;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--line);
 }
 
 .saved-lines-header {
-    text-align: center;
-    border-bottom: 1px solid v.$palette-6;
-    padding: calc(v.$square-size * 0.0625) 0;
-    user-select: none;
-    font-size: calc(v.$square-size * 0.16);
+    margin-right: 0.25rem;
+    color: var(--text-secondary);
 }
 
 .saved-line-move {
-    @extend %move;
+    min-height: calc(var(--control-height) - 4px);
+    padding: 0 0.5rem;
+    border-radius: 4px;
+    color: var(--prep);
+    font-family: var(--font-notation);
 
-    border-right: none;
-
-    &:last-child {
-        border-bottom: none;
+    &:hover {
+        background: var(--surface-hover);
     }
 }

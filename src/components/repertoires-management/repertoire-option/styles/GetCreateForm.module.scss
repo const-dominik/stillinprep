@@ -1,52 +1,21 @@
-@use "@/styles/variables" as v;
-
-.container-form {
+.form {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px;
-    border-top-left-radius: 5px;
-    border-top-right-radius: 5px;
-    border-bottom: 1px solid v.$palette-5;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 2.5rem;
 }
 
-.container-form svg:hover {
-    cursor: pointer;
+.label {
+    font-size: 1rem;
+    font-weight: 600;
 }
 
-.input,
-.repertoire-edit-input {
-    border: none;
-    outline: none;
-    background: transparent;
-    color: v.$palette-3;
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
 }
 
-.input {
-    flex: 1;
-    font-size: 14px;
-}
-
-.plus {
-    font-size: 20px;
-    font-weight: bold;
-    cursor: pointer;
-    user-select: none;
-    color: v.$palette-3;
-    transition: color 0.2s ease;
-
-    &:hover {
-        color: v.$palette-5;
-    }
-}
-
-.for-black {
-    color: black;
-}
-
-.error {
-    color: v.$error-red;
-    border-bottom: 1px solid v.$palette-5;
-    text-align: center;
-    padding: 0.2rem;
+.name {
+    flex: 1 1 220px;
 }

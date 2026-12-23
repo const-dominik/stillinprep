@@ -13,6 +13,7 @@ type SquareRendererProps = {
     onSquareClick: (x: number, y: number) => void;
     onPromotion: (p: Pieces) => void;
     isCheck: boolean;
+    flipped: boolean;
 };
 
 export const SquareRenderer = ({
@@ -24,6 +25,7 @@ export const SquareRenderer = ({
     onSquareClick,
     onPromotion,
     isCheck,
+    flipped,
 }: SquareRendererProps) => {
     const key = `${x}${y}`;
     const board = currentNode.board;
@@ -54,10 +56,16 @@ export const SquareRenderer = ({
                 promotionData={[true, isPromo]}
                 onMouseDown={() => isPromo && onPromotion(promoPiece)}
                 currentPlayer={currentPlayer}
+                flipped={flipped}
             />
         );
     }
 
+    const isLastMove =
+        currentNode.parent !== currentNode &&
+        [currentNode.from, currentNode.to].some(
+            ([fromY, fromX]) => fromY === y && fromX === x
+        );
     const selected = selectedPieceData.position;
     const isSelected = selected?.[0] === y && selected?.[1] === x;
     const isLegal = includesMove(selectedPieceData.legalMoves, [y, x]);
@@ -79,6 +87,8 @@ export const SquareRenderer = ({
             promotionData={[false, false]}
             onMouseDown={() => onSquareClick(x, y)}
             currentPlayer={currentPlayer}
+            flipped={flipped}
+            isLastMove={isLastMove}
         />
     );
 };

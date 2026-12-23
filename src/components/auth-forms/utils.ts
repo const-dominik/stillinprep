@@ -20,5 +20,5 @@ export const getErrorMessage = (code: string) => {
     if (code === "400") return "Both password and identifier must be passed.";
     if (code === "OAuthAccountNotLinked")
         return "This account was registered with different method.";
-    return "Sorry. Something went wrong.";
+    return "Couldn't log you in. Wait a minute, then try again.";
 };

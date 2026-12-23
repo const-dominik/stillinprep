@@ -7,8 +7,8 @@ import { DbGlobalRepertoire, DbRepertoires } from "@/lib/types/backend-types";
 import { SpacedPuzzleData } from "@/lib/types/types";
 import Chessboard from "../repertoire/chessboard/Chessboard";
 import MoveHistory from "../repertoire/history/MoveHistory";
+import AppHeader from "../ui/AppHeader";
 import { MovesTreeNode } from "../utils/MovesTree";
-import { Back } from "../utils/Utils";
 import { createRepertoire, usePuzzleManager } from "./logic";
 import PuzzleInfo from "./PuzzleInfo";
 import PuzzleModeChoice from "./PuzzleModeChoice";
@@ -63,40 +63,45 @@ const PuzzlePage = ({
                 }
             >
                 <PositionProvider puzzle={puzzle}>
-                    <div>
-                        <Back url="/mode" />
-
-                        <div className={styles.container}>
-                            <MoveHistory mode="puzzle" />
+                    <AppHeader section="puzzles" title="Puzzles" />
+                    <main className={styles.container}>
+                        <div className={styles.stage}>
                             <Chessboard
                                 mode="puzzle"
                                 puzzleTree={puzzle}
                                 feedbackFunction={handleFeedback}
                                 feedback={feedback}
                             />
-                            <div className={styles["right-sidebar"]}>
-                                <PuzzleModeChoice
-                                    mode={mode}
-                                    setMode={setMode}
-                                    repertoires={repertoires}
-                                    repertoire={repertoire}
-                                    setRepertoire={setRepertoire}
-                                    spacedPuzzlesAmount={spacedPuzzlesRemaining}
-                                />
-                                <PuzzleInfo
-                                    puzzle={puzzle}
-                                    feedback={feedback}
-                                    autoSkip={autoSkip}
-                                    setAutoSkip={setAutoSkip}
-                                    nextPuzzle={nextPuzzle}
-                                    retry={retry}
-                                    waiting={loading}
-                                    puzzlesNotLoaded={puzzlesNotLoaded}
-                                    repertoireLoading={loading}
-                                />
-                            </div>
                         </div>
-                    </div>
+                        <div className={styles["right-sidebar"]}>
+                            <PuzzleInfo
+                                puzzle={currentPuzzle}
+                                feedback={feedback}
+                                autoSkip={autoSkip}
+                                setAutoSkip={setAutoSkip}
+                                nextPuzzle={nextPuzzle}
+                                retry={retry}
+                                waiting={loading || puzzlesNotLoaded}
+                                needsRepertoire={
+                                    mode === "repertoire" && !repertoire
+                                }
+                                hasLines={
+                                    paths.white.length + paths.black.length > 0
+                                }
+                            />
+                            <PuzzleModeChoice
+                                mode={mode}
+                                setMode={setMode}
+                                repertoires={repertoires}
+                                repertoire={repertoire}
+                                setRepertoire={setRepertoire}
+                                spacedPuzzlesAmount={spacedPuzzlesRemaining}
+                            />
+                        </div>
+                        <div className={styles["left-sidebar"]}>
+                            <MoveHistory mode="puzzle" />
+                        </div>
+                    </main>
                 </PositionProvider>
             </RepertoireProvider>
         </ConfirmProvider>

@@ -1,64 +1,37 @@
-@use "@/styles/utils" as *;
-@use "@/styles/variables" as v;
-
 .stockfish-lines {
-    @extend %centered-flex;
-
-    flex-direction: column;
-    background: v.$palette-7;
-    margin-right: calc(v.$square-size * 0.15);
-    width: calc(v.$square-size * 3);
-    border-radius: calc(v.$square-size * 0.125);
-}
-
-.stockfish-title {
-    text-align: center;
-    font-size: calc(v.$square-size * 0.24);
-    color: v.$palette-1;
-    padding: calc(v.$square-size * 0.1);
-    border-bottom: calc(v.$square-size * 0.04) solid v.$palette-6;
-    width: 100%;
+    flex: none;
 }
 
 .stockfish-lines-list {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: calc(v.$square-size * 1.5);
-    border-bottom: calc(v.$square-size * 0.04) solid v.$palette-6;
+    // three rows, so the panel below doesn't jump while the engine thinks
+    min-height: calc(3 * var(--control-height) + 0.375rem);
+    padding-bottom: 0.375rem;
 }
 
 .stockfish-line {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: calc(v.$square-size * 0.1);
     width: 100%;
-    height: calc(v.$square-size * 0.5);
-    border-bottom: calc(v.$square-size * 0.02) solid v.$palette-6;
-    cursor: pointer;
-
-    &:last-of-type {
-        border-bottom: none;
-    }
+    min-height: var(--control-height);
+    padding: 0 0.75rem;
 
     &:hover {
-        background: v.$palette-6;
+        background: var(--surface-hover);
+    }
+
+    &:focus-visible {
+        outline-offset: -2px;
     }
 }
 
 .stockfish-score {
-    font-weight: bold;
-    color: v.$palette-4;
-    font-size: calc(v.$square-size * 0.18);
-    width: calc(v.$square-size * 0.8);
+    color: var(--text-secondary);
+    font-family: var(--font-notation);
+    font-variant-numeric: tabular-nums;
 }
 
-.stockfish-move {
-    font-family: monospace;
-    color: v.$palette-3;
-    font-size: calc(v.$square-size * 0.2);
-    text-align: center;
+.calculating {
+    padding: 0.375rem 0.75rem;
+    color: var(--text-secondary);
 }

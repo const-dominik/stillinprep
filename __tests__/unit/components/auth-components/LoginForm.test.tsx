@@ -28,23 +28,25 @@ describe("LoginForm", () => {
 
     it("renders login form", () => {
         render(<LoginForm />);
-        expect(screen.getByText("LOGIN")).toBeInTheDocument();
-        expect(screen.getByLabelText("Nickname/Email")).toBeInTheDocument();
+        expect(
+            screen.getByRole("button", { name: "Log in" })
+        ).toBeInTheDocument();
+        expect(screen.getByLabelText("Nickname or email")).toBeInTheDocument();
         expect(screen.getByLabelText("Password")).toBeInTheDocument();
         expect(screen.getByText("Continue with Google")).toBeInTheDocument();
-        expect(screen.getByText("Continue with Github")).toBeInTheDocument();
+        expect(screen.getByText("Continue with GitHub")).toBeInTheDocument();
     });
 
     it("shows validation errors on empty submit", async () => {
         render(<LoginForm />);
-        fireEvent.click(screen.getByText("LOGIN"));
+        fireEvent.click(screen.getByRole("button", { name: "Log in" }));
 
         await waitFor(() => {
             expect(
                 screen.getByText("Nickname or email is required.")
             ).toBeInTheDocument();
             expect(
-                screen.getByText("Password is required!")
+                screen.getByText("Password is required.")
             ).toBeInTheDocument();
         });
     });
@@ -58,13 +60,13 @@ describe("LoginForm", () => {
 
         render(<LoginForm />);
 
-        fireEvent.change(screen.getByLabelText("Nickname/Email"), {
+        fireEvent.change(screen.getByLabelText("Nickname or email"), {
             target: { value: "user@example.com" },
         });
         fireEvent.change(screen.getByLabelText("Password"), {
             target: { value: "password123" },
         });
-        fireEvent.click(screen.getByText("LOGIN"));
+        fireEvent.click(screen.getByRole("button", { name: "Log in" }));
 
         await waitFor(() => {
             expect(
@@ -80,13 +82,13 @@ describe("LoginForm", () => {
         });
 
         render(<LoginForm />);
-        fireEvent.change(screen.getByLabelText("Nickname/Email"), {
+        fireEvent.change(screen.getByLabelText("Nickname or email"), {
             target: { value: "user@example.com" },
         });
         fireEvent.change(screen.getByLabelText("Password"), {
             target: { value: "password123" },
         });
-        fireEvent.click(screen.getByText("LOGIN"));
+        fireEvent.click(screen.getByRole("button", { name: "Log in" }));
 
         await waitFor(() => {
             expect(replace).toHaveBeenCalledWith("/repertoire");

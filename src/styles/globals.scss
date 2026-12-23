@@ -1,11 +1,44 @@
-@use "@/styles/variables" as v;
+:root {
+    color-scheme: dark;
 
-body {
-    color: v.$palette-0;
-    background: v.$palette-8;
-    font-family: Arial, Helvetica, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    // surfaces
+    --bg: #0b0c0c;
+    --surface: #121414;
+    --surface-hover: #1a1d1c;
+    --line: #242827;
+    --line-strong: #39403e;
+
+    // text
+    --text: #ecefee;
+    --text-secondary: #a3aba8;
+    --text-muted: #828b88;
+
+    // meaning
+    --prep: #6bc2b2; // this move is in your repertoire
+    --prep-bg: rgb(107 194 178 / 14%);
+    --gap: #e3ae55; // a common reply you have no answer for
+    --danger: #f08a84;
+
+    // board
+    --square-light: #dce4e1;
+    --square-dark: #6f8f88;
+    --square-ink: #0d1f1b;
+    --square-active: #2f7f71;
+    --square-last: rgb(227 174 85 / 45%);
+
+    // type and shape
+    --font-ui: var(--font-geist-sans), system-ui, sans-serif;
+    --font-notation: var(--font-geist-mono), ui-monospace, monospace;
+    --radius: 6px;
+    --header-height: 48px;
+    --control-height: 32px;
+
+    // one board square; pages that show a board override it
+    --sq: 48px;
+
+    @media (pointer: coarse) {
+        --control-height: 44px;
+    }
 }
 
 * {
@@ -14,20 +47,50 @@ body {
     margin: 0;
 }
 
-// expose variables to css
-:root {
-    --palette-0: #f8f9fa;
-    --palette-1: #e9ecef;
-    --palette-2: #dee2e6;
-    --palette-3: #ced4da;
-    --palette-4: #adb5bd;
-    --palette-5: #6c757d;
-    --palette-6: #495057;
-    --palette-7: #343a40;
-    --palette-8: #212529;
-    --secondary-dark: #305e55;
-    --secondary-light: #4a9184;
-    --secondary-lighter: #5fafa1;
-    --error-red: rgb(219 104 104);
-    --score-units: 4;
+body {
+    color: var(--text);
+    background: var(--bg);
+    font-family: var(--font-ui);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    accent-color: var(--prep);
+    scrollbar-color: var(--line-strong) transparent;
+}
+
+a {
+    color: inherit;
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    background: none;
+    border: 0;
+    cursor: pointer;
+
+    &:disabled {
+        cursor: not-allowed;
+    }
+}
+
+ul,
+ol {
+    list-style: none;
+}
+
+:focus-visible {
+    outline: 2px solid var(--prep);
+    outline-offset: 2px;
+}
+
+::selection {
+    background: var(--square-active);
+    color: var(--text);
 }

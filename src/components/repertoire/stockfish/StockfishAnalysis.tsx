@@ -1,10 +1,12 @@
 "use client";
 
+import ui from "@/components/ui/ui.module.scss";
 import { updateRepertoireField } from "@/lib/actions/repertoire";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
 import { useStockfishContext } from "@/lib/context/stockfish/StockfishContext";
 import useChange from "@/lib/hooks/useChange";
+import { isInPrep, PrepMove } from "../InPrep";
 import { setLineOnClick } from "../repertoire-utils";
 import DepthControl from "./DepthControl";
 import { parseStockfishResponse, parseStockfishScore } from "./logic";
@@ -27,43 +29,53 @@ const StockfishAnalysis = () => {
     );
 
     return (
-        <div className={styles["stockfish-lines"]}>
-            <div className={styles["stockfish-title"]}>Best moves</div>
-
-            <div className={styles["stockfish-lines-list"]}>
-                {currentStockfishLines.map((analysisNode, index) => (
-                    <div
-                        className={styles["stockfish-line"]}
-                        onClick={() =>
-                            setLineOnClick(
-                                setCurrentNode,
-                                setLastNode,
-                                currentNode,
-                                parseStockfishResponse(
-                                    analysisNode.line.pv![0],
-                                    currentNode.board
-                                ),
-                                repertoireId
-                            )
-                        }
-                        key={index}
-                    >
-                        <div className={styles["stockfish-score"]}>
-                            {parseStockfishScore(analysisNode.line.score!)}
-                        </div>
-                        <div className={styles["stockfish-move"]}>
-                            {parseStockfishResponse(
-                                analysisNode.line.pv![0],
-                                currentNode.board
-                            )}
-                        </div>
-                    </div>
-                ))}
-                {!currentStockfishLines.length && <div>Calculating...</div>}
+        <section className={`${ui.panel} ${styles["stockfish-lines"]}`}>
+            <div className={ui["panel-header"]}>
+                <h2 className={ui["panel-title"]}>Best moves</h2>
+                <DepthControl setDepth={setDepth} depth={depth} />
             </div>
 
-            <DepthControl setDepth={setDepth} depth={depth} />
-        </div>
+            <ol className={styles["stockfish-lines-list"]}>
+                {currentStockfishLines.map((analysisNode, index) => {
+                    const san = parseStockfishResponse(
+                        analysisNode.line.pv![0],
+                        currentNode.board
+                    );
+                    return (
+                        <li key={index}>
+                            <button
+                                type="button"
+                                className={styles["stockfish-line"]}
+                                onClick={() =>
+                                    setLineOnClick(
+                                        setCurrentNode,
+                                        setLastNode,
+                                        currentNode,
+                                        san,
+                                        repertoireId
+                                    )
+                                }
+                            >
+                                <span data-testid="stockfish-move">
+                                    <PrepMove
+                                        san={san}
+                                        inPrep={isInPrep(currentNode, san)}
+                                    />
+                                </span>
+                                <span className={styles["stockfish-score"]}>
+                                    {parseStockfishScore(
+                                        analysisNode.line.score!
+                                    )}
+                                </span>
+                            </button>
+                        </li>
+                    );
+                })}
+                {!currentStockfishLines.length && (
+                    <li className={styles.calculating}>Calculating...</li>
+                )}
+            </ol>
+        </section>
     );
 };
 

@@ -236,6 +236,7 @@ export const useChessboard = (
             onSquareClick: handleSquareClick,
             onPromotion: handlePromotion,
             isCheck,
+            flipped: color === "black",
         });
 
     return {

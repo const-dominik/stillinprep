@@ -1,15 +1,9 @@
 import { DbRepertoires } from "@/lib/types/backend-types";
 import { MyOption, PuzzleMode } from "@/lib/types/types";
 import { Dispatch, SetStateAction } from "react";
+import ui from "../ui/ui.module.scss";
 import { SelectRepertoire } from "../utils/Utils";
 import styles from "./styles/PuzzleModeChoice.module.scss";
-
-const getClasses = (mode: PuzzleMode, element: PuzzleMode) => {
-    const classes = [styles.option];
-    if (element === "repertoire") classes.push(styles["flex"]);
-    if (mode === element) classes.push(styles["selected-option"]);
-    return classes.join(" ");
-};
 
 const PuzzleModeChoice = ({
     mode,
@@ -26,42 +20,45 @@ const PuzzleModeChoice = ({
     setRepertoire: Dispatch<SetStateAction<MyOption | null>>;
     spacedPuzzlesAmount: number;
 }) => {
+    const options: { value: PuzzleMode; label: string }[] = [
+        { value: "global", label: "All repertoires, random order" },
+        { value: "repertoire", label: "One repertoire" },
+        { value: "spaced", label: "Spaced repetition" },
+    ];
+
     return (
-        <div className={styles.container}>
-            <div className={styles.header}>PUZZLE MODE</div>
-            <div className={styles.options}>
-                <div
-                    className={getClasses(mode, "global")}
-                    onClick={() => setMode("global")}
-                >
-                    random
-                </div>
-                <div
-                    className={getClasses(mode, "repertoire")}
-                    onClick={() => setMode("repertoire")}
-                >
-                    repertoire
-                    {mode === "repertoire" && (
-                        <SelectRepertoire
-                            instanceId="select-puzzle-repertoire"
-                            repertoires={repertoires}
-                            setRepertoire={setRepertoire}
-                            chosenRepertoire={repertoire}
-                            isSearchable={true}
-                        />
+        <fieldset className={`${ui.panel} ${styles.container}`}>
+            <legend className={styles.header}>Practice from</legend>
+            {options.map(({ value, label }) => (
+                <label key={value} className={styles.option}>
+                    <input
+                        type="radio"
+                        name="puzzle-mode"
+                        value={value}
+                        checked={mode === value}
+                        disabled={
+                            value === "spaced" && spacedPuzzlesAmount === 0
+                        }
+                        onChange={() => setMode(value)}
+                    />
+                    <span>{label}</span>
+                    {value === "spaced" && (
+                        <span className={styles["spaced-amount"]}>
+                            {spacedPuzzlesAmount} due
+                        </span>
                     )}
+                </label>
+            ))}
+            {mode === "repertoire" && (
+                <div className={styles.choice}>
+                    <SelectRepertoire
+                        repertoires={repertoires}
+                        setRepertoire={setRepertoire}
+                        chosenRepertoire={repertoire}
+                    />
                 </div>
-                <div
-                    className={getClasses(mode, "spaced")}
-                    onClick={() => spacedPuzzlesAmount > 0 && setMode("spaced")}
-                >
-                    spaced repetition
-                    <div className={styles["spaced-amount"]}>
-                        {spacedPuzzlesAmount}
-                    </div>
-                </div>
-            </div>
-        </div>
+            )}
+        </fieldset>
     );
 };
 

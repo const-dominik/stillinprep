@@ -1,8 +1,9 @@
+import ui from "@/components/ui/ui.module.scss";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useDebouncedRequest } from "@/lib/hooks/useDebouncedRequest";
 import { DbType, MovePopualritySettings } from "@/lib/types/types";
 import { Dispatch, SetStateAction, useCallback, useState } from "react";
-import { CiSettings } from "react-icons/ci";
+import { LuSettings2 } from "react-icons/lu";
 import LichessDbSettings from "./LichessDbSettings";
 import { getPopularMoves } from "./logic";
 import MoveItem from "./MoveItem";
@@ -32,84 +33,101 @@ const MovePopularity = ({
         retry,
     } = useDebouncedRequest(loadMoves, 200);
 
-    const activeOptionClasses = [
-        styles["db-option"],
-        styles["active-db-option"],
-    ].join(" ");
-
-    const getDbOptionClass = (isActive: boolean) =>
-        isActive ? activeOptionClasses : styles["db-option"];
-
     const isPlayersDb = db === "players";
+    const showSettings = isPlayersDb && toggleSettings;
+    const totalGames = popularMoves
+        ? popularMoves.black + popularMoves.draws + popularMoves.white
+        : 0;
 
     return (
-        <div className={styles["move-popularity"]}>
-            <div className={styles["popular-moves-title"]}>Popular moves</div>
-            <div className={styles["opening-name"]}>
-                {popularMoves?.opening && popularMoves.opening.name}
+        <section className={`${ui.panel} ${styles["move-popularity"]}`}>
+            <div className={ui["panel-header"]}>
+                <h2 className={ui["panel-title"]}>Popular moves</h2>
+                {isPlayersDb && (
+                    <button
+                        type="button"
+                        className={ui["icon-button"]}
+                        aria-label="Filter by rating and time control"
+                        aria-expanded={toggleSettings}
+                        title="Filter by rating and time control"
+                        data-testid="ci-settings-icon"
+                        onClick={() => setToggleSettings((p) => !p)}
+                    >
+                        <LuSettings2 aria-hidden="true" />
+                    </button>
+                )}
             </div>
             <div className={styles["db-options"]}>
                 <div
-                    className={getDbOptionClass(isPlayersDb)}
-                    onClick={() => setDb("players")}
+                    className={ui.segments}
+                    role="group"
+                    aria-label="Whose games to count"
                 >
-                    <div className={styles["db-option"]}>Players</div>
-                    {isPlayersDb && (
-                        <CiSettings
-                            className={styles["toggle-settings"]}
-                            data-testid="ci-settings-icon"
-                            onClick={() => setToggleSettings((p) => !p)}
-                        />
-                    )}
-                </div>
-                <div
-                    className={getDbOptionClass(!isPlayersDb)}
-                    onClick={() => setDb("masters")}
-                >
-                    <div className={styles["db-option"]}>Masters</div>
+                    <button
+                        type="button"
+                        className={ui.segment}
+                        aria-pressed={isPlayersDb}
+                        onClick={() => setDb("players")}
+                    >
+                        Players
+                    </button>
+                    <button
+                        type="button"
+                        className={ui.segment}
+                        aria-pressed={!isPlayersDb}
+                        onClick={() => setDb("masters")}
+                    >
+                        Masters
+                    </button>
                 </div>
             </div>
-            {db === "players" && toggleSettings && (
+            {showSettings && (
                 <LichessDbSettings
                     settings={settings}
                     setSettings={setSettings}
                 />
             )}
-            {status === "error" && (!toggleSettings || db === "masters") && (
-                <div className={styles["no-move-info"]} role="alert">
-                    Couldn&apos;t load moves from Lichess.{" "}
-                    <button type="button" onClick={retry}>
-                        Try again
-                    </button>
-                </div>
-            )}
-            {popularMoves && (!toggleSettings || db === "masters") && (
+            {!showSettings && (
                 <div className={styles["popular-moves-container"]}>
-                    <div>
-                        {popularMoves.moves.map((move) => {
-                            const totalGames =
-                                popularMoves.black +
-                                popularMoves.draws +
-                                popularMoves.white;
-
-                            return (
+                    {popularMoves?.opening && (
+                        <p className={styles["opening-name"]}>
+                            {popularMoves.opening.name}
+                        </p>
+                    )}
+                    {popularMoves && (
+                        <ul>
+                            {popularMoves.moves.map((move) => (
                                 <MoveItem
                                     move={move}
                                     totalGames={totalGames}
                                     key={move.san}
                                 />
-                            );
-                        })}
-                        {popularMoves.moves.length === 0 && (
-                            <div className={styles["no-move-info"]}>
-                                No results for this position. You might be
-                                making history!
-                            </div>
-                        )}
-                    </div>
+                            ))}
+                        </ul>
+                    )}
+                    {popularMoves?.moves.length === 0 && (
+                        <p className={ui.note}>
+                            No games reached this position with these filters.
+                        </p>
+                    )}
+                    {status === "loading" && (
+                        <p className={ui.note}>Loading games...</p>
+                    )}
+                    {status === "error" && (
+                        <div className={ui.note} role="alert">
+                            <p>Couldn&apos;t load games from Lichess.</p>
+                            <button
+                                type="button"
+                                className={`${ui.button} ${styles.retry}`}
+                                onClick={retry}
+                            >
+                                Try again
+                            </button>
+                        </div>
+                    )}
                 </div>
             )}
-        </div>
+        </section>
     );
 };
 

@@ -37,10 +37,7 @@ describe("Stockfish component", () => {
 
         expect(screen.getByText("Best moves")).toBeInTheDocument();
         expect(screen.getByText("Calculating...")).toBeInTheDocument();
-        expect(screen.getByText("Depth:")).toBeInTheDocument();
-        expect(
-            screen.getByText("Depth affects engine performance!")
-        ).toBeInTheDocument();
+        expect(screen.getByText("Depth")).toBeInTheDocument();
     });
 
     it("displays stockfish analysis lines when available", () => {

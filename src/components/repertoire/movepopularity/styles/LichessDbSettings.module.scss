@@ -1,58 +1,46 @@
-@use "@/styles/utils" as *;
-@use "@/styles/variables" as v;
-
 .popularity-settings {
-    width: 100%;
+    padding: 0 0.75rem 0.75rem;
+    overflow-y: auto;
+}
+
+.settings-line {
+    min-width: 0;
+    margin-bottom: 0.75rem;
+    border: 0;
 }
 
 .settings-line-header {
-    text-align: center;
-    font-size: calc(v.$square-size * 0.16);
-    padding: calc(v.$square-size * 0.06) 0 calc(v.$square-size * 0.02);
+    margin-bottom: 0.375rem;
+    color: var(--text-secondary);
 }
 
 .popularity-settings-options {
     display: flex;
-    justify-content: space-around;
     flex-wrap: wrap;
-    padding: calc(v.$square-size * 0.04) calc(v.$square-size * 0.06);
+    gap: 0.375rem;
 }
 
-.svg-container {
-    @extend %centered-flex;
+.time-control,
+.rating-container {
+    min-height: calc(var(--control-height) - 4px);
+    padding: 0 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
 
-    padding: calc(v.$square-size * 0.04);
-    border: 1px solid v.$palette-6;
-    cursor: pointer;
-
-    svg {
-        font-size: calc(v.$square-size * 0.3);
+    &:hover {
+        border-color: var(--line-strong);
+        color: var(--text);
     }
 }
 
-.rating-container {
-    @extend %centered-flex;
-
-    padding: calc(v.$square-size * 0.04);
-    border: 1px solid v.$palette-6;
-    cursor: pointer;
-    width: 20%;
-    text-align: center;
-    margin: calc(v.$square-size * 0.02);
-}
-
-.rating-option {
-    font-size: calc(v.$square-size * 0.16);
-}
-
 .time-control-active {
-    background-color: v.$palette-6;
+    border-color: var(--text-muted);
+    background: var(--line);
+    color: var(--text);
 }
 
 .info {
-    font-size: calc(v.$square-size * 0.16);
-    color: v.$palette-4;
-    text-align: center;
-    margin: calc(v.$square-size * 0.04) 0;
-    padding: calc(v.$square-size * 0.04);
+    color: var(--text-secondary);
 }

@@ -1,3 +1,4 @@
+import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
 import { useStockfishContext } from "@/lib/context/stockfish/StockfishContext";
 import { StockfishEval } from "@/lib/types/types";
 import { useState } from "react";
@@ -11,6 +12,7 @@ const getWhiteHeight = (score: StockfishEval) => {
 };
 
 const ScoreMeter = () => {
+    const { color } = useRepertoire();
     const { multiPV } = useStockfishContext();
 
     const score = multiPV[0]?.line.score;
@@ -22,7 +24,18 @@ const ScoreMeter = () => {
     if (nextHeight !== whiteHeight) setWhiteHeight(nextHeight);
 
     return (
-        <div className={styles.scoremeter} title={parsedScore}>
+        <div
+            className={
+                color === "black"
+                    ? `${styles.scoremeter} ${styles.flipped}`
+                    : styles.scoremeter
+            }
+            role="img"
+            aria-label={
+                parsedScore ? `Evaluation ${parsedScore}` : "No evaluation yet"
+            }
+            title={parsedScore}
+        >
             <div
                 className={styles.whitescore}
                 data-testid="whitescore"

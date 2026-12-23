@@ -3,7 +3,7 @@
 import { ConfirmProvider } from "@/lib/context/confirm/ConfirmContext";
 import { DbRepertoires } from "@/lib/types/backend-types";
 import { SessionUser } from "@/lib/types/types";
-import { Back, GoToPuzzle } from "../utils/Utils";
+import AppHeader from "../ui/AppHeader";
 import OwnedList from "./lists/OwnedList";
 import PublicList from "./lists/PublicList";
 import SharedList from "./lists/SharedList";
@@ -18,23 +18,19 @@ const RepertoireList = ({
 }) => {
     return (
         <ConfirmProvider>
-            <div>
-                <div className={styles["nav"]}>
-                    <Back url="/mode" />
-                    <GoToPuzzle />
-                </div>
-                <div className={styles["window-container"]}>
-                    <PublicList
-                        publicRepertoires={allRepertoires["public"]}
-                        user={user}
-                    />
+            <AppHeader section="repertoires" />
+            <main className={styles.layout}>
+                <div>
                     <OwnedList
                         ownedRepertoires={allRepertoires["owned"]}
                         user={user}
                     />
-                    <SharedList sharedRepertoires={allRepertoires["shared"]} />
                 </div>
-            </div>
+                <div className={styles.others}>
+                    <SharedList sharedRepertoires={allRepertoires["shared"]} />
+                    <PublicList publicRepertoires={allRepertoires["public"]} />
+                </div>
+            </main>
         </ConfirmProvider>
     );
 };

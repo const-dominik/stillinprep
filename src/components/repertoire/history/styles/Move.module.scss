@@ -1,30 +1,72 @@
-@use "sass:color";
-@use "@/styles/utils" as *;
-@use "@/styles/variables" as v;
-
 .move {
-    @extend %move;
+    flex: 1;
+    min-height: var(--control-height);
+    padding: 0 0.625rem;
+    border-radius: 4px;
+    font-family: var(--font-notation);
+    text-align: left;
 
-    &:nth-child(3) {
-        border-right: none;
+    &:hover {
+        background: var(--surface-hover);
+    }
+
+    &:focus-visible {
+        outline-offset: -2px;
     }
 }
 
-.cross {
-    color: rgb(212 78 78);
-    position: absolute;
-    left: calc(v.$square-size * 0.125);
-}
-
-.current-move {
-    background: color.adjust(v.$palette-7, $lightness: -10%);
-}
-
-.analysis-node {
-    background: v.$secondary-dark;
-}
-
+// the move the gaps are checked from
+.analysis-node,
 .current-analysis {
-    background: v.$secondary-light;
-    color: v.$palette-2;
+    text-decoration: underline dotted var(--gap);
+    text-underline-offset: 4px;
+}
+
+.current-move,
+.current-analysis {
+    &,
+    &:hover {
+        background: var(--prep-bg);
+        color: var(--prep);
+    }
+}
+
+.delete-move {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 100%;
+    border-radius: 4px;
+    color: var(--text-secondary);
+
+    &:hover {
+        color: var(--danger);
+    }
+}
+
+.cell {
+    position: relative;
+    display: flex;
+    min-width: 0;
+
+    @media (hover: hover) {
+        &:not(:hover, :focus-within) .delete-move {
+            opacity: 0;
+        }
+    }
+
+    // no hover on touch: offered on the current move, which a tap selects
+    @media (hover: none) {
+        .delete-move {
+            width: 44px;
+        }
+
+        &:not(:has([aria-current])) .delete-move {
+            display: none;
+        }
+    }
 }

@@ -1,54 +1,85 @@
-import { createContext, ReactNode, useContext, useState } from "react";
+import ui from "@/components/ui/ui.module.scss";
+import { createContext, ReactNode, useContext, useRef, useState } from "react";
 import styles from "./ConfirmContext.module.scss";
 
-type ConfirmContextValue = {
-    confirm: (message: string) => Promise<boolean>;
+type Confirm = (message: string, action: string) => Promise<boolean>;
+
+const ConfirmContext = createContext<{ confirm: Confirm } | null>(null);
+
+type Request = {
+    message: string;
+    action: string;
+    resolve: (answer: boolean) => void;
 };
 
-const ConfirmContext = createContext<ConfirmContextValue | null>(null);
+const ConfirmDialog = ({
+    message,
+    action,
+    onAnswer,
+}: {
+    message: string;
+    action: string;
+    onAnswer: (answer: boolean) => void;
+}) => {
+    const opened = useRef(false);
+
+    return (
+        <dialog
+            ref={(dialog) => {
+                if (!dialog || opened.current) return;
+                opened.current = true;
+                dialog.showModal?.();
+            }}
+            className={styles.modal}
+            aria-labelledby="confirm-message"
+            // Escape closes the dialog and counts as "Cancel"
+            onClose={() => onAnswer(false)}
+        >
+            <p id="confirm-message" className={styles.message}>
+                {message}
+            </p>
+            <div className={styles.actions}>
+                <button
+                    type="button"
+                    className={ui.button}
+                    onClick={() => onAnswer(false)}
+                >
+                    Cancel
+                </button>
+                <button
+                    type="button"
+                    className={`${ui.button} ${ui.danger}`}
+                    onClick={() => onAnswer(true)}
+                >
+                    {action}
+                </button>
+            </div>
+        </dialog>
+    );
+};
 
 export const ConfirmProvider = ({ children }: { children: ReactNode }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const [message, setMessage] = useState("");
-    const [resolveFn, setResolveFn] = useState<(value: boolean) => void>();
+    const [request, setRequest] = useState<Request | null>(null);
 
-    const confirm = (msg: string) => {
-        setMessage(msg);
-        setIsOpen(true);
-
-        return new Promise<boolean>((resolve) => {
-            setResolveFn(() => resolve);
+    const confirm: Confirm = (message, action) =>
+        new Promise<boolean>((resolve) => {
+            setRequest({ message, action, resolve });
         });
-    };
 
-    const handleClose = (answer: boolean) => {
-        setIsOpen(false);
-        if (resolveFn) resolveFn(answer);
+    const handleAnswer = (answer: boolean) => {
+        request?.resolve(answer);
+        setRequest(null);
     };
 
     return (
         <ConfirmContext.Provider value={{ confirm }}>
             {children}
-            {isOpen && (
-                <div className={styles.overlay}>
-                    <div className={styles.modal}>
-                        <p className={styles.message}>{message}</p>
-                        <div className={styles.actions}>
-                            <button
-                                onClick={() => handleClose(false)}
-                                className={styles.option}
-                            >
-                                No
-                            </button>
-                            <button
-                                onClick={() => handleClose(true)}
-                                className={styles.option}
-                            >
-                                Yes
-                            </button>
-                        </div>
-                    </div>
-                </div>
+            {request && (
+                <ConfirmDialog
+                    message={request.message}
+                    action={request.action}
+                    onAnswer={handleAnswer}
+                />
             )}
         </ConfirmContext.Provider>
     );

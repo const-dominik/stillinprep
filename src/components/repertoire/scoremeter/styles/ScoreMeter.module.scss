@@ -1,19 +1,22 @@
-@use "@/styles/variables" as v;
-
 .scoremeter {
-    height: calc(v.$square-size * 8);
-    width: calc(v.$square-size * 0.125);
-    min-width: calc(v.$square-size * 0.125);
-    border: 1px solid v.$palette-7;
-    margin-right: 0.75rem;
     display: flex;
+    flex: none;
     flex-direction: column;
-    border-radius: 5px;
+    justify-content: flex-end;
+    width: var(--eval, 10px);
+    height: calc(8 * var(--sq));
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--surface);
     overflow: hidden;
 }
 
+// the bar turns with the board, so your side is always at the bottom
+.flipped {
+    justify-content: flex-start;
+}
+
 .whitescore {
-    height: calc(v.$square-size * var(--score-units));
-    background-color: v.$palette-1;
-    margin-top: auto;
+    height: calc(var(--score-units) / 8 * 100%);
+    background: var(--square-light);
 }

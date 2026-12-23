@@ -16,7 +16,7 @@ import { StockfishProvider } from "@/lib/context/stockfish/StockfishContext";
 import { DbRepertoire } from "@/lib/types/backend-types";
 import { MovePopualritySettings } from "@/lib/types/types";
 import { useState } from "react";
-import { Back, GoToPuzzle } from "../utils/Utils";
+import AppHeader from "../ui/AppHeader";
 import styles from "./Repertoire.module.scss";
 import HolesAnalysis from "./analysis/HolesAnalysis";
 
@@ -37,7 +37,10 @@ const RepertoireWithProviders = ({
             >
                 <PositionProvider>
                     <StockfishProvider>
-                        <Repertoire isPublic={isPublic} />
+                        <Repertoire
+                            name={repertoireData.name}
+                            isPublic={isPublic}
+                        />
                     </StockfishProvider>
                 </PositionProvider>
             </RepertoireProvider>
@@ -45,8 +48,14 @@ const RepertoireWithProviders = ({
     );
 };
 
-const Repertoire = ({ isPublic }: { isPublic?: boolean }) => {
-    const { timeControls, ratings } = useRepertoire();
+const Repertoire = ({
+    name,
+    isPublic,
+}: {
+    name?: string;
+    isPublic?: boolean;
+}) => {
+    const { timeControls, ratings, color } = useRepertoire();
 
     const [settings, setSettings] = useState<MovePopualritySettings>({
         timeControls,
@@ -54,30 +63,40 @@ const Repertoire = ({ isPublic }: { isPublic?: boolean }) => {
     });
 
     return (
-        <div>
-            <div className={styles["nav"]}>
-                <Back url="/repertoire" />
-                <GoToPuzzle />
-            </div>
-            {isPublic}
-            <div className={styles["container"]}>
-                <div className={styles["moves-info"]}>
+        <>
+            <AppHeader
+                section="repertoires"
+                title={
+                    name ||
+                    (color === "white"
+                        ? "White repertoire"
+                        : "Black repertoire")
+                }
+            />
+            {isPublic && (
+                <p className={styles["public-info"]}>
+                    You can only view this repertoire. Try any move you like,
+                    but it won&apos;t be saved.
+                </p>
+            )}
+            <main className={styles.layout}>
+                <div className={styles.stage}>
+                    <ScoreMeter />
+                    <Chessboard />
+                </div>
+                <div className={styles["repertoire-side"]}>
+                    <MoveHistory mode="regular" />
+                    <HolesAnalysis settings={settings} />
+                </div>
+                <div className={styles["research-side"]}>
                     <StockfishAnalysis />
                     <MovePopularity
                         settings={settings}
                         setSettings={setSettings}
                     />
                 </div>
-                <div className={styles["chess-meter"]}>
-                    <ScoreMeter />
-                    <Chessboard isPublic={isPublic} />
-                </div>
-                <div className={styles["right-side"]}>
-                    <HolesAnalysis settings={settings} />
-                    <MoveHistory mode="regular" />
-                </div>
-            </div>
-        </div>
+            </main>
+        </>
     );
 };
 

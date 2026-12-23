@@ -5,7 +5,8 @@ import { useConfirm } from "@/lib/context/confirm/ConfirmContext";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
 import { getTreeLeavesHashes } from "@/lib/utils";
-import { MouseEvent, useState } from "react";
+import { useEffect, useRef } from "react";
+import { LuTrash2 } from "react-icons/lu";
 import styles from "./styles/Move.module.scss";
 
 const Move = ({
@@ -21,12 +22,27 @@ const Move = ({
 }) => {
     const { currentNode, setLastNode, setCurrentNode } = usePosition();
     const { id: repertoireId } = useRepertoire();
-    const [isHovered, setIsHovered] = useState(false);
+    const buttonRef = useRef<HTMLButtonElement>(null);
     const confirm = useConfirm();
+
+    const notation = move.getAlgebraicNotation();
+    const canDelete = !mode || mode === "regular";
 
     const isCurrentNode =
         move.moveId === currentNode.moveId &&
         move.player === currentNode.player;
+
+    // keep the current move visible in a long line, without moving the page
+    useEffect(() => {
+        const button = buttonRef.current;
+        const list = button?.closest("[data-move-list]");
+        if (!isCurrentNode || !button || !list) return;
+
+        const { top, bottom } = button.getBoundingClientRect();
+        const box = list.getBoundingClientRect();
+        if (top < box.top) list.scrollTop -= box.top - top;
+        if (bottom > box.bottom) list.scrollTop += bottom - box.bottom;
+    }, [isCurrentNode]);
 
     const classes = [styles["move"]];
 
@@ -51,11 +67,10 @@ const Move = ({
                 : node.parent.getMoveHash()
         );
 
-    const handleLineCut = async (e: MouseEvent) => {
-        e.stopPropagation();
-
+    const handleLineCut = async () => {
         const isSure = await confirm(
-            `Are you sure? This is irreversible and will cut this line up to ${move.parent.getAlgebraicNotation()}.`
+            `Delete ${notation} and every move after it? You can't undo this.`,
+            "Delete moves"
         );
 
         if (isSure) {
@@ -70,19 +85,31 @@ const Move = ({
     };
 
     return (
-        <div
-            className={classes.join(" ")}
-            key={`${move.moveId}${move.player}`}
-            onClick={() => setCurrentNode(move)}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            title={isAnalysisNode ? "Analysing path from this move" : ""}
-        >
-            {move.getAlgebraicNotation()}
-            {isHovered && (!mode || mode === "regular") && (
-                <div className={styles["cross"]} onClick={handleLineCut}>
-                    X
-                </div>
+        <div className={styles.cell}>
+            <button
+                type="button"
+                ref={buttonRef}
+                className={classes.join(" ")}
+                aria-current={isCurrentNode ? "step" : undefined}
+                onClick={() => setCurrentNode(move)}
+                title={
+                    isAnalysisNode
+                        ? "Gaps are checked from this move"
+                        : undefined
+                }
+            >
+                {notation}
+            </button>
+            {canDelete && (
+                <button
+                    type="button"
+                    className={styles["delete-move"]}
+                    aria-label={`Delete ${notation} and the moves after it`}
+                    title={`Delete ${notation} and the moves after it`}
+                    onClick={handleLineCut}
+                >
+                    <LuTrash2 aria-hidden="true" />
+                </button>
             )}
         </div>
     );

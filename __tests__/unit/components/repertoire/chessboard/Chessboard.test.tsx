@@ -2,7 +2,7 @@ import Chessboard from "@/components/repertoire/chessboard/Chessboard";
 import "@testing-library/jest-dom";
 
 import { MovesTreeNode } from "@/components/utils/MovesTree";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { getSquareSelector } from "../../../../e2e/utils";
 import { TestProviders } from "../../../utils";
@@ -107,5 +107,21 @@ describe("Chessboard", () => {
         await userEvent.click(e7);
 
         expect(e7.className).not.toMatch(/selected/);
+    });
+
+    it("can be played with the keyboard", async () => {
+        const setCurrent = jest.fn();
+        render(
+            <TestProviders mockSetRoot={setCurrent}>
+                <Chessboard />
+            </TestProviders>
+        );
+
+        screen.getByRole("button", { name: "e2 white pawn" }).focus();
+        await userEvent.keyboard("{Enter}");
+        screen.getByRole("button", { name: "Move to e4" }).focus();
+        await userEvent.keyboard("{Enter}");
+
+        expect(setCurrent).toHaveBeenCalled();
     });
 });

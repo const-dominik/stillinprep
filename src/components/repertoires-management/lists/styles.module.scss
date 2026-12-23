@@ -1,50 +1,97 @@
-@use "sass:color";
-@use "@/styles/variables" as v;
-@use "@/styles/utils" as *;
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: var(--control-height);
+    margin-bottom: 0.5rem;
+}
+
+.title {
+    flex: none;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.search {
+    width: 180px;
+    flex: 0 1 auto;
+}
 
 .no-repertoires {
-    color: v.$palette-4;
-    padding: 1rem;
-    text-align: center;
+    padding: 0.5rem 0;
+    color: var(--text-secondary);
 }
 
-.public-repertoire {
-    display: flex;
-}
+.group {
+    margin-top: 1rem;
 
-.list-element {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 0.5rem;
-    text-align: center;
-    width: 100%;
-    background: v.$palette-6;
-    cursor: pointer;
-    color: v.$palette-2;
-
-    &:hover {
-        background: v.$palette-5;
+    h3 {
+        padding-bottom: 0.375rem;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        font-weight: 400;
     }
 }
 
-.list-name {
-    width: 50%;
+.row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    border-top: 1px solid var(--line);
+
+    &:last-child {
+        border-bottom: 1px solid var(--line);
+    }
+
+    &:hover {
+        background: var(--surface);
+    }
 }
 
-.list-owner-50 {
-    width: 50%;
-}
-
-.list-owner-30 {
-    width: 30%;
-}
-
-.list-accessMode {
-    width: 20%;
+// a lit square, so the black king is visible on the dark page
+.piece {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    align-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 3px;
+    background: var(--square-dark);
 }
 
 .link {
-    all: unset;
-    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0;
+    overflow-wrap: anywhere;
+    font-weight: 500;
+    text-decoration: none;
+
+    // the whole row opens the repertoire
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 2px solid var(--prep);
+            outline-offset: -2px;
+        }
+    }
+}
+
+.meta {
+    display: flex;
+    flex: none;
+    gap: 0.75rem;
+    padding-right: 0.5rem;
+    color: var(--text-secondary);
 }

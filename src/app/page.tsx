@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 
 const Home = async () => {
     const session = await auth();
-    const pendingStep = session?.user && getPendingStep(session.user);
-    if (pendingStep) redirect(pendingStep);
+    if (session?.user) {
+        redirect(getPendingStep(session.user) ?? "/repertoire");
+    }
 
     return <LandingPage />;
 };

@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import GetCreateForm from "../repertoire-option/GetCreateForm";
 
-import { WindowElement } from "@/components/utils/Utils";
 import { DbRepertoires } from "@/lib/types/backend-types";
 import ListElement from "./ListElement";
-import styles from "./styles.module.scss";
+import ListSection from "./ListSection";
 
 const SharedList = ({
     sharedRepertoires,
@@ -20,28 +18,27 @@ const SharedList = ({
     );
 
     return (
-        <WindowElement title="Repertoires shared with you">
-            <GetCreateForm
-                search={search}
-                setSearch={setSearch}
-                hasRepertoires={sharedRepertoires.length > 0}
-                noAdd={true}
-            />
-            {!sharedRepertoires.length && (
-                <p className={styles["no-repertoires"]}>
-                    Nobody shared a repertoire with you.
-                </p>
-            )}
-            {filteredRepertoires.map((repertoire) => (
-                <ListElement
-                    name={repertoire.name}
-                    owner={repertoire.owner.nickname}
-                    accessMode={repertoire.accessMode}
-                    id={repertoire.id}
-                    key={repertoire.id}
-                />
-            ))}
-        </WindowElement>
+        <ListSection
+            title="Shared with you"
+            search={search}
+            setSearch={setSearch}
+            hasRepertoires={sharedRepertoires.length > 0}
+            hasResults={filteredRepertoires.length > 0}
+            emptyText="Nobody shared a repertoire with you."
+        >
+            <ul>
+                {filteredRepertoires.map((repertoire) => (
+                    <ListElement
+                        name={repertoire.name}
+                        owner={repertoire.owner.nickname}
+                        color={repertoire.color}
+                        id={repertoire.id}
+                        key={repertoire.id}
+                        accessMode={repertoire.accessMode}
+                    />
+                ))}
+            </ul>
+        </ListSection>
     );
 };
 

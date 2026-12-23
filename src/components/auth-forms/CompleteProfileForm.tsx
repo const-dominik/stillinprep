@@ -1,12 +1,13 @@
 "use client";
 
+import ui from "@/components/ui/ui.module.scss";
 import styles from "@/components/utils/styles/formStyling.module.scss";
 import { completeProfile } from "@/lib/actions/completeProfile";
 import { nicknameRegex } from "@/lib/utils";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
-import { SmallWindowPage, UseFormInput } from "../utils/Utils";
+import { FormStatus, LogOut, SmallPage, UseFormInput } from "../utils/Utils";
 
 type CompleteProfileData = {
     nickname: string;
@@ -39,7 +40,7 @@ const CompleteProfileForm = () => {
             if (!response.success) {
                 setError(response.error!);
             } else {
-                setSuccess("Completed!");
+                setSuccess("Nickname saved.");
                 router.replace("/repertoire");
             }
         },
@@ -47,61 +48,45 @@ const CompleteProfileForm = () => {
     );
 
     const nickInput = register("nickname", {
-        required: "Nickname is required!",
+        required: "Nickname is required.",
         pattern: {
             value: nicknameRegex,
-            message:
-                "Nickname can consist only of numbers, letters and underscores.",
+            message: "Use only letters, numbers and underscores.",
         },
         minLength: {
             value: 3,
-            message: "Nickname has to be at least 3 characters long.",
+            message: "Use at least 3 characters.",
         },
         maxLength: {
             value: 20,
-            message: "Nickname has to be at most 20 characters long.",
+            message: "Use at most 20 characters.",
         },
     });
 
-    useEffect(() => {
-        const listener = (e: KeyboardEvent) => {
-            if (e.key === "Enter") {
-                e.preventDefault();
-
-                handleSubmit(onSubmit)();
-            }
-        };
-
-        document.addEventListener("keydown", listener);
-
-        return () => {
-            document.removeEventListener("keydown", listener);
-        };
-    }, [handleSubmit, onSubmit]);
-
     return (
-        <SmallWindowPage>
-            <div className={styles["window-content"]}>
-                <p className={styles.title}>Complete Profile</p>
-                {error && <p className={styles.error}>{error}</p>}
-                {success && <p className={styles.success}>{success}</p>}
-                {awaiting && <p className={styles.awaiting}>Completing...</p>}
-                <form className={styles.form}>
-                    <UseFormInput
-                        label={"Nickname"}
-                        settings={nickInput}
-                        error={errors[nickInput.name]}
-                    />
-                    <div
-                        className={styles.submit}
-                        onClick={handleSubmit(onSubmit)}
-                    >
-                        COMPLETE
-                    </div>
-                </form>
-                <div></div>
-            </div>
-        </SmallWindowPage>
+        <SmallPage title="Choose a nickname">
+            <FormStatus error={error} success={success} />
+            <form
+                className={styles.form}
+                onSubmit={handleSubmit(onSubmit)}
+                noValidate
+            >
+                <UseFormInput
+                    label="Nickname"
+                    settings={nickInput}
+                    error={errors["nickname"]}
+                    autoComplete="username"
+                />
+                <button
+                    type="submit"
+                    className={`${ui.button} ${ui.primary}`}
+                    disabled={awaiting}
+                >
+                    {awaiting ? "Saving..." : "Save nickname"}
+                </button>
+            </form>
+            <LogOut />
+        </SmallPage>
     );
 };
 

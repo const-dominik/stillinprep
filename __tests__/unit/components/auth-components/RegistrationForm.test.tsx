@@ -16,24 +16,26 @@ describe("Registration: ", () => {
         expect(
             screen.getByLabelText("Password", { exact: true })
         ).toBeInTheDocument();
-        expect(screen.getByLabelText("Confirm Password")).toBeInTheDocument();
-        expect(screen.getByText("REGISTER")).toBeInTheDocument();
+        expect(screen.getByLabelText("Confirm password")).toBeInTheDocument();
+        expect(
+            screen.getByRole("button", { name: "Create account" })
+        ).toBeInTheDocument();
     });
 
     it("shows validation error on empty submission", async () => {
         render(<RegistrationForm />);
-        fireEvent.click(screen.getByText("REGISTER"));
+        fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
         await waitFor(() => {
             expect(
-                screen.getByText("Nickname is required!")
+                screen.getByText("Nickname is required.")
             ).toBeInTheDocument();
-            expect(screen.getByText("Email is required!")).toBeInTheDocument();
+            expect(screen.getByText("Email is required.")).toBeInTheDocument();
             expect(
-                screen.getByText("Password is required!")
+                screen.getByText("Password is required.")
             ).toBeInTheDocument();
             expect(
-                screen.getByText("You need to confirm your password!")
+                screen.getByText("Enter the password again.")
             ).toBeInTheDocument();
         });
     });
@@ -55,11 +57,11 @@ describe("Registration: ", () => {
         fireEvent.change(screen.getByLabelText("Password", { exact: true }), {
             target: { value: "StrongPass123!" },
         });
-        fireEvent.change(screen.getByLabelText("Confirm Password"), {
+        fireEvent.change(screen.getByLabelText("Confirm password"), {
             target: { value: "StrongPass123!" },
         });
 
-        fireEvent.click(screen.getByText("REGISTER"));
+        fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
         await waitFor(() => {
             expect(
@@ -85,11 +87,11 @@ describe("Registration: ", () => {
         fireEvent.change(screen.getByLabelText("Password"), {
             target: { value: "StrongPass123!" },
         });
-        fireEvent.change(screen.getByLabelText("Confirm Password"), {
+        fireEvent.change(screen.getByLabelText("Confirm password"), {
             target: { value: "StrongPass123!" },
         });
 
-        fireEvent.click(screen.getByText("REGISTER"));
+        fireEvent.click(screen.getByRole("button", { name: "Create account" }));
 
         await waitFor(() => {
             expect(
@@ -110,19 +112,19 @@ describe("Registration: ", () => {
         fireEvent.change(screen.getByLabelText("Password", { exact: true }), {
             target: { value: "password" },
         });
-        fireEvent.change(screen.getByLabelText("Confirm Password"), {
+        fireEvent.change(screen.getByLabelText("Confirm password"), {
             target: { value: "different" },
         });
 
         await waitFor(() => {
             expect(
-                screen.getByText(
-                    "Nickname can consist only of numbers, letters and underscores."
-                )
+                screen.getByText("Use only letters, numbers and underscores.")
             ).toBeInTheDocument();
 
             expect(
-                screen.getByText("It has to be an email!")
+                screen.getByText(
+                    "Enter an email address, like name@example.com."
+                )
             ).toBeInTheDocument();
 
             expect(screen.getByText(/one uppercase/i)).toBeInTheDocument();

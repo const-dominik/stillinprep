@@ -6,13 +6,22 @@ import {
     MovePopualritySettings,
     TimeControl,
 } from "@/lib/types/types";
-import { liRatingsAvgs, timeControlToIcon, toggleArrayItem } from "@/lib/utils";
+import { liRatingsAvgs, liTimeControls, toggleArrayItem } from "@/lib/utils";
 import { Dispatch, SetStateAction } from "react";
 import styles from "./styles/LichessDbSettings.module.scss";
 
 type LichessDbSettingsProps = {
     settings: MovePopualritySettings;
     setSettings: Dispatch<SetStateAction<MovePopualritySettings>>;
+};
+
+const timeControlNames: Record<TimeControl, string> = {
+    ultraBullet: "UltraBullet",
+    bullet: "Bullet",
+    blitz: "Blitz",
+    rapid: "Rapid",
+    classical: "Classical",
+    correspondence: "Correspondence",
 };
 
 const isSingleItem = <T,>(item: T, arr: T[]) =>
@@ -62,71 +71,69 @@ const LichessDbSettings = ({
         });
     };
 
+    const getOptionClasses = (base: string, isActive: boolean) =>
+        isActive
+            ? `${styles[base]} ${styles["time-control-active"]}`
+            : styles[base];
+
     return (
         <div className={styles["popularity-settings"]}>
-            <div className={styles["settings-line"]}>
-                <div className={styles["settings-line-header"]}>
-                    Include time controls:
-                </div>
+            <fieldset className={styles["settings-line"]}>
+                <legend className={styles["settings-line-header"]}>
+                    Time controls
+                </legend>
                 <div className={styles["popularity-settings-options"]}>
-                    {Object.entries(timeControlToIcon).map(
-                        ([control, Icon]) => {
-                            const classes = [styles["svg-container"]];
-                            if (
-                                settings.timeControls.includes(
-                                    control as TimeControl
-                                )
-                            ) {
-                                classes.push(styles["time-control-active"]);
-                            }
-
-                            return (
-                                <div
-                                    className={classes.join(" ")}
-                                    key={control}
-                                    onClick={() =>
-                                        handleChangeTimeControls(
-                                            control as TimeControl
-                                        )
-                                    }
-                                >
-                                    <Icon />
-                                </div>
-                            );
-                        }
-                    )}
+                    {liTimeControls.map((control) => {
+                        const isActive =
+                            settings.timeControls.includes(control);
+                        return (
+                            <button
+                                type="button"
+                                className={getOptionClasses(
+                                    "time-control",
+                                    isActive
+                                )}
+                                aria-pressed={isActive}
+                                key={control}
+                                onClick={() =>
+                                    handleChangeTimeControls(control)
+                                }
+                            >
+                                {timeControlNames[control]}
+                            </button>
+                        );
+                    })}
                 </div>
-            </div>
-            <div className={styles["settings-line"]}>
-                <div className={styles["settings-line-header"]}>
-                    Include players with avg. ratings of:
-                </div>
+            </fieldset>
+            <fieldset className={styles["settings-line"]}>
+                <legend className={styles["settings-line-header"]}>
+                    Average rating
+                </legend>
                 <div className={styles["popularity-settings-options"]}>
                     {liRatingsAvgs.map((rating) => {
-                        const classes = [styles["rating-container"]];
-                        if (settings.ratings.includes(rating)) {
-                            classes.push(styles["time-control-active"]);
-                        }
-
+                        const isActive = settings.ratings.includes(rating);
                         return (
-                            <div
-                                className={classes.join(" ")}
+                            <button
+                                type="button"
+                                className={getOptionClasses(
+                                    "rating-container",
+                                    isActive
+                                )}
+                                aria-pressed={isActive}
                                 key={rating}
                                 onClick={() =>
                                     handleChangeRatingsControls(rating)
                                 }
                             >
-                                <span className={styles["rating-option"]}>
-                                    {rating === 2300 ? "2300+" : rating}
-                                </span>
-                            </div>
+                                {rating === 2300 ? "2300+" : rating}
+                            </button>
                         );
                     })}
                 </div>
-                <div className={styles.info}>
-                    These settings also apply to Repertoire analysis.
-                </div>
-            </div>
+            </fieldset>
+            <p className={styles.info}>
+                These filters also apply to the gaps in your prep.
+            </p>
         </div>
     );
 };

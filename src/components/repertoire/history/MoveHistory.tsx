@@ -1,5 +1,6 @@
 "use client";
 
+import ui from "@/components/ui/ui.module.scss";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { getGroupedMoves } from "./logic";
@@ -25,53 +26,44 @@ const MoveHistory = (
         setCurrentNode(node);
     };
 
-    const moveHistoryClasses = [styles["move-history"]];
-
-    if (mode === "puzzle") {
-        moveHistoryClasses.push(styles["long-history"]);
-    }
-
     return (
-        <div className={styles["history-container"]}>
-            <div className={moveHistoryClasses.join(" ")}>
-                <div className={styles["sidebar-scroll-wrapper"]}>
-                    <div className={styles["sidebar"]}>
-                        {groupedMoves.map(
-                            ({ moveNumber, whiteMove, blackMove }) => (
-                                <div
-                                    key={moveNumber}
-                                    className={styles["move-pair"]}
-                                >
-                                    <span className={styles["move-number"]}>
-                                        {moveNumber}
-                                    </span>
-                                    <Move
-                                        move={whiteMove}
-                                        setLine={setLine}
-                                        mode={mode}
-                                        isAnalysisNode={
-                                            whiteMove === analysisNode
-                                        }
-                                    />
-                                    {blackMove && (
-                                        <Move
-                                            move={blackMove}
-                                            setLine={setLine}
-                                            mode={mode}
-                                            isAnalysisNode={
-                                                blackMove === analysisNode
-                                            }
-                                        />
-                                    )}
-                                </div>
-                            )
-                        )}
-                    </div>
-                </div>
+        <section className={`${ui.panel} ${styles["history-container"]}`}>
+            <div className={ui["panel-header"]}>
+                <h2 className={ui["panel-title"]}>Moves</h2>
                 <TreeNavigator />
             </div>
-            {!mode || (mode === "regular" && <SavedLines setLine={setLine} />)}
-        </div>
+            <div className={styles["move-history"]} data-move-list>
+                {groupedMoves.length === 0 && (
+                    <p className={ui.note}>
+                        {mode === "puzzle"
+                            ? "The moves of the puzzle show up here."
+                            : "Play a move on the board to start this line."}
+                    </p>
+                )}
+                {groupedMoves.map(({ moveNumber, whiteMove, blackMove }) => (
+                    <div key={moveNumber} className={styles["move-pair"]}>
+                        <span className={styles["move-number"]}>
+                            {moveNumber}
+                        </span>
+                        <Move
+                            move={whiteMove}
+                            setLine={setLine}
+                            mode={mode}
+                            isAnalysisNode={whiteMove === analysisNode}
+                        />
+                        {blackMove && (
+                            <Move
+                                move={blackMove}
+                                setLine={setLine}
+                                mode={mode}
+                                isAnalysisNode={blackMove === analysisNode}
+                            />
+                        )}
+                    </div>
+                ))}
+            </div>
+            {mode !== "puzzle" && <SavedLines setLine={setLine} />}
+        </section>
     );
 };
 

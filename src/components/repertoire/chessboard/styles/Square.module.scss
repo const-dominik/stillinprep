@@ -1,117 +1,117 @@
-@use "sass:color";
-@use "@/styles/variables" as v;
-
 %base-square {
-    width: 12.5%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
     position: relative;
-}
-
-.piece-wrapper {
-    width: v.$square-size;
-    height: v.$square-size;
     display: flex;
-    justify-content: center; // horizontal centering
-    align-items: center; // vertical centering
+    justify-content: center;
+    align-items: center;
+    width: 12.5%;
+    user-select: none;
+
+    &:focus-visible {
+        outline: 3px solid var(--bg);
+        outline-offset: -3px;
+        box-shadow: inset 0 0 0 5px var(--text);
+        z-index: 1;
+    }
 }
 
-.square,
-.dark,
 .light {
     @extend %base-square;
+
+    --base: var(--square-light);
+
+    background: var(--base);
+}
+
+.dark {
+    @extend %base-square;
+
+    --base: var(--square-dark);
+
+    background: var(--base);
 }
 
 .pointer {
     cursor: pointer;
 }
 
-.selected {
-    background: v.$secondary-dark !important;
+.piece-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: var(--sq);
+    height: var(--sq);
+}
+
+// a finger on your own piece drags it instead of scrolling the page
+.draggable {
+    touch-action: none;
+}
+
+.last-move {
+    background-image: linear-gradient(var(--square-last), var(--square-last));
 }
 
 .overlay {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgb(0 0 0 / 40%);
+    inset: 0;
+    background: rgb(0 0 0 / 50%);
     z-index: 2;
     pointer-events: none;
 }
 
-.light {
-    background: v.$palette-2;
-}
-
-.dark {
-    background: v.$palette-6;
-}
-
-@mixin legal-move($base-color) {
-    background: radial-gradient(v.$secondary-light 10%, $base-color 33%);
-
-    &:hover {
-        background: v.$secondary-light;
-    }
-}
-
-.legal-light-move {
-    @include legal-move(v.$palette-2);
-}
-
+.legal-light-move,
 .legal-dark-move {
-    @include legal-move(v.$palette-6);
-}
-
-@mixin under-attack($base-color) {
-    background: radial-gradient(
-        $base-color 0%,
-        $base-color 79%,
-        v.$secondary-lighter 80%
+    background-image: radial-gradient(
+        circle,
+        var(--square-active) 17%,
+        transparent 19%
     );
 
     &:hover {
-        background: v.$secondary-lighter;
+        background: var(--square-active);
     }
 }
 
-.hovered {
-    background: v.$secondary-light !important;
-}
-
-.hovered-attacked {
-    background: v.$secondary-lighter !important;
-}
-
-.grabbing {
-    cursor: grabbing;
-}
-
-.under-attack-light {
-    @include under-attack(v.$palette-2);
-}
-
+.under-attack-light,
 .under-attack-dark {
-    @include under-attack(v.$palette-6);
+    background-image: radial-gradient(
+        circle,
+        transparent 62%,
+        var(--square-active) 64%
+    );
+
+    &:hover {
+        background: var(--square-active);
+    }
 }
 
-@mixin checked($base-color) {
-    background: radial-gradient(circle at center, red 30%, $base-color 90%);
+.hovered,
+.hovered-attacked,
+.selected {
+    background: var(--square-active);
 }
 
-.checked-light {
-    @include checked(v.$palette-2);
-}
-
+.checked-light,
 .checked-dark {
-    @include checked(v.$palette-6);
+    background-image: radial-gradient(circle, #d4453d 25%, transparent 75%);
 }
 
-.no-outline {
-    outline: none !important;
-    border: none !important;
+.rank,
+.file {
+    position: absolute;
+    color: var(--square-ink);
+    font-size: clamp(0.5625rem, calc(var(--sq) * 0.15), 0.75rem);
+    font-weight: 600;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.rank {
+    top: 0.2em;
+    left: 0.25em;
+}
+
+.file {
+    right: 0.25em;
+    bottom: 0.2em;
 }

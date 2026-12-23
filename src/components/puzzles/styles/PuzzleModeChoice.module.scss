@@ -1,65 +1,34 @@
-@use "@/styles/variables" as v;
-
 .container {
-    background: v.$palette-7;
-    border-radius: 5px;
-    width: calc(v.$square-size * 4);
-    font-family: monospace;
-    user-select: none;
+    flex: none;
+    padding: 0.625rem 0.75rem 0.5rem;
 }
 
 .header {
-    border-bottom: 2px solid v.$palette-6;
-    text-align: center;
-    font-weight: bold;
-    font-size: calc(v.$square-size * 0.25);
-    padding: calc(v.$square-size * 0.1);
-    color: v.$palette-2;
+    float: left;
+    width: 100%;
+    padding-bottom: 0.25rem;
+    font-weight: 600;
 }
 
 .option {
-    text-align: center;
-    padding: calc(v.$square-size * 0.15);
-    font-size: calc(v.$square-size * 0.2);
-    border-bottom: 1px solid v.$palette-6;
-    cursor: pointer;
     display: flex;
-    justify-content: center;
     align-items: center;
-    color: v.$palette-2;
+    gap: 0.5rem;
+    min-height: var(--control-height);
+    cursor: pointer;
 
-    &:last-of-type {
-        border-bottom: none;
-        border-bottom-left-radius: 5px;
-        border-bottom-right-radius: 5px;
+    &:has(:disabled) {
+        color: var(--text-muted);
+        cursor: not-allowed;
     }
-
-    &:hover {
-        background: v.$palette-5;
-    }
-}
-
-.selected-option {
-    background: v.$palette-6 !important;
-    cursor: default;
 }
 
 .spaced-amount {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 50%;
-    width: calc(v.$square-size * 0.4);
-    height: calc(v.$square-size * 0.4);
-    border: 2px solid v.$secondary-dark;
-    background: v.$secondary-light;
-    color: v.$palette-1;
-    margin-left: calc(v.$square-size * 0.15);
-    font-size: calc(v.$square-size * 0.15);
+    margin-left: auto;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
 }
 
-.flex {
-    display: flex;
-    flex-direction: column;
-    gap: calc(v.$square-size * 0.15);
+.choice {
+    padding: 0.25rem 0;
 }

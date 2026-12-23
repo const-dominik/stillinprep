@@ -1,74 +1,23 @@
-@use "@/styles/utils" as *;
-@use "@/styles/variables" as v;
-
 .move-popularity {
-    @extend %centered-flex;
-
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    background: v.$palette-7;
-    margin-right: calc(v.$square-size * 0.15);
-    width: calc(v.$square-size * 3);
-    margin-top: calc(v.$square-size * 0.2);
-    border-radius: calc(v.$square-size * 0.125);
-    overflow: hidden;
+    flex: 0 1 auto;
 }
 
 .db-options {
-    @extend %centered-flex;
-
-    flex-direction: row;
-    width: 100%;
-    border-bottom: calc(v.$square-size * 0.04) solid v.$palette-6;
-}
-
-.db-option {
-    text-align: center;
-    width: 100%;
-    font-size: calc(v.$square-size * 0.24);
-    padding: calc(v.$square-size * 0.04);
-    cursor: pointer;
-}
-
-.active-db-option {
-    background: v.$palette-6;
-    position: relative;
-}
-
-.toggle-settings {
-    position: absolute;
-    right: calc(v.$square-size * 0.05);
-    top: calc(v.$square-size * 0.1);
-    font-size: calc(v.$square-size * 0.24);
-}
-
-.popular-moves-title {
-    text-align: center;
-    font-size: calc(v.$square-size * 0.24);
-    color: v.$palette-1;
-    padding: calc(v.$square-size * 0.04) 0 0;
-    width: 100%;
-}
-
-.opening-name {
-    padding: 0 0 calc(v.$square-size * 0.2);
-    height: calc(v.$square-size * 0.4);
-    font-size: calc(v.$square-size * 0.14);
-    width: 100%;
-    border-bottom: calc(v.$square-size * 0.04) solid v.$palette-6;
-    text-align: center;
+    flex: none;
+    padding: 0 0.75rem 0.5rem;
 }
 
 .popular-moves-container {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 0.375rem;
+    overflow-y: auto;
 }
 
-.no-move-info {
-    color: v.$palette-2;
-    text-align: center;
-    font-size: calc(v.$square-size * 0.16);
-    padding: calc(v.$square-size * 0.1);
+.opening-name {
+    padding: 0 0.75rem 0.375rem;
+    color: var(--text-secondary);
+}
+
+.retry {
+    margin-top: 0.5rem;
 }

@@ -46,10 +46,8 @@ describe("LichessDbSettings", () => {
 
     it("renders both sections correctly", () => {
         renderComponent();
-        expect(screen.getByText("Include time controls:")).toBeInTheDocument();
-        expect(
-            screen.getByText("Include players with avg. ratings of:")
-        ).toBeInTheDocument();
+        expect(screen.getByText("Time controls")).toBeInTheDocument();
+        expect(screen.getByText("Average rating")).toBeInTheDocument();
         expect(screen.getByText("1900")).toBeInTheDocument();
         expect(screen.getByText("2100")).toBeInTheDocument();
     });
@@ -60,7 +58,7 @@ describe("LichessDbSettings", () => {
             timeControls: ["rapid", "classical"],
         });
 
-        const timeControlDivs = container.querySelectorAll(".svg-container");
+        const timeControlDivs = container.querySelectorAll(".time-control");
         expect(timeControlDivs.length).toBeGreaterThan(0);
 
         fireEvent.click(timeControlDivs[0]);
@@ -84,7 +82,7 @@ describe("LichessDbSettings", () => {
         });
 
         const activeDiv = Array.from(
-            container.querySelectorAll(".svg-container")
+            container.querySelectorAll(".time-control")
         ).find((el) => el.className.includes("time-control-active"));
 
         expect(activeDiv).toBeDefined();

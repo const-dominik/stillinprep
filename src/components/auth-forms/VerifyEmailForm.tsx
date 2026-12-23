@@ -1,13 +1,14 @@
 "use client";
 
-import styles from "@/components/utils/styles/formStyling.module.scss";
+import ui from "@/components/ui/ui.module.scss";
 import { resendVerificationEmail } from "@/lib/actions/register";
 import { useEffect, useState } from "react";
-import { SmallWindowPage } from "../utils/Utils";
+import { FormStatus, LogOut, SmallPage } from "../utils/Utils";
 
 const VerifyEmail = () => {
     const [resendCounter, setResendCounter] = useState(0);
     const [success, setSuccess] = useState("");
+    const [error, setError] = useState("");
 
     useEffect(() => {
         if (resendCounter === 0) return;
@@ -29,40 +30,33 @@ const VerifyEmail = () => {
         if (resendCounter > 0) return;
 
         setResendCounter(60);
+        setSuccess("");
+        setError("");
         const response = await resendVerificationEmail();
 
         if (response.success) {
-            setSuccess("Email sent!");
+            setSuccess("We sent you a new link.");
+        } else {
+            setError("The email couldn't be sent. Try again in a minute.");
         }
     };
 
     return (
-        <SmallWindowPage>
-            <div className={styles["window-content"]}>
-                <p className={styles.title}>Verification Needed</p>
-
-                <p className={styles.awaiting}>
-                    To continue, please verify your email by clicking the link
-                    we sent you in an email.
-                </p>
-
-                {success && <p className={styles.success}>{success}</p>}
-
-                <div
-                    className={styles.submit}
-                    style={{
-                        cursor: resendCounter > 0 ? "not-allowed" : "pointer",
-                        opacity: resendCounter > 0 ? 0.5 : 1,
-                        userSelect: "none",
-                    }}
-                    onClick={resendEmail}
-                >
-                    {resendCounter > 0
-                        ? `Resend in ${resendCounter}s`
-                        : "RESEND"}
-                </div>
-            </div>
-        </SmallWindowPage>
+        <SmallPage title="Check your email">
+            <p>We sent you a link. Open it to finish creating your account.</p>
+            <FormStatus error={error} success={success} />
+            <button
+                type="button"
+                className={ui.button}
+                disabled={resendCounter > 0}
+                onClick={resendEmail}
+            >
+                {resendCounter > 0
+                    ? `Send again in ${resendCounter}s`
+                    : "Send the link again"}
+            </button>
+            <LogOut />
+        </SmallPage>
     );
 };
 

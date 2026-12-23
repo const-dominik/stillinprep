@@ -62,7 +62,7 @@ describe("MovePopularity component", () => {
         await waitFor(() => {
             expect(screen.getByText("King's Pawn")).toBeInTheDocument();
             expect(screen.getByText("e5")).toBeInTheDocument();
-            expect(screen.getByText("40.00%")).toBeInTheDocument();
+            expect(screen.getByText("40%")).toBeInTheDocument();
         });
     });
 
@@ -105,9 +105,7 @@ describe("MovePopularity component", () => {
         fireEvent.click(gearIcon);
 
         await waitFor(() => {
-            expect(
-                screen.getByText("Include time controls:")
-            ).toBeInTheDocument();
+            expect(screen.getByText("Time controls")).toBeInTheDocument();
         });
     });
 
@@ -132,7 +130,7 @@ describe("MovePopularity component", () => {
         await waitFor(() =>
             expect(
                 screen.getByText(
-                    "No results for this position. You might be making history!"
+                    "No games reached this position with these filters."
                 )
             ).toBeInTheDocument()
         );

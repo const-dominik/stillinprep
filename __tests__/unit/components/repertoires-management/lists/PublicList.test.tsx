@@ -3,7 +3,6 @@ import { DbRepertoires } from "@/lib/types/backend-types";
 import "@testing-library/jest-dom";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { user } from "../../../utils";
 
 jest.mock("next/navigation", () => ({
     useRouter: () => ({
@@ -15,13 +14,13 @@ jest.mock("next/navigation", () => ({
 
 describe("PublicList", () => {
     it("renders info if no repertoires passed", () => {
-        render(<PublicList publicRepertoires={[]} user={user} />);
+        render(<PublicList publicRepertoires={[]} />);
         const info = screen.getByText("There are no public repertoires.");
         expect(info).toBeVisible();
     });
 
     it("doesn't render search if no repertoires passed", () => {
-        render(<PublicList publicRepertoires={[]} user={user} />);
+        render(<PublicList publicRepertoires={[]} />);
         const search = screen.queryByPlaceholderText("Find repertoire...");
         expect(search).not.toBeInTheDocument();
     });
@@ -45,7 +44,7 @@ describe("PublicList", () => {
                 color: "white",
             },
         ];
-        render(<PublicList publicRepertoires={repertoireList} user={user} />);
+        render(<PublicList publicRepertoires={repertoireList} />);
 
         repertoireList.forEach(({ name, owner }) => {
             const repertoireElement = screen.getByText(name);
@@ -74,7 +73,7 @@ describe("PublicList", () => {
                 color: "white",
             },
         ];
-        render(<PublicList publicRepertoires={repertoireList} user={user} />);
+        render(<PublicList publicRepertoires={repertoireList} />);
         const searchInput = screen.getByPlaceholderText("Find repertoire...");
         expect(searchInput).toBeInTheDocument();
         await userEvent.type(searchInput, "sicilian");

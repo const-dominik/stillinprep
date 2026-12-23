@@ -1,6 +1,5 @@
 "use client";
 
-import { WindowElement } from "@/components/utils/Utils";
 import { DbRepertoires } from "@/lib/types/backend-types";
 import { SessionUser } from "@/lib/types/types";
 import { useState } from "react";
@@ -8,6 +7,7 @@ import FakeRepertoireOption from "../repertoire-option/FakeRepertoireOption";
 import GetCreateForm from "../repertoire-option/GetCreateForm";
 import RepertoireEditMode from "../repertoire-option/RepertoireEditMode";
 import RepertoireOption from "../repertoire-option/RepertoireOption";
+import ListSection from "./ListSection";
 import styles from "./styles.module.scss";
 
 const OwnedList = ({
@@ -31,45 +31,63 @@ const OwnedList = ({
     const hasRepertoires =
         ownedRepertoires.length - removedRepertoires.length > 0;
 
+    const editedRepertoire = ownedRepertoires.find(
+        ({ id }) => id === editedSettingsId
+    );
+
+    if (editedRepertoire) {
+        return (
+            <RepertoireEditMode
+                editedSettingsData={editedRepertoire}
+                setEditedSettingsId={setEditedSettingsId}
+                setRemovedRepertoires={setRemovedRepertoires}
+                nickname={user.nickname!}
+            />
+        );
+    }
+
+    const groups = [
+        { title: "Playing White", color: "white" },
+        { title: "Playing Black", color: "black" },
+    ]
+        .map(({ title, color }) => ({
+            title,
+            repertoires: filteredRepertoires.filter(
+                (repertoire) => repertoire.color === color
+            ),
+        }))
+        .filter(({ repertoires }) => repertoires.length > 0);
+
     return (
         <>
-            {!editedSettingsId && (
-                <WindowElement title="Your repertoires">
-                    <GetCreateForm
-                        search={search}
-                        setSearch={setSearch}
-                        hasRepertoires={hasRepertoires}
-                        setCreatingRepertoire={setCreatingRepertoire}
-                    />
-                    {!hasRepertoires && (
-                        <p className={styles["no-repertoires"]}>
-                            Create your first repertoire above.
-                        </p>
-                    )}
-                    {creatingRepertoire && (
-                        <FakeRepertoireOption name={creatingRepertoire} />
-                    )}
-                    {filteredRepertoires.map(({ id, name }) => (
-                        <RepertoireOption
-                            id={id}
-                            name={name}
-                            setEditedSettingsId={setEditedSettingsId}
-                            creatingRepertoire={creatingRepertoire}
-                            key={id}
-                        />
-                    ))}
-                </WindowElement>
-            )}
-            {editedSettingsId && (
-                <RepertoireEditMode
-                    editedSettingsData={ownedRepertoires.find(
-                        (repertoire) => repertoire.id === editedSettingsId
-                    )!}
-                    setEditedSettingsId={setEditedSettingsId}
-                    setRemovedRepertoires={setRemovedRepertoires}
-                    nickname={user.nickname!}
-                />
-            )}
+            <GetCreateForm setCreatingRepertoire={setCreatingRepertoire} />
+            <ListSection
+                title="Your repertoires"
+                search={search}
+                setSearch={setSearch}
+                hasRepertoires={hasRepertoires}
+                hasResults={filteredRepertoires.length > 0}
+                emptyText="Create your first repertoire above."
+            >
+                {creatingRepertoire && (
+                    <FakeRepertoireOption name={creatingRepertoire} />
+                )}
+                {groups.map(({ title, repertoires }) => (
+                    <div className={styles.group} key={title}>
+                        <h3>{title}</h3>
+                        <ul>
+                            {repertoires.map((repertoire) => (
+                                <RepertoireOption
+                                    repertoire={repertoire}
+                                    setEditedSettingsId={setEditedSettingsId}
+                                    creatingRepertoire={creatingRepertoire}
+                                    key={repertoire.id}
+                                />
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+            </ListSection>
         </>
     );
 };

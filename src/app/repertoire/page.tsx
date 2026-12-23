@@ -11,7 +11,11 @@ const Page = async () => {
     const response = await getRepertoires();
 
     if (!user || !response.success || !response.value) {
-        return <SmallInfoPage>Sorry. Something went wrong.</SmallInfoPage>;
+        return (
+            <SmallInfoPage title="Your repertoires didn't load">
+                Reload the page to try again.
+            </SmallInfoPage>
+        );
     }
 
     return <RepertoireList allRepertoires={response.value} user={user} />;
