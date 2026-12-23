@@ -7,7 +7,7 @@ import { avgRatingsToRatings } from "@/lib/utils";
 import { useCallback } from "react";
 import { setLineOnClick } from "../repertoire-utils";
 import styles from "./HolesAnalysis.module.scss";
-import { getFeedbackLines, getLastMove } from "./logic";
+import { getRepertoireFeedback } from "./logic";
 
 const HolesAnalysis = ({ settings }: { settings: MovePopualritySettings }) => {
     const { timeControls, ratings } = settings;
@@ -23,7 +23,7 @@ const HolesAnalysis = ({ settings }: { settings: MovePopualritySettings }) => {
     const loadLines = useCallback(
         async (signal: AbortSignal) => {
             const hasMoves = analysisNode.children.length > 0;
-            const lines = await getFeedbackLines(
+            const feedback = await getRepertoireFeedback(
                 color,
                 analysisNode,
                 {
@@ -32,7 +32,7 @@ const HolesAnalysis = ({ settings }: { settings: MovePopualritySettings }) => {
                 },
                 signal
             );
-            return { hasMoves, lines: lines.slice(0, 10) };
+            return { hasMoves, ...feedback };
         },
         [color, analysisNode, timeControls, ratings]
     );
@@ -70,9 +70,11 @@ const HolesAnalysis = ({ settings }: { settings: MovePopualritySettings }) => {
                 )}
                 {data?.lines.length === 0 && (
                     <p className={ui.note}>
-                        {data.hasMoves
-                            ? "No gaps found. You have an answer to every common reply."
-                            : "There are no moves to check yet. Play a line on the board, then check again."}
+                        {!data.hasMoves
+                            ? "There are no moves to check yet. Play a line on the board, then check again."
+                            : data.isComplete
+                              ? "No gaps found. You have an answer to every common reply."
+                              : `No gaps in the ${data.checkedPositions} most likely positions. The rest weren't checked.`}
                     </p>
                 )}
                 {data && data.lines.length > 0 && (
@@ -89,7 +91,7 @@ const HolesAnalysis = ({ settings }: { settings: MovePopualritySettings }) => {
                                             setCurrentNode,
                                             setLastNode,
                                             lineData.fromNode,
-                                            getLastMove(lineData.line),
+                                            lineData.move,
                                             repertoireId
                                         )
                                     }
@@ -104,6 +106,12 @@ const HolesAnalysis = ({ settings }: { settings: MovePopualritySettings }) => {
                             </li>
                         ))}
                     </ul>
+                )}
+                {data && data.lines.length > 0 && !data.isComplete && (
+                    <p className={ui.note}>
+                        Only the {data.checkedPositions} most likely positions
+                        were checked.
+                    </p>
                 )}
             </div>
         </section>

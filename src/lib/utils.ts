@@ -441,3 +441,10 @@ export const getBaseDbRepertoire = (
     depth: "15",
     color,
 });
+
+/**
+ * The part of a FEN that identifies a position, without the move counters. It
+ * is the same whichever order the moves were played in.
+ */
+export const getPositionKey = (fen: string) =>
+    fen.split(" ").slice(0, 4).join(" ");

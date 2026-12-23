@@ -14,6 +14,7 @@ const statements = [
     "CREATE CONSTRAINT move_id IF NOT EXISTS FOR (m:Move) REQUIRE m.id IS UNIQUE",
     "CREATE CONSTRAINT verification_token IF NOT EXISTS FOR (t:VerificationToken) REQUIRE t.token IS UNIQUE",
     "CREATE CONSTRAINT password_reset_token IF NOT EXISTS FOR (t:PasswordResetToken) REQUIRE t.token IS UNIQUE",
+    "CREATE CONSTRAINT explorer_position IF NOT EXISTS FOR (p:ExplorerPosition) REQUIRE p.key IS UNIQUE",
     "CREATE INDEX repertoire_visibility IF NOT EXISTS FOR (r:Repertoire) ON (r.visibility)",
 ];
 
