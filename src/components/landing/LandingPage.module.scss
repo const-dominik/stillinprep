@@ -122,3 +122,10 @@
         }
     }
 }
+
+.heart {
+    color: var(--heart);
+    fill: currentcolor;
+    margin-right: 0.375rem;
+    vertical-align: -0.125em;
+}

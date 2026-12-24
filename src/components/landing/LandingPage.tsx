@@ -2,6 +2,7 @@ import Logo from "@/components/ui/Logo";
 import ThemeButton from "@/components/ui/ThemeButton";
 import ui from "@/components/ui/ui.module.scss";
 import Link from "next/link";
+import { LuHeart } from "react-icons/lu";
 import Demo from "./Demo";
 import styles from "./LandingPage.module.scss";
 
@@ -64,10 +65,8 @@ const LandingPage = () => {
             </main>
             <footer className={styles.footer}>
                 <p>
-                    Game data from the{" "}
-                    <a href="https://lichess.org/analysis#explorer">
-                        Lichess opening explorer
-                    </a>
+                    <LuHeart className={styles.heart} aria-hidden="true" />
+                    with data from <a href="https://lichess.org">Lichess</a>
                 </p>
                 <Link href="/privacy">Privacy policy</Link>
             </footer>

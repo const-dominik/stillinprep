@@ -74,6 +74,8 @@ A color has one meaning, and it's the same on the board and off it:
 | Yellow marker | `--marker`, `--square-last` | You are here                                      |
 | Green pen     | `--arrow-drawn`             | You drew this yourself                            |
 
+The one exception is the red heart (`--heart`) in the footer of the landing page.
+
 Everything else is ink on paper: `--text`, `--text-secondary`, `--text-muted`,
 `--line`, `--bg`. Main buttons are solid ink, not a color. Color is never the only
 sign: a prepared move also has a check mark, and a gap also says so in words.
