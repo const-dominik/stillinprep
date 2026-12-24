@@ -1,12 +1,17 @@
 @use "../../styles/mixins";
 
 .page {
-    max-width: 1160px;
-    margin: 0 auto;
-    padding: 0 1.5rem;
+    // The column in the middle. The header and the footer are as wide as the
+    // screen, but what's in them lines up with it.
+    --gutter: 1.5rem;
+    --margin: max(var(--gutter), (100% - 1160px) / 2 + var(--gutter));
 
     @media (width < 640px) {
-        padding: 0 1rem;
+        --gutter: 1rem;
+    }
+
+    > main {
+        padding-inline: var(--margin);
     }
 }
 
@@ -17,24 +22,12 @@
     align-items: center;
     position: relative;
     min-height: 72px;
-    padding-bottom: var(--strip-height);
-    border-bottom: 1px solid var(--line);
-
-    // a line, and under it a strip of the board
-    &::before {
-        content: "";
-        position: absolute;
-        inset: auto 0 var(--strip-height);
-        border-bottom: 1px solid var(--line);
-    }
+    padding: 0 var(--margin) calc(var(--strip-height) + 1px);
 
     &::after {
-        @include mixins.stripe-band(var(--strip-height));
+        @include mixins.strip;
 
-        content: "";
-        position: absolute;
-        inset: auto 0 0;
-        color: var(--line);
+        bottom: 0;
     }
 }
 
@@ -110,25 +103,13 @@
     justify-content: space-between;
     gap: 0.5rem 2rem;
     position: relative;
-    padding: calc(var(--strip-height) + 1.5rem) 0 2.5rem;
-    border-top: 1px solid var(--line);
+    padding: calc(var(--strip-height) + 1.5rem) var(--margin) 2.5rem;
     color: var(--text-secondary);
 
-    // the same strip as in the header
     &::before {
-        @include mixins.stripe-band(var(--strip-height));
+        @include mixins.strip;
 
-        content: "";
-        position: absolute;
-        inset: 0 0 auto;
-        color: var(--line);
-    }
-
-    &::after {
-        content: "";
-        position: absolute;
-        inset: var(--strip-height) 0 auto;
-        border-top: 1px solid var(--line);
+        top: 0;
     }
 
     a {

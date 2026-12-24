@@ -23,8 +23,9 @@ who sees them without the logo should still know which app it is.
     - the ground behind a page that is a single sheet, such as logging in
     - draws in a results bar, between White's paper and Black's ink
 - A strip of them runs under the header, and above the footer of the landing page,
-  between two lines.
-- A band without a frame at its ends (`stripe-band` in `src/styles/_mixins.scss`) is
+  between two lines. It runs off both sides of the screen, so it has no ends
+  (`strip` in `src/styles/_mixins.scss`).
+- A band without a frame at its ends (`stripe-band`) is
   cut along the stripes, and starts and ends with a whole one. It disappears when
   there is only room for one or two.
 - The distance between them is a whole number of pixels across, or some stripes look

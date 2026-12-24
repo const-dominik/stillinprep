@@ -6,34 +6,18 @@
     align-items: center;
     gap: 0 1rem;
     min-height: var(--header-height);
-    padding: 0 1rem var(--strip-height);
     position: relative;
-    border-bottom: 1px solid var(--line);
-
-    // a line, and under it a strip of the board
-    &::before {
-        content: "";
-        position: absolute;
-        inset: auto 0 var(--strip-height);
-        border-bottom: 1px solid var(--line);
-    }
+    padding: 0 1rem calc(var(--strip-height) + 1px);
 
     &::after {
-        @include mixins.stripe-band(var(--strip-height));
+        @include mixins.strip;
 
-        content: "";
-        position: absolute;
-        inset: auto 1rem 0;
-        color: var(--line);
+        bottom: 0;
     }
 
     @media (width < 400px) {
         column-gap: 0.375rem;
         padding-inline: 0.75rem;
-
-        &::after {
-            inset-inline: 0.75rem;
-        }
     }
 
     // small phones, and a large text size on others

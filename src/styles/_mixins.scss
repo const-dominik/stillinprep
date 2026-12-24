@@ -6,6 +6,18 @@
     letter-spacing: -0.005em;
 }
 
+// A strip of the board between two lines, for a pseudo-element of a header or a
+// footer. It runs off both sides of the screen, so it has no ends.
+@mixin strip {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: calc(var(--strip-height) + 2px);
+    border-block: 1px solid var(--line);
+    background: var(--stripes);
+    color: var(--line);
+}
+
 // A band of stripes on its own, without a frame at its ends. It's cut along the
 // stripes, and starts and ends with a whole one: every 8px across there is a
 // stripe that is 1.7px wide, and the clip rounds down to the last one that fits.
