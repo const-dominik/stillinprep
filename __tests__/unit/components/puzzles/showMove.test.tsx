@@ -40,6 +40,8 @@ const renderPage = () =>
     );
 
 beforeAll(() => {
+    // the line can become two puzzles, in a random order: keep 2.Nf3 first
+    jest.spyOn(Math, "random").mockReturnValue(0);
     window.matchMedia ??= jest.fn().mockReturnValue({
         matches: false,
         addEventListener: jest.fn(),
