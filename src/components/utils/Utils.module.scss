@@ -7,7 +7,7 @@
     padding: clamp(1rem, 10dvh, 7rem) 1rem 1rem;
     background: var(--stripes);
 
-    // softer than on the board, behind a whole page
+    // softer than in a title bar, behind a whole page
     color: var(--line-soft);
 }
 
@@ -18,8 +18,8 @@
     width: 100%;
     max-width: 440px;
     padding: 2.5rem;
-    border: 1px solid var(--line-strong);
-    background: var(--bg);
+    border: 1px solid var(--panel-frame);
+    background: var(--panel);
     color: var(--text);
 
     @media (width < 640px) {

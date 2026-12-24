@@ -7,6 +7,14 @@
     padding: 0 0.25rem 0 0.75rem;
     border-bottom: 1px solid var(--line);
     color: var(--text-secondary);
+
+    // Below the moves, so that they stay in place when the tools come and go.
+    // With a finger there is always Draw, so the row is always there.
+    @media (hover: hover) and (pointer: fine) {
+        order: 1;
+        border-top: 1px solid var(--line);
+        border-bottom: 0;
+    }
 }
 
 .toggle {
@@ -38,4 +46,12 @@
 .hint {
     flex-basis: 100%;
     padding: 0.25rem 0 0.5rem;
+}
+
+// a mouse draws with its right button, a finger has none
+.draw,
+.only-draw {
+    @media (hover: hover) and (pointer: fine) {
+        display: none;
+    }
 }

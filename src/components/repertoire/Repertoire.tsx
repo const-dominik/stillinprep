@@ -78,6 +78,7 @@ const Repertoire = ({
         <>
             <AppHeader
                 section="repertoires"
+                overBoard
                 title={
                     name ||
                     (color === "white"

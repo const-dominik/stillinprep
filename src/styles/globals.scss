@@ -10,23 +10,29 @@
         color-scheme: dark;
     }
 
-    // surfaces: white paper, or the same book by night
-    --bg: light-dark(#fff, #151412);
-    --surface: var(--bg);
-    --surface-hover: light-dark(#eeefec, #282622);
+    // surfaces: light gray paper, or the same book by night
+    --bg: light-dark(#e9e8e5, #151412);
+    --surface-hover: light-dark(#dbd9d4, #282622);
     --line: light-dark(#14110f, #6e6a61);
-    --line-soft: light-dark(#c9c8c4, #3a3731); // between rows of a table
+    --line-soft: light-dark(#c0beb8, #3a3731); // between rows of a table
     --line-strong: light-dark(#14110f, #a39e93);
 
-    // the title bar of a panel, printed the other way around
-    --bar: light-dark(#14110f, #ebe8e1);
-    --bar-text: light-dark(#fff, #14110f);
-    --bar-hover: light-dark(#3b3631, #cbc7bd);
+    // A panel is framed with ink by day. At night light lines stand out too much,
+    // so it is a little lighter than the page instead.
+    --panel: light-dark(var(--bg), #1f1d1a);
+    --panel-frame: light-dark(var(--line-strong), transparent);
+    --panel-line: light-dark(#14110f, #403c36);
+
+    // the title bar of a panel: ink by day, a little lighter than the page at night
+    --bar: light-dark(#14110f, #2e2b27);
+    --bar-text: light-dark(#f3f2ef, #ebe8e1);
+    --bar-hover: light-dark(#3b3631, #47433d);
+    --bar-button-text: light-dark(#14110f, #ebe8e1); // on --bg
 
     // text
     --text: light-dark(#14110f, #ebe8e1);
     --text-secondary: light-dark(#4b4843, #b8b3a8);
-    --text-muted: light-dark(#6b675f, #989388);
+    --text-muted: light-dark(#5f5b54, #989388);
 
     // The stripes of a dark square, the mark of the brand. They take the color
     // of the text and have nothing between them.
@@ -39,38 +45,33 @@
 
     // meaning
     --prep: light-dark(#17479e, #a3bffa); // blue pen: in your repertoire
-    --gap: light-dark(#c4261a, #ff9a8c); // red pen: a reply you can't answer
+    --gap: light-dark(#b32016, #ff9a8c); // red pen: a reply you can't answer
     --heart: light-dark(#c4261a, #e8392b); // the heart on the landing page
     --danger: var(--gap);
-    --marker: light-dark(#fff1a1, #544814); // yellow marker: where you are
+    --marker: light-dark(#f5df85, #544814); // yellow marker: where you are
 
-    // The board is printed on paper in both themes, so its colors don't switch
-    // sides. At night the paper is only dimmed.
-    --square-light: light-dark(#fff, #dedbd3);
-    --square-dark: light-dark(#cfd0cb, #aeaba3);
+    // The board is gray in both themes, and darker at night. Its marks lie over a
+    // square, so they are partly transparent.
+    --square-light: light-dark(#dedbd5, #b5b1a8);
+    --square-dark: light-dark(#b3afa6, #858178);
     --square-ink: #14110f;
+    --square-last: rgb(255 210 50 / 45%); // the last move
+    --square-selected: rgb(50 100 205 / 42%); // the piece you picked up
+    --square-target: rgb(20 17 15 / 38%); // where it can go
 
-    // A stripe every 8 pixels across, so they all fall on the pixels in the same
-    // way and none looks thicker than the next: 5.657 is 8 / sqrt(2).
-    --hatch: repeating-linear-gradient(
-        135deg,
-        var(--square-ink) 0 1.2px,
-        var(--square-light) 1.2px 5.657px
-    );
+    // White's side of a results bar and of the evaluation, and the logo
+    --paper: light-dark(#f6f5f2, #dedbd3);
 
-    // for boards the size of a thumbnail
+    // Stripes with paper between them, for draws in a results bar
     --hatch-fine: repeating-linear-gradient(
         135deg,
         var(--square-ink) 0 0.7px,
-        var(--square-light) 0.7px 2.828px
+        var(--paper) 0.7px 2.828px
     );
-    --square-active: #ffd83d;
-    --square-last: rgb(255 220 40 / 55%);
     --arrow-prep: #17479e;
     --arrow-gap: #c4261a;
     --arrow-hint: #14110f;
     --arrow-drawn: #007a63;
-    --board-frame: 0 0 0 2px var(--text);
 
     // type and shape
     --font-ui: var(--font-archivo), arial, sans-serif;

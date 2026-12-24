@@ -1,14 +1,15 @@
 @use "../../../../styles/mixins";
 
-// framed like the boards, so it stands apart from the list
+// a panel, so it stands apart from the list
 .form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: 1.25rem 2rem;
-    margin: 2px 2px 2.5rem;
+    margin-bottom: 2.5rem;
     padding: 1.5rem;
-    box-shadow: var(--board-frame);
+    border: 2px solid var(--panel-frame);
+    background: var(--panel);
 
     @media (width < 640px) {
         grid-template-columns: minmax(0, 1fr);

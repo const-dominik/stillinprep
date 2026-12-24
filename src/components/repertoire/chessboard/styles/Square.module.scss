@@ -14,21 +14,27 @@
     }
 }
 
-// Every mark on a square is a layer over its print, so the print stays visible
+// Every mark on a square is a layer over its color
 .light {
     @extend %base-square;
 
-    --print: linear-gradient(var(--square-light), var(--square-light));
+    --square: linear-gradient(var(--square-light), var(--square-light));
 
-    background: var(--print);
+    background: var(--square);
 }
 
 .dark {
     @extend %base-square;
 
-    --print: var(--hatch);
+    --square: linear-gradient(var(--square-dark), var(--square-dark));
 
-    background: var(--print);
+    background: var(--square);
+}
+
+%selected {
+    background:
+        linear-gradient(var(--square-selected), var(--square-selected)),
+        var(--square);
 }
 
 .pointer {
@@ -41,12 +47,6 @@
     align-items: center;
     width: var(--sq);
     height: var(--sq);
-
-    // paper around the piece, so the lines don't run into it
-    img {
-        filter: drop-shadow(0 0 1.5px var(--square-light))
-            drop-shadow(0 0 1.5px var(--square-light));
-    }
 }
 
 // a finger on your own piece drags it instead of scrolling the page
@@ -56,7 +56,7 @@
 
 .last-move {
     background:
-        linear-gradient(var(--square-last), var(--square-last)), var(--print);
+        linear-gradient(var(--square-last), var(--square-last)), var(--square);
 }
 
 // over the squares it crosses
@@ -75,52 +75,41 @@
 .legal-light-move,
 .legal-dark-move {
     background:
-        radial-gradient(
-            circle,
-            var(--square-ink) 15%,
-            var(--square-light) 17% 24%,
-            transparent 26%
-        ),
-        var(--print);
+        radial-gradient(circle, var(--square-target) 13%, transparent 14.5%),
+        var(--square);
 
     &:hover {
-        background: var(--square-active);
+        @extend %selected;
     }
 }
 
 .under-attack-light,
 .under-attack-dark {
     background:
-        radial-gradient(
-            circle,
-            transparent 58%,
-            var(--square-light) 60% 63%,
-            var(--square-ink) 65%
-        ),
-        var(--print);
+        radial-gradient(circle, transparent 69%, var(--square-target) 70%),
+        var(--square);
 
     &:hover {
-        background: var(--square-active);
+        @extend %selected;
     }
 }
 
 .hovered,
 .hovered-attacked,
 .selected {
-    background: var(--square-active);
+    @extend %selected;
 }
 
 .checked-light,
 .checked-dark {
     background:
-        radial-gradient(circle, #d4453d 35%, transparent 75%), var(--print);
+        radial-gradient(circle, #d4453d 35%, transparent 75%), var(--square);
 }
 
 .rank,
 .file {
     position: absolute;
-    padding: 0 0.15em;
-    background: var(--square-light);
+    padding: 0.2em 0.25em;
     color: var(--square-ink);
     font-size: clamp(9px, calc(var(--sq) * 0.15), 12px);
     font-weight: 600;

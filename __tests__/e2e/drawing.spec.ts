@@ -1,4 +1,4 @@
-import { expect, Page, test } from "@playwright/test";
+import { devices, expect, Page, test } from "@playwright/test";
 
 const drawn = (page: Page) =>
     page.locator('svg [class*="drawn"]').evaluateAll((shapes) => shapes.length);
@@ -30,6 +30,12 @@ test("Drawing arrows on the board", async ({ page }) => {
     const pawn = page.getByRole("button", { name: "e2 white pawn" });
     await expect(pawn).toBeVisible();
 
+    await test.step("There is no Draw button where there is a mouse", async () => {
+        await expect(
+            page.getByRole("button", { name: "Draw", exact: true })
+        ).toBeHidden();
+    });
+
     await test.step("The right button draws, and doesn't touch pieces", async () => {
         await drag(page, [6, 4], [4, 4], "right");
         await expect.poll(() => drawn(page)).toBe(1);
@@ -44,26 +50,44 @@ test("Drawing arrows on the board", async ({ page }) => {
         await expect.poll(() => drawn(page)).toBe(1);
     });
 
-    await test.step("Draw mode uses the main button", async () => {
-        const drawMode = page.getByRole("button", {
-            name: "Draw",
-            exact: true,
-        });
-        await drawMode.click();
-        await drag(page, [6, 4], [4, 4], "left");
-        await expect.poll(() => drawn(page)).toBe(2);
-        await expect(pawn).toBeVisible();
-        await drawMode.click();
-    });
-
     await test.step("Drawings belong to their position", async () => {
         await drag(page, [6, 4], [4, 4], "left");
         await expect(pawn).toBeHidden();
         await expect.poll(() => drawn(page)).toBe(0);
 
+        // the drag and drop library ignores clicks for 50ms after a drop
+        await page.waitForTimeout(150);
         await page.getByRole("button", { name: "Previous move" }).click();
-        await expect.poll(() => drawn(page)).toBe(2);
+        await expect.poll(() => drawn(page)).toBe(1);
         await page.getByRole("button", { name: "Clear drawing" }).click();
         await expect.poll(() => drawn(page)).toBe(0);
+    });
+});
+
+test.describe("On a touch screen", () => {
+    const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } =
+        devices["Pixel 7"];
+    test.use({ viewport, userAgent, deviceScaleFactor, isMobile, hasTouch });
+    test.skip(
+        ({ browserName }) => browserName === "firefox",
+        "Playwright can't emulate a phone in Firefox"
+    );
+
+    test("The Draw button turns drawing on and off", async ({ page }) => {
+        await page.goto("/repertoire/mock-id");
+        const pawn = page.getByRole("button", { name: "e2 white pawn" });
+        const drawMode = page.getByRole("button", {
+            name: "Draw",
+            exact: true,
+        });
+
+        await drawMode.click();
+        await drag(page, [6, 4], [4, 4], "left");
+        await expect.poll(() => drawn(page)).toBe(1);
+        await expect(pawn).toBeVisible();
+
+        await drawMode.click();
+        await drag(page, [6, 4], [4, 4], "left");
+        await expect(pawn).toBeHidden();
     });
 });

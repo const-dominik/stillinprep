@@ -1,3 +1,4 @@
+import { useArrows } from "@/components/board/MoveHint";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useDrawings } from "@/lib/context/drawings/DrawingsContext";
 import { useMoveArrowsSetting } from "@/lib/hooks/useMoveArrowsSetting";
@@ -8,34 +9,45 @@ const BoardTools = () => {
     const { currentNode } = usePosition();
     const drawings = useDrawings();
     const { isShown, toggle } = useMoveArrowsSetting();
+    const hasMoveArrows = useArrows(currentNode).some(
+        ({ tone }) => tone !== "hint"
+    );
     if (!drawings) return null;
 
     const { getShapes, clear, isDrawMode, setIsDrawMode } = drawings;
+    const hasShapes = getShapes(currentNode).length > 0;
 
     return (
-        <div className={styles.tools}>
-            <label
-                className={styles.toggle}
-                title="Blue arrows are your saved moves, red ones are gaps"
-            >
-                <input
-                    type="checkbox"
-                    checked={isShown !== false}
-                    onChange={toggle}
-                />
-                Show arrows
-            </label>
+        <div
+            className={
+                hasMoveArrows || hasShapes
+                    ? styles.tools
+                    : `${styles.tools} ${styles["only-draw"]}`
+            }
+        >
+            {hasMoveArrows && (
+                <label
+                    className={styles.toggle}
+                    title="Blue arrows are your saved moves, red ones are gaps"
+                >
+                    <input
+                        type="checkbox"
+                        checked={isShown !== false}
+                        onChange={toggle}
+                    />
+                    Show saved moves and gaps
+                </label>
+            )}
             <button
                 type="button"
-                className={styles.tool}
+                className={`${styles.tool} ${styles.draw}`}
                 aria-pressed={isDrawMode}
-                title="You can also draw with the right mouse button"
                 onClick={() => setIsDrawMode(!isDrawMode)}
             >
                 <LuPencil aria-hidden="true" />
                 Draw
             </button>
-            {getShapes(currentNode).length > 0 && (
+            {hasShapes && (
                 <button
                     type="button"
                     className={styles.tool}

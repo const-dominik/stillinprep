@@ -10,7 +10,7 @@
 .arrow {
     opacity: 0.9;
 
-    // a paper edge keeps the ink apart from the hatched squares
+    // a light edge keeps the arrow apart from dark squares and pieces
     stroke: var(--square-light);
     stroke-width: 0.04;
 }

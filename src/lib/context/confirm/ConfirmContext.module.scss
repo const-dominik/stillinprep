@@ -2,8 +2,8 @@
     width: min(400px, calc(100vw - 2rem));
     margin: auto;
     padding: 1.25rem;
-    border: 2px solid var(--line-strong);
-    background: var(--surface);
+    border: 2px solid var(--panel-frame);
+    background: var(--panel);
     color: var(--text);
 
     &::backdrop {

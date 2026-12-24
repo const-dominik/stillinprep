@@ -6,14 +6,13 @@
     letter-spacing: -0.005em;
 }
 
-// A strip of the board between two lines, for a pseudo-element of a header or a
-// footer. It runs off both sides of the screen, so it has no ends.
+// A strip of stripes, for a pseudo-element of a header or a footer. It runs off
+// both sides of the screen, so it has no ends.
 @mixin strip {
     content: "";
     position: absolute;
     inset-inline: 0;
-    height: calc(var(--strip-height) + 2px);
-    border-block: 1px solid var(--line);
+    height: var(--strip-height);
     background: var(--stripes);
     color: var(--line);
 }

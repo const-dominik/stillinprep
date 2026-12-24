@@ -81,6 +81,17 @@
     }
 }
 
+// The board is in the middle of the page, moved to the right by half of the
+// evaluation bar (10px) and of the gap next to it (14px).
+.centered {
+    @media (width >= 1080px) {
+        position: absolute;
+        left: calc(50% + 12px);
+        max-width: calc(100% - 44rem);
+        translate: -50%;
+    }
+}
+
 .account {
     display: flex;
     align-items: center;

@@ -3,7 +3,7 @@
     --eval: 10px;
 
     // The board takes whatever the width or the height allows, whichever is
-    // less, with 2px around it for its frame.
+    // less.
     --fit: min(
         (100dvh - var(--header-height) - 3rem) / 8,
         (100vw - 2 * var(--side) - 7rem - var(--eval)) / 8,
@@ -11,9 +11,8 @@
     );
     --sq: var(--fit);
 
-    // Whole, even squares: with a fraction of a pixel their stripes would come
-    // out thicker on some squares than on others.
-    // Phone screens are too sharp for that to show.
+    // Whole squares: with a fraction of a pixel their edges are blurred. Phone
+    // screens are too sharp for that to show.
     @media (width >= 1080px) {
         @supports (width: round(down, 1px, 1px)) {
             --sq: round(down, var(--fit), 2px);

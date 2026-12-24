@@ -14,9 +14,12 @@ const sections = [
 const AppHeader = ({
     section,
     title,
+    overBoard = false,
 }: {
     section: (typeof sections)[number]["id"];
     title?: string;
+    /** Centers the title over the board of the repertoire page */
+    overBoard?: boolean;
 }) => (
     <header className={styles.header}>
         <Logo href="/repertoire" compact />
@@ -33,7 +36,17 @@ const AppHeader = ({
                 </Link>
             ))}
         </nav>
-        {title && <h1 className={styles.title}>{title}</h1>}
+        {title && (
+            <h1
+                className={
+                    overBoard
+                        ? `${styles.title} ${styles["centered"]}`
+                        : styles.title
+                }
+            >
+                {title}
+            </h1>
+        )}
         <div className={styles.account}>
             <ThemeButton />
             <button

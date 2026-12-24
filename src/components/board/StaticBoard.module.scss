@@ -8,32 +8,18 @@
     width: 100%;
     aspect-ratio: 1;
     background: var(--square-light);
-    box-shadow: var(--board-frame);
 
     &::before {
-        --dark-squares: var(--hatch);
-
         content: "";
         position: absolute;
         inset: 0;
-        background:
-            conic-gradient(
-                    transparent 25%,
-                    var(--square-light) 0 50%,
-                    transparent 0 75%,
-                    var(--square-light) 0
-                )
-                0 0 / 25% 25%,
-            var(--dark-squares);
-
-        @container (width < 300px) {
-            --dark-squares: var(--hatch-fine);
-        }
-
-        // too small for lines
-        @container (width < 120px) {
-            --dark-squares: var(--square-dark);
-        }
+        background: conic-gradient(
+                var(--square-dark) 25%,
+                transparent 0 50%,
+                var(--square-dark) 0 75%,
+                transparent 0
+            )
+            0 0 / 25% 25%;
     }
 }
 
@@ -57,10 +43,4 @@
     width: 80%;
     height: 80%;
     margin: 10%;
-    filter: drop-shadow(0 0 1.5px var(--square-light))
-        drop-shadow(0 0 1.5px var(--square-light));
-
-    @container (width < 120px) {
-        filter: none;
-    }
 }

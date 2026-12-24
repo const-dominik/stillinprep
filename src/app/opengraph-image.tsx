@@ -52,8 +52,8 @@ const Image = async () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                padding: "0 51px 0 72px",
-                background: "#ffffff",
+                padding: "0 57px 0 72px",
+                background: "#e9e8e5",
                 color: INK,
                 fontFamily: "Archivo",
             }}
@@ -78,9 +78,7 @@ const Image = async () => {
                 style={{
                     display: "flex",
                     flexWrap: "wrap",
-                    // the border counts towards the width
-                    width: SQUARE * 8 + 6,
-                    border: `3px solid ${INK}`,
+                    width: SQUARE * 8,
                 }}
             >
                 {getSquares().map((letter, i) => {
@@ -95,10 +93,10 @@ const Image = async () => {
                                 width: SQUARE,
                                 height: SQUARE,
                                 background: isLast
-                                    ? "#ffee8c"
+                                    ? "#eed78a"
                                     : isDark
-                                      ? "#cfd0cb"
-                                      : "#ffffff",
+                                      ? "#b3afa6"
+                                      : "#dedbd5",
                             }}
                         >
                             {letter && (

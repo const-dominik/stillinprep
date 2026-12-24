@@ -12,8 +12,7 @@
     white-space: nowrap;
 }
 
-// The knight from the board, on a dark square. Like the board, it stays on paper
-// in dark mode.
+// The knight on a striped square, which stays on paper in dark mode.
 .mark {
     display: grid;
     flex: none;
@@ -24,16 +23,15 @@
     background: repeating-linear-gradient(
         135deg,
         var(--square-ink) 0 1px,
-        var(--square-light) 1px 4.243px
+        var(--paper) 1px 4.243px
     );
 
     img {
         display: block;
         width: 28px;
         height: 28px;
-        filter: drop-shadow(0 0 1px var(--square-light))
-            drop-shadow(0 0 1px var(--square-light))
-            drop-shadow(0 0 1px var(--square-light));
+        filter: drop-shadow(0 0 1px var(--paper))
+            drop-shadow(0 0 1px var(--paper)) drop-shadow(0 0 1px var(--paper));
     }
 }
 

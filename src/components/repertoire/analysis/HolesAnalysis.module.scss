@@ -64,7 +64,7 @@
     min-height: calc(var(--control-height) - 6px);
     padding: 0 0.625rem;
     background: var(--bg);
-    color: var(--bar);
+    color: var(--bar-button-text);
     font-weight: 500;
 
     &:disabled {

@@ -20,7 +20,7 @@
 .white {
     @extend %part;
 
-    background: var(--square-light);
+    background: var(--paper);
     color: var(--square-ink);
 }
 
@@ -33,7 +33,7 @@
     // stripes would run through the number
     span {
         padding: 1px 3px;
-        background: var(--square-light);
+        background: var(--paper);
     }
 }
 
@@ -41,5 +41,5 @@
     @extend %part;
 
     background: var(--square-ink);
-    color: var(--square-light);
+    color: var(--paper);
 }
