@@ -54,12 +54,18 @@ const Chessboard = ({
         feedbackFunction?.(status, nodeId);
     };
 
-    const { board, color, renderSquare, changeSelectedPiece, handleDrop } =
-        useChessboard(mode, handleFeedback, puzzleTree, feedback);
+    const {
+        board,
+        color,
+        isLocked,
+        renderSquare,
+        changeSelectedPiece,
+        handleDrop,
+    } = useChessboard(mode, handleFeedback, puzzleTree, feedback);
 
     const [draggedPiece, setDraggedPiece] = useState<Pieces | null>(null);
     const releaseRef = useRef<PointerEvent | null>(null);
-    const { currentNode, lastNode } = usePosition();
+    const { currentNode } = usePosition();
     const { isShown } = useMoveArrowsSetting();
     const moveArrows = useArrows(currentNode, isShown === true);
     const drawing = useDrawing(currentNode, color === "black");
@@ -78,13 +84,7 @@ const Chessboard = ({
     ];
 
     const handleDragStart = (e: DragStartEvent) => {
-        if (
-            feedback &&
-            (feedback === "done" ||
-                feedback === "correct" ||
-                currentNode !== lastNode)
-        )
-            return;
+        if (isLocked) return;
         const data = e.active.data.current;
         if (!data) return;
 

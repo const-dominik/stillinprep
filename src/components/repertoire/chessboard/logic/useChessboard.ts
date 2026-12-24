@@ -68,6 +68,15 @@ export const useChessboard = (
     const currentPlayer = getOppositePlayer(currentNode.player);
     const currentPlayerPieces = getCurrentPlayerPieces(currentPlayer);
 
+    // A puzzle that is solved, that shows an earlier move, or where the
+    // opponent's reply is on its way
+    const isLocked =
+        !!feedback &&
+        (feedback === "done" ||
+            feedback === "correct" ||
+            currentNode !== lastNode ||
+            currentPlayer !== puzzleTree?.color);
+
     const [selectedPieceData, setSelectedPieceData] =
         useState<SelectedPieceData>(baseSelectedPieceData);
     const [pendingPromotion, setPendingPromotion] =
@@ -207,13 +216,7 @@ export const useChessboard = (
     };
 
     const handleSquareClick = (x: number, y: number) => {
-        if (
-            feedback &&
-            (feedback === "done" ||
-                feedback === "correct" ||
-                currentNode !== lastNode)
-        )
-            return;
+        if (isLocked) return;
 
         const clickedPiece = board[y][x];
         const selected = selectedPieceData.position;
@@ -256,6 +259,7 @@ export const useChessboard = (
     return {
         board,
         color,
+        isLocked,
         changeSelectedPiece,
         handleDrop,
         renderSquare,
