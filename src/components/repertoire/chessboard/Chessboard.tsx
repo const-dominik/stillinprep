@@ -1,6 +1,7 @@
 "use client";
 
 import Arrows, { Arrow } from "@/components/board/Arrows";
+import { getSquareAt } from "@/components/board/drawings";
 import { isSameMove, useArrows } from "@/components/board/MoveHint";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
@@ -57,6 +58,7 @@ const Chessboard = ({
         useChessboard(mode, handleFeedback, puzzleTree, feedback);
 
     const [draggedPiece, setDraggedPiece] = useState<Pieces | null>(null);
+    const releaseRef = useRef<PointerEvent | null>(null);
     const { currentNode, lastNode } = usePosition();
     const { isShown } = useMoveArrowsSetting();
     const moveArrows = useArrows(currentNode, isShown === true);
@@ -86,18 +88,43 @@ const Chessboard = ({
         const data = e.active.data.current;
         if (!data) return;
 
+        releaseRef.current = null;
+        window.addEventListener(
+            "pointerup",
+            (release) => {
+                releaseRef.current = release;
+            },
+            { capture: true, once: true }
+        );
+
         const piece = board[data.fromY][data.fromX];
         setDraggedPiece(piece);
         changeSelectedPiece([data.fromY, data.fromX]);
     };
 
+    /** The square under the pointer when it let go of the piece. */
+    const getReleaseSquare = () => {
+        const release = releaseRef.current;
+        if (!release || !boardRef.current) return null;
+        return getSquareAt(
+            boardRef.current.getBoundingClientRect(),
+            release.clientX,
+            release.clientY,
+            color === "black"
+        );
+    };
+
     const handleDragEnd = (e: DragEndEvent) => {
         setDraggedPiece(null);
 
-        const data = e.over?.data.current;
-        if (!data) return;
+        // e.over can be a few moves behind the pointer after a quick drag. It's
+        // still the closest square when the piece is dropped outside the board.
+        const over = e.over?.data.current;
+        const square = getReleaseSquare() ?? (over && [over.toY, over.toX]);
+        if (!square) return;
 
-        handleDrop(data.toX, data.toY);
+        const [y, x] = square;
+        handleDrop(x, y);
         changeSelectedPiece(null);
     };
 
