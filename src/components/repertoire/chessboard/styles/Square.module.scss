@@ -72,8 +72,7 @@
     pointer-events: none;
 }
 
-.legal-light-move,
-.legal-dark-move {
+.legal-move {
     background:
         radial-gradient(circle, var(--square-target) 13%, transparent 14.5%),
         var(--square);
@@ -83,8 +82,7 @@
     }
 }
 
-.under-attack-light,
-.under-attack-dark {
+.under-attack {
     background:
         radial-gradient(circle, transparent 69%, var(--square-target) 70%),
         var(--square);
@@ -95,13 +93,11 @@
 }
 
 .hovered,
-.hovered-attacked,
 .selected {
     @extend %selected;
 }
 
-.checked-light,
-.checked-dark {
+.checked {
     background:
         radial-gradient(circle, #d4453d 35%, transparent 75%), var(--square);
 }

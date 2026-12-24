@@ -1,10 +1,10 @@
+import { blackPromotionPieces, whitePromotionPieces } from "@/lib/chess";
 import {
     PendingPromotion,
     PiecePosition,
     Pieces,
     Player,
 } from "@/lib/types/types";
-import { blackPromotionPieces, whitePromotionPieces } from "@/lib/utils";
 import styles from "../styles/Square.module.scss";
 
 export const getSquareClasses = (
@@ -26,27 +26,17 @@ export const getSquareClasses = (
     }
 
     if (isMoveLegal) {
-        if (isPieceOnSquare) {
-            classes.push(
-                isDark
-                    ? styles["under-attack-dark"]
-                    : styles["under-attack-light"]
-            );
-        } else {
-            classes.push(
-                isDark ? styles["legal-dark-move"] : styles["legal-light-move"]
-            );
-        }
+        classes.push(
+            isPieceOnSquare ? styles["under-attack"] : styles["legal-move"]
+        );
     }
 
     if (isChecked) {
-        classes.push(isDark ? styles["checked-dark"] : styles["checked-light"]);
+        classes.push(styles.checked);
     }
 
     if (isOver && isMoveLegal) {
-        classes.push(
-            isPieceOnSquare ? styles["hovered-attacked"] : styles["hovered"]
-        );
+        classes.push(styles.hovered);
     }
 
     if (isSelected) {

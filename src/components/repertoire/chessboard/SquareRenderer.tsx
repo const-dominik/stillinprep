@@ -1,7 +1,7 @@
 import { findSlide, Slide } from "@/components/board/slides";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { getOppositePlayer, includesMove } from "@/lib/chess";
 import { PendingPromotion, Pieces, SelectedPieceData } from "@/lib/types/types";
-import { getOppositePlayer, includesMove } from "@/lib/utils";
 import { getPromotionSquares } from "./logic";
 import Square from "./Square";
 

@@ -1,9 +1,9 @@
 import { Arrow } from "@/components/board/Arrows";
-import { PiecePosition } from "@/lib/types/types";
 import {
     fileAndRankToPosition,
     positionToAlgebraicNotation,
-} from "@/lib/utils";
+} from "@/lib/chess";
+import { PiecePosition } from "@/lib/types/types";
 
 /**
  * Something the user drew on the board, the way it's saved: an arrow is the

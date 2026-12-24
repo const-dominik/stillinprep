@@ -1,5 +1,5 @@
 import { Slide } from "@/components/board/slides";
-import { FENToChessboard } from "@/lib/utils";
+import { FENToChessboard } from "@/lib/chess";
 
 /** 1. e4 c6 2. d4 d5 3. f3 dxe4 4. fxe4 e5 5. Nf3, one position per move. */
 const positions: { fen: string; move?: Slide }[] = [

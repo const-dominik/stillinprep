@@ -4,9 +4,9 @@ import {
     usePosition,
 } from "@/lib/context/current-position/PositionContext";
 import { RepertoireProvider } from "@/lib/context/repertoire/RepertoireContext";
+import { getBaseDbRepertoire } from "@/lib/settings";
 import { DbRepertoire } from "@/lib/types/backend-types";
 import { Line } from "@/lib/types/types";
-import { getBaseDbRepertoire } from "@/lib/utils";
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
 

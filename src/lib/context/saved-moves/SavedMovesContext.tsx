@@ -1,10 +1,10 @@
 "use client";
 
 import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { getTreeLeavesHashes } from "@/components/utils/walkTree";
 import { addMove, manageLeaves } from "@/lib/actions/move";
 import { trySave } from "@/lib/trySave";
 import { Line } from "@/lib/types/types";
-import { getTreeLeavesHashes } from "@/lib/utils";
 import { createContext, ReactNode, useContext, useMemo, useState } from "react";
 import { useRepertoire } from "../repertoire/RepertoireContext";
 

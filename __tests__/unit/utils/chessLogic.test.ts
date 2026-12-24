@@ -4,8 +4,8 @@
 
 import { getLegalMoves, isKingChecked } from "@/components/utils/chessLogic";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { FENToChessboard } from "@/lib/chess";
 import { Pieces } from "@/lib/types/types";
-import { FENToChessboard } from "@/lib/utils";
 
 describe("chessLogic", () => {
     describe("check detection", () => {

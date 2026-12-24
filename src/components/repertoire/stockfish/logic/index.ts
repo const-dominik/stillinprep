@@ -1,12 +1,12 @@
 import { getBoardAfterMove } from "@/components/utils/chessLogic";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { blackPieces, fileAndRankToPosition } from "@/lib/chess";
 import {
     Chessboard,
     Pieces,
     StockfishEval,
     UCIPromotionPiece,
 } from "@/lib/types/types";
-import { blackPieces, fileAndRankToPosition } from "@/lib/utils";
 
 const stockfishPromotionMap: Record<
     UCIPromotionPiece,

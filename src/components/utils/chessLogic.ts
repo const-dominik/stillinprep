@@ -1,4 +1,3 @@
-import { Chessboard, MoveType, PiecePosition, Pieces } from "@/lib/types/types";
 import {
     bishopMoves,
     blackPieces,
@@ -7,8 +6,9 @@ import {
     knightMoves,
     rookMoves,
     whitePieces,
-} from "@/lib/utils";
-import { MovesTreeNode } from "./MovesTree";
+} from "@/lib/chess";
+import { Chessboard, MoveType, PiecePosition, Pieces } from "@/lib/types/types";
+import type { MovesTreeNode } from "./MovesTree";
 
 export const isInBoard = (move: PiecePosition): boolean => {
     const [y, x] = move;

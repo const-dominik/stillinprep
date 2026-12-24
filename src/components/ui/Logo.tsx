@@ -1,5 +1,5 @@
+import { pieceAssets } from "@/lib/chess";
 import { Pieces } from "@/lib/types/types";
-import { pieceAssets } from "@/lib/utils";
 import Link from "next/link";
 import styles from "./Logo.module.scss";
 

@@ -7,7 +7,7 @@ import { sendMail } from "../server/mail";
 import { createToken, hashToken } from "../server/tokens";
 import { getAppUrl } from "../site";
 import { ServerActionResponse } from "../types/backend-types";
-import { isEmail } from "../utils";
+import { isEmail } from "../validation";
 
 const errors = {
     parse: "Wrong arguments.",

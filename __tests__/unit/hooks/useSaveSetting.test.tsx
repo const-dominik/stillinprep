@@ -1,7 +1,7 @@
 import { updateRepertoireField } from "@/lib/actions/repertoire";
 import { RepertoireProvider } from "@/lib/context/repertoire/RepertoireContext";
 import { useSaveSetting } from "@/lib/hooks/useSaveSetting";
-import { getBaseDbRepertoire } from "@/lib/utils";
+import { getBaseDbRepertoire } from "@/lib/settings";
 import { act, renderHook } from "@testing-library/react";
 import { ReactNode } from "react";
 

@@ -1,7 +1,7 @@
 import { createPuzzlesFromTree } from "@/components/puzzles/logic";
 import { mergePathsIntoTree } from "@/components/utils/parseDbResponse";
+import { moveToMoveHistory } from "@/components/utils/walkTree";
 import { Puzzle } from "@/lib/types/types";
-import { moveToMoveHistory } from "@/lib/utils";
 import { toLine } from "../../utils";
 
 jest.mock("@/lib/actions/puzzles", () => ({}));

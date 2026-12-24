@@ -1,6 +1,6 @@
 import SavedLines from "@/components/repertoire/history/SavedLines";
+import { FENToChessboard } from "@/lib/chess";
 import { Pieces } from "@/lib/types/types";
-import { FENToChessboard } from "@/lib/utils";
 import { fireEvent } from "@testing-library/dom";
 import "@testing-library/jest-dom";
 import { render, screen } from "@testing-library/react";

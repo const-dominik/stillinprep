@@ -1,9 +1,9 @@
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { playSanMove } from "@/components/utils/pgn";
 import { playUciLine } from "@/components/utils/uci";
+import { getPositionKey } from "@/lib/chess";
 import { MAX_REACHED_MOVES, MIN_POSITION_GAMES } from "@/lib/schema";
 import { ColorStats, Player, ReachedMove } from "@/lib/types/types";
-import { getPositionKey } from "@/lib/utils";
 import { Game } from "./types";
 
 const keyOf = (node: MovesTreeNode) => getPositionKey(node.getFEN());

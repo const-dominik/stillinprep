@@ -23,13 +23,13 @@ import {
     saveGameStats,
 } from "@/lib/actions/yourGames";
 import { auth, getActiveUser } from "@/lib/auth";
+import { getPositionKey } from "@/lib/chess";
 import { readQuery, writeQuery } from "@/lib/neo4j";
 import { authAdapter } from "@/lib/server/auth-adapter";
 import { sendMail } from "@/lib/server/mail";
 import { getRepertoirePreviews } from "@/lib/server/previews";
 import { findSessionUser, verifyCredentials } from "@/lib/server/users";
 import { GameStats } from "@/lib/types/types";
-import { getPositionKey } from "@/lib/utils";
 import neo4j from "neo4j-driver";
 
 // The tests wipe the database, so they never use the app's own settings

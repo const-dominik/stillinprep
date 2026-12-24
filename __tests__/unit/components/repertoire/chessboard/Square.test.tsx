@@ -1,6 +1,6 @@
 import Square from "@/components/repertoire/chessboard/Square";
+import { pieceAssets } from "@/lib/chess";
 import { Pieces, Player } from "@/lib/types/types";
-import { pieceAssets } from "@/lib/utils";
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
 
@@ -58,20 +58,19 @@ describe("Square component", () => {
         let square = container.querySelector("div")!;
 
         expect(square).toBeInTheDocument();
-        expect(square.className).toContain("legal-light-move");
+        expect(square.className).toContain("legal-move");
 
         rerender(<Square {...baseProps} isMoveLegal={true} x={1} />);
         square = container.querySelector("div")!;
 
         expect(square).toBeInTheDocument();
-        expect(square.className).toContain("legal-dark-move");
+        expect(square.className).toContain("legal-move");
 
         rerender(<Square {...baseProps} />);
 
         square = container.querySelector("div")!;
         expect(square).toBeInTheDocument();
-        expect(square.className).not.toContain("legal-dark-move");
-        expect(square.className).not.toContain("legal-light-move");
+        expect(square.className).not.toContain("legal-move");
     });
 
     it("adds under-attack class when isMoveLegal is true and square has a piece", () => {
@@ -81,7 +80,7 @@ describe("Square component", () => {
         let square = container.querySelector("div")!;
 
         expect(square).toBeInTheDocument();
-        expect(square.className).toContain("under-attack-light");
+        expect(square.className).toContain("under-attack");
 
         rerender(
             <Square
@@ -94,14 +93,13 @@ describe("Square component", () => {
         square = container.querySelector("div")!;
 
         expect(square).toBeInTheDocument();
-        expect(square.className).toContain("under-attack-dark");
+        expect(square.className).toContain("under-attack");
 
         rerender(<Square {...baseProps} />);
 
         square = container.querySelector("div")!;
         expect(square).toBeInTheDocument();
-        expect(square.className).not.toContain("under-attack-light");
-        expect(square.className).not.toContain("under-attack-dark");
+        expect(square.className).not.toContain("under-attack");
     });
 
     it("renders the correct piece image when piece is not EMPTY", () => {

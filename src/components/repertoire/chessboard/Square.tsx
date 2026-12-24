@@ -2,14 +2,14 @@
 
 import slideStyles from "@/components/board/slide.module.scss";
 import { getSlideStyle, Slide } from "@/components/board/slides";
-import { Pieces, Player } from "@/lib/types/types";
 import {
     getCurrentPlayerPieces,
     pieceAssets,
     positionToAlgebraicNotation,
     xToFile,
     yToRank,
-} from "@/lib/utils";
+} from "@/lib/chess";
+import { Pieces, Player } from "@/lib/types/types";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import Image from "next/image";
 import { KeyboardEvent } from "react";

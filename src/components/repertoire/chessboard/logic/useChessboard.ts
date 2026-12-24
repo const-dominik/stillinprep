@@ -7,6 +7,11 @@ import {
     isMoveOnPath,
 } from "@/components/utils/chessLogic";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
+import {
+    getCurrentPlayerPieces,
+    getOppositePlayer,
+    includesMove,
+} from "@/lib/chess";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
 import { useSavedMoves } from "@/lib/context/saved-moves/SavedMovesContext";
@@ -18,11 +23,6 @@ import {
     PuzzleFeedback,
     SelectedPieceData,
 } from "@/lib/types/types";
-import {
-    getCurrentPlayerPieces,
-    getOppositePlayer,
-    includesMove,
-} from "@/lib/utils";
 import { SquareRenderer } from "../SquareRenderer";
 
 const baseSelectedPieceData = { position: null, legalMoves: [] };

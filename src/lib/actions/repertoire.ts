@@ -17,6 +17,7 @@ import {
     SharedRepertoireData,
 } from "../schema";
 import { LINE_TO_LEAF, ROOT_ID } from "../server/moves";
+import { getBaseDbRepertoire } from "../settings";
 import {
     DbGlobalRepertoire,
     DbRepertoire,
@@ -24,7 +25,6 @@ import {
     ServerActionResponse,
 } from "../types/backend-types";
 import { RepertoireEditData } from "../types/types";
-import { getBaseDbRepertoire } from "../utils";
 
 const unauthorized = { success: false, error: "Unauthorized" } as const;
 const failed = (what: string) =>

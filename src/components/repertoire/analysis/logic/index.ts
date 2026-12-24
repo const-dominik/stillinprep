@@ -3,13 +3,13 @@ import {
     parseMove,
 } from "@/components/utils/chessAlgebraicNotation";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { getOppositePlayer, getPositionKey } from "@/lib/chess";
 import {
     ExplorerOptions,
     LichessResponse,
     Player,
     RepertoireFeedback,
 } from "@/lib/types/types";
-import { getOppositePlayer, getPositionKey } from "@/lib/utils";
 import { fetchExplorer } from "../../repertoire-utils";
 
 type Hole = { node: MovesTreeNode; move: string; chance: number };

@@ -1,3 +1,4 @@
+import { liRatingsAvgs, liTimeControls } from "@/lib/lichess";
 import {
     Chessboard,
     LiDbAvgRating,
@@ -8,7 +9,6 @@ import {
     Player,
     TimeControl,
 } from "@/lib/types/types";
-import { liRatingsAvgs, liTimeControls } from "@/lib/utils";
 import { getBoardAfterMove } from "./chessLogic";
 import { MovesTreeNode } from "./MovesTree";
 

@@ -1,5 +1,5 @@
+import { pieceAssets } from "@/lib/chess";
 import { Chessboard, PiecePosition, Pieces } from "@/lib/types/types";
-import { pieceAssets } from "@/lib/utils";
 import Arrows, { Arrow } from "./Arrows";
 import slideStyles from "./slide.module.scss";
 import { findSlide, getSlideStyle, Slide } from "./slides";

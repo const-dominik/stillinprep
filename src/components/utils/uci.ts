@@ -1,5 +1,5 @@
+import { fileAndRankToPosition } from "@/lib/chess";
 import { Pieces, UCIPromotionPiece } from "@/lib/types/types";
-import { fileAndRankToPosition } from "@/lib/utils";
 import { getBoardAfterMove, getLegalMoves } from "./chessLogic";
 import { MovesTreeNode } from "./MovesTree";
 

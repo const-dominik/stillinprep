@@ -21,7 +21,6 @@ const basePuzzle = {
     startingNode: new MovesTreeNode(),
     targetNode: new MovesTreeNode(),
     solution: [],
-    newLeaf: null,
 };
 
 const whiteRepertoire = createRepertoire("white");

@@ -3,6 +3,7 @@ import {
     getLegalMoves,
 } from "@/components/utils/chessLogic";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { FENToChessboard } from "@/lib/chess";
 import { ConfirmProvider } from "@/lib/context/confirm/ConfirmContext";
 import { RepertoireProvider } from "@/lib/context/repertoire/RepertoireContext";
 import { SavedMovesProvider } from "@/lib/context/saved-moves/SavedMovesContext";
@@ -17,7 +18,6 @@ import {
     SessionUser,
     StockfishAPI,
 } from "@/lib/types/types";
-import { FENToChessboard } from "@/lib/utils";
 import { ReactNode } from "react";
 import { MockPositionProvider, MockStockfishProvider } from "../test_providers";
 

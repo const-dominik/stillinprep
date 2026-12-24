@@ -1,10 +1,10 @@
 import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { avgRatingsToRatings } from "@/lib/lichess";
 import {
     DbType,
     LichessPopularMove,
     MovePopualritySettings,
 } from "@/lib/types/types";
-import { avgRatingsToRatings } from "@/lib/utils";
 import { fetchExplorer } from "../../repertoire-utils";
 
 export const getPopularMoves = (

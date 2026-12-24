@@ -1,4 +1,16 @@
 import {
+    bishopMoves,
+    chessboardToFEN,
+    copyBoard,
+    getOppositePlayer,
+    initialBoard,
+    knightMoves,
+    positionToAlgebraicNotation,
+    rookMoves,
+    xToFile,
+    yToRank,
+} from "@/lib/chess";
+import {
     AlgebraicPosition,
     AlgebraicPromotionPieces,
     BoardFile,
@@ -11,29 +23,16 @@ import {
     Pieces,
     Player,
 } from "@/lib/types/types";
-import {
-    bishopMoves,
-    copyBoard,
-    getOppositePlayer,
-    initialBoard,
-    knightMoves,
-    moveToMoveHistory,
-    rookMoves,
-    xToFile,
-    yToRank,
-} from "@/lib/utils";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import {
-    getAlgebraicMove,
-    positionToAlgebraicNotation,
-} from "./chessAlgebraicNotation";
+import { getAlgebraicMove } from "./chessAlgebraicNotation";
 import {
     isCheckmate,
     isInBoard,
     isKingChecked,
     isMoveLegal,
 } from "./chessLogic";
+import { moveToMoveHistory } from "./walkTree";
 
 type AllCastlingRights = [boolean, boolean, boolean, boolean];
 
@@ -340,69 +339,11 @@ export class MovesTreeNode {
         this.isPuzzleClaimed = true;
     }
 
-    private pieceToFEN(piece: Pieces): string {
-        switch (piece) {
-            case Pieces.WHITE_PAWN:
-                return "P";
-            case Pieces.WHITE_KNIGHT:
-                return "N";
-            case Pieces.WHITE_BISHOP:
-                return "B";
-            case Pieces.WHITE_ROOK:
-                return "R";
-            case Pieces.WHITE_QUEEN:
-                return "Q";
-            case Pieces.WHITE_KING:
-                return "K";
-
-            case Pieces.BLACK_PAWN:
-                return "p";
-            case Pieces.BLACK_KNIGHT:
-                return "n";
-            case Pieces.BLACK_BISHOP:
-                return "b";
-            case Pieces.BLACK_ROOK:
-                return "r";
-            case Pieces.BLACK_QUEEN:
-                return "q";
-            case Pieces.BLACK_KING:
-                return "k";
-
-            default:
-                return "0";
-        }
-    }
-
     private isCapture(): boolean {
         const countPieces = (board: Chessboard) =>
             board.flat().filter((piece) => piece !== Pieces.EMPTY).length;
 
         return countPieces(this.board) !== countPieces(this.parent.board);
-    }
-
-    private getBoardFEN(): string {
-        let FENBoard = "";
-        let emptyCount = 0;
-        for (const row in this.board) {
-            emptyCount = 0;
-            for (const square in this.board) {
-                const letter = this.pieceToFEN(this.board[row][square]);
-                if (letter === "0") {
-                    emptyCount++;
-                } else {
-                    if (emptyCount > 0) {
-                        FENBoard += String(emptyCount);
-                    }
-                    emptyCount = 0;
-                    FENBoard += letter;
-                }
-            }
-            if (emptyCount > 0) {
-                FENBoard += String(emptyCount);
-            }
-            FENBoard += "/";
-        }
-        return FENBoard.slice(0, -1) + " ";
     }
 
     private getColorFEN(): string {
@@ -469,7 +410,7 @@ export class MovesTreeNode {
     }
 
     public getFEN(): string {
-        let FEN = this.getBoardFEN();
+        let FEN = `${chessboardToFEN(this.board)} `;
         FEN += this.getColorFEN();
         FEN += this.getCastlingRightsFEN();
         FEN += this.enPassantFEN();

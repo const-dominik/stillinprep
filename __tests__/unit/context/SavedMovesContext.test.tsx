@@ -6,8 +6,8 @@ import {
     SavedMovesProvider,
     useSavedMoves,
 } from "@/lib/context/saved-moves/SavedMovesContext";
+import { getBaseDbRepertoire } from "@/lib/settings";
 import { DbRepertoire } from "@/lib/types/backend-types";
-import { getBaseDbRepertoire } from "@/lib/utils";
 import { act, renderHook } from "@testing-library/react";
 import { ReactNode } from "react";
 

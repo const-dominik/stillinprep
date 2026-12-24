@@ -5,9 +5,9 @@ import {
 import { Game } from "@/components/repertoire/your-games/logic/types";
 import { getUsualMove } from "@/components/repertoire/your-games/logic/useGamePosition";
 import { playUciLine } from "@/components/utils/uci";
+import { getPositionKey } from "@/lib/chess";
 import { GameStatsArgs } from "@/lib/schema";
 import { Player } from "@/lib/types/types";
-import { getPositionKey } from "@/lib/utils";
 
 const play = (
     count: number,

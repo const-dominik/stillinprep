@@ -1,8 +1,8 @@
 import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { getPositionKey } from "@/lib/chess";
 import { useGameStats } from "@/lib/context/game-stats/GameStatsContext";
 import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
 import { MIN_POSITION_GAMES } from "@/lib/schema";
-import { getPositionKey } from "@/lib/utils";
 import { useMemo } from "react";
 import { GamePosition } from "./gamePositions";
 

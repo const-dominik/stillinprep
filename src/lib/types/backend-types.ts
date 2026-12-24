@@ -1,10 +1,10 @@
-import { z } from "zod";
-import {
+import type { z } from "zod";
+import type {
     OwnedRepertoireData,
     PublicRepertoireData,
     SharedRepertoireData,
 } from "../schema";
-import { Drawings, Line } from "./types";
+import type { Drawings, Line } from "./types";
 
 export type DbRepertoire = {
     paths: Line[];

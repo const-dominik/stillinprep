@@ -4,7 +4,7 @@ import bcrypt from "bcrypt";
 import { readQuery } from "../neo4j";
 import { LoginArgs } from "../schema";
 import { SessionUser } from "../types/types";
-import { isEmail } from "../utils";
+import { isEmail } from "../validation";
 
 type SessionUserRow = SessionUser & { sessionVersion: number };
 

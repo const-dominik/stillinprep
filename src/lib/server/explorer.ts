@@ -1,9 +1,9 @@
 import "server-only";
 
 import { z } from "zod";
+import { getPositionKey } from "../chess";
 import { readQuery, writeQuery } from "../neo4j";
 import { ExplorerQuerySchema, LichessMovePopularityResponse } from "../schema";
-import { getPositionKey } from "../utils";
 
 type ExplorerQuery = z.infer<typeof ExplorerQuerySchema>;
 type ExplorerStats = z.infer<typeof LichessMovePopularityResponse>;

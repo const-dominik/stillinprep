@@ -3,7 +3,7 @@
 import ui from "@/components/ui/ui.module.scss";
 import styles from "@/components/utils/styles/formStyling.module.scss";
 import { completeProfile } from "@/lib/actions/completeProfile";
-import { nicknameRegex } from "@/lib/utils";
+import { nicknameRegex } from "@/lib/validation";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";

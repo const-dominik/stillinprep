@@ -1,6 +1,6 @@
 import StaticBoard from "@/components/board/StaticBoard";
+import { FENToChessboard, initialBoard } from "@/lib/chess";
 import { RepertoirePreviews } from "@/lib/types/types";
-import { FENToChessboard, initialBoard } from "@/lib/utils";
 import { createContext, ReactNode, Suspense, use } from "react";
 
 /** Arrives after the list itself, so the list never waits for it. */

@@ -3,8 +3,8 @@
 import { Shape, toggleShape } from "@/components/board/drawings";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { changeDrawing } from "@/lib/actions/drawings";
+import { getPositionKey } from "@/lib/chess";
 import { DrawingChange, Drawings } from "@/lib/types/types";
-import { getPositionKey } from "@/lib/utils";
 import { createContext, ReactNode, useContext, useMemo, useState } from "react";
 import { useRepertoire } from "../repertoire/RepertoireContext";
 

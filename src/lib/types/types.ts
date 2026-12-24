@@ -1,6 +1,6 @@
-import { MovesTreeNode } from "@/components/utils/MovesTree";
-import { z } from "zod";
-import {
+import type { MovesTreeNode } from "@/components/utils/MovesTree";
+import type { z } from "zod";
+import type {
     DrawingArgs,
     GameStatsArgs,
     LichessMovePopularityResponse,
@@ -33,10 +33,6 @@ export type Player = "white" | "black";
 export type PiecePosition = [y: number, x: number];
 export type CastleType = "short" | "long";
 export type CastlingRigths = "both" | "none" | CastleType;
-export type Move = {
-    from: PiecePosition;
-    to: PiecePosition;
-};
 export type MoveType =
     "normal" | "en passant" | "promotion" | "long castling" | "short castling";
 
@@ -117,7 +113,7 @@ export type GroupedMoves = {
 
 export type LichessResponse = z.infer<typeof LichessMovePopularityResponse>;
 export type LichessPopularMove = z.infer<typeof PopularMove>;
-export type LineMove = z.infer<typeof LineMoveSchema>;
+type LineMove = z.infer<typeof LineMoveSchema>;
 export type Line = LineMove[];
 
 export type RepertoireData = {
@@ -182,7 +178,6 @@ export type Puzzle = {
     startingNode: MovesTreeNode;
     targetNode: MovesTreeNode;
     solution: number[];
-    newLeaf: MovesTreeNode | null;
 };
 
 export type ExplorerOptions = {
@@ -203,7 +198,7 @@ export type SpacedPuzzleData = {
     puzzles: Record<string, SpacedPuzzle>;
 };
 
-export type FeedbackLine = {
+type FeedbackLine = {
     odds: string;
     line: string;
     move: string;

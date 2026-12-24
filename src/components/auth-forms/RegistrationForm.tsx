@@ -10,7 +10,7 @@ import {
 } from "@/components/utils/Utils";
 import { registerUser } from "@/lib/actions/register";
 import { RegistrationData } from "@/lib/types/types";
-import { emailRegex, nicknameRegex } from "@/lib/utils";
+import { emailRegex, nicknameRegex } from "@/lib/validation";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";

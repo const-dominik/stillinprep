@@ -16,10 +16,10 @@ import { snapCenterToCursor } from "@dnd-kit/modifiers";
 import Image from "next/image";
 import styles from "./styles/Chessboard.module.scss";
 
+import { pieceAssets } from "@/lib/chess";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useMoveArrowsSetting } from "@/lib/hooks/useMoveArrowsSetting";
 import { Pieces, Puzzle, PuzzleFeedback } from "@/lib/types/types";
-import { pieceAssets } from "@/lib/utils";
 import { useId, useRef, useState } from "react";
 import { useChessboard } from "./logic/useChessboard";
 import { useDrawing } from "./logic/useDrawing";

@@ -3,8 +3,8 @@ import { getLegalMoves } from "@/components/utils/chessLogic";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { mergePathsIntoTree } from "@/components/utils/parseDbResponse";
 import { playUciLine, playUciMove } from "@/components/utils/uci";
+import { FENToChessboard, positionToAlgebraicNotation } from "@/lib/chess";
 import { Pieces } from "@/lib/types/types";
-import { FENToChessboard, positionToAlgebraicNotation } from "@/lib/utils";
 
 const play = (line: string) => {
     const node = playUciLine(line.split(" "));

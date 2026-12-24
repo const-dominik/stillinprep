@@ -4,6 +4,7 @@ import { getPositions } from "@/components/repertoire/your-games/logic/gamePosit
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { playUciLine } from "@/components/utils/uci";
 import { getActiveUser, isTestMode } from "../auth";
+import { getPositionKey, positionToAlgebraicNotation } from "../chess";
 import { readQuery, writeQuery, writeTransaction } from "../neo4j";
 import {
     GamesInfo,
@@ -15,7 +16,6 @@ import {
 import { LINE_TO_LEAF, ROOT_ID, writeMoves } from "../server/moves";
 import { ServerActionResponse } from "../types/backend-types";
 import { GameStats, ReachedMove } from "../types/types";
-import { getPositionKey, positionToAlgebraicNotation } from "../utils";
 
 const unauthorized = { success: false, error: "Unauthorized" } as const;
 const failed = {

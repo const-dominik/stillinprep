@@ -1,13 +1,15 @@
-import { Pieces } from "@/lib/types/types";
+import {
+    getTreeLeavesHashes,
+    moveToMoveHistory,
+} from "@/components/utils/walkTree";
 import {
     FENToChessboard,
     chessboardToFEN,
     copyBoard,
-    getTreeLeavesHashes,
     initialBoard,
-    moveToMoveHistory,
     positionToAlgebraicNotation,
-} from "@/lib/utils";
+} from "@/lib/chess";
+import { Pieces } from "@/lib/types/types";
 import { create_e4_d5_exd5 } from "../utils";
 
 describe("Utility functions:", () => {

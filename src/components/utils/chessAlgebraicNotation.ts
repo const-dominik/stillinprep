@@ -1,6 +1,10 @@
 import {
+    pieceToAlgebraicPiece,
+    positionToAlgebraicNotation,
+    xToFile,
+} from "@/lib/chess";
+import {
     AlgebraicPiece,
-    AlgebraicPosition,
     BoardFile,
     Chessboard,
     MoveType,
@@ -8,33 +12,8 @@ import {
     Pieces,
     Player,
 } from "@/lib/types/types";
-import { xToFile, yToRank } from "@/lib/utils";
-import { MovesTreeNode } from "./MovesTree";
+import type { MovesTreeNode } from "./MovesTree";
 import { getBoardAfterMove, getLegalMoves } from "./chessLogic";
-
-export const positionToAlgebraicNotation = ([
-    y,
-    x,
-]: PiecePosition): AlgebraicPosition => `${xToFile(x)}${yToRank(y)}`;
-
-const pieceToAlgebraicPiece = (piece: Pieces): AlgebraicPiece => {
-    if ([Pieces.EMPTY, Pieces.BLACK_PAWN, Pieces.WHITE_PAWN].includes(piece)) {
-        return "";
-    }
-    if ([Pieces.BLACK_KNIGHT, Pieces.WHITE_KNIGHT].includes(piece)) {
-        return "N";
-    }
-    if ([Pieces.BLACK_BISHOP, Pieces.WHITE_BISHOP].includes(piece)) {
-        return "B";
-    }
-    if ([Pieces.BLACK_ROOK, Pieces.WHITE_ROOK].includes(piece)) {
-        return "R";
-    }
-    if ([Pieces.BLACK_QUEEN, Pieces.WHITE_QUEEN].includes(piece)) {
-        return "Q";
-    }
-    return "K";
-};
 
 export const getAlgebraicMove = (fullMove: MovesTreeNode) => {
     if (fullMove.piece === Pieces.EMPTY) {

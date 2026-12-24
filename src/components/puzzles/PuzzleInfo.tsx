@@ -1,6 +1,6 @@
+import { getOppositePlayer } from "@/lib/chess";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { Puzzle, PuzzleFeedback } from "@/lib/types/types";
-import { getOppositePlayer } from "@/lib/utils";
 import Link from "next/link";
 import { Dispatch, SetStateAction } from "react";
 import { LuCheck, LuX } from "react-icons/lu";

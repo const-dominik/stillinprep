@@ -1,11 +1,11 @@
 import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { MAX_DEPTH, MIN_DEPTH } from "@/lib/settings";
 import {
     Analysis,
     Stockfish,
     StockfishAPI,
     StockfishEval,
 } from "@/lib/types/types";
-import { MAX_DEPTH, MIN_DEPTH } from "@/lib/utils";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { parseStockfishLine } from "./logic/stockfish";
 

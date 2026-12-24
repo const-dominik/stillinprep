@@ -1,9 +1,10 @@
+import { liRatingsAvgs, liTimeControls } from "@/lib/lichess";
 import {
     LiDbAvgRating,
     MovePopualritySettings,
     TimeControl,
 } from "@/lib/types/types";
-import { liRatingsAvgs, liTimeControls, toggleArrayItem } from "@/lib/utils";
+import { toggleArrayItem } from "@/lib/utils";
 import { Dispatch, SetStateAction } from "react";
 import styles from "./styles/LichessDbSettings.module.scss";
 

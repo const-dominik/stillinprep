@@ -1,7 +1,7 @@
 import { getRepertoireFeedback } from "@/components/repertoire/analysis/logic";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { playUciLine, playUciMove } from "@/components/utils/uci";
-import { getPositionKey } from "@/lib/utils";
+import { getPositionKey } from "@/lib/chess";
 
 type Replies = Record<string, number>;
 

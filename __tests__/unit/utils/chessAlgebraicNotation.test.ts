@@ -3,8 +3,8 @@
  */
 
 import { MovesTreeNode } from "@/components/utils/MovesTree";
+import { FENToChessboard } from "@/lib/chess";
 import { Pieces } from "@/lib/types/types";
-import { FENToChessboard } from "@/lib/utils";
 import { create_e4_d5_exd5, create_e4_e5_Nf3 } from "../utils";
 
 describe("chessAlgebraicNotation", () => {

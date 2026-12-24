@@ -1,13 +1,8 @@
 import { validatePassword } from "@/components/auth-forms/utils";
 import { z } from "zod";
-import {
-    liRatings,
-    liRatingsAvgs,
-    liTimeControls,
-    MAX_DEPTH,
-    MIN_DEPTH,
-    nicknameRegex,
-} from "../utils";
+import { liRatings, liRatingsAvgs, liTimeControls } from "../lichess";
+import { MAX_DEPTH, MIN_DEPTH } from "../settings";
+import { nicknameRegex } from "../validation";
 
 const squareSchema = z.tuple([
     z.number().int().min(0).max(7),

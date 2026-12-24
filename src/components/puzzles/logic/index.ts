@@ -1,7 +1,9 @@
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { mergePathsIntoTree } from "@/components/utils/parseDbResponse";
+import { getTreeLeaves } from "@/components/utils/walkTree";
 import { saveSpacedRepetitionData } from "@/lib/actions/puzzles";
 import { getRepertoire } from "@/lib/actions/repertoire";
+import { getOppositePlayer } from "@/lib/chess";
 import { trySave } from "@/lib/trySave";
 import { DbGlobalRepertoire } from "@/lib/types/backend-types";
 import {
@@ -12,7 +14,7 @@ import {
     PuzzleMode,
     SpacedPuzzleData,
 } from "@/lib/types/types";
-import { getOppositePlayer, getTreeLeaves, shuffle } from "@/lib/utils";
+import { shuffle } from "@/lib/utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const getMovesUp = () => (Math.floor(Math.random() * 3) + 1) * 2 - 1;
@@ -70,33 +72,11 @@ const createPuzzleFromLeaf = (
         currentNode = currentNode.parent;
     }
 
-    let newLeaf = null;
-    if (targetNode.children.length === 1) {
-        newLeaf = targetNode;
-    } else if (targetNode.children.length > 1) {
-        const allSiblingSubtreesClaimed = targetNode.parent.children
-            .filter((child) => child !== targetNode)
-            .every((sibling) => isSubtreeClaimed(sibling));
-
-        if (allSiblingSubtreesClaimed) {
-            newLeaf = targetNode.parent;
-        }
-    }
-
     return {
         startingNode,
         targetNode,
         solution: solution.reverse(),
-        newLeaf,
     };
-};
-
-const isSubtreeClaimed = (node: MovesTreeNode): boolean => {
-    if (node.isClaimed()) return true;
-
-    if (node.children.length === 0) return false;
-
-    return node.children.every((child) => isSubtreeClaimed(child));
 };
 
 const goUpMoves = (node: MovesTreeNode, moves: number) => {
@@ -250,11 +230,6 @@ class SpacedRepetitionManager {
 
         this.currentPosition++;
         return mistakes;
-    }
-
-    reset() {
-        this.currentPosition = 0;
-        this.wrongNodes = {};
     }
 }
 

@@ -2,7 +2,7 @@
 
 import ui from "@/components/ui/ui.module.scss";
 import styles from "@/components/utils/styles/formStyling.module.scss";
-import { emailRegex, nicknameRegex } from "@/lib/utils";
+import { emailRegex, nicknameRegex } from "@/lib/validation";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
