@@ -27,7 +27,10 @@ import { SquareRenderer } from "../SquareRenderer";
 
 const baseSelectedPieceData = { position: null, legalMoves: [] };
 
-const getSolutionStep = (puzzleTree: Puzzle, currentNode: MovesTreeNode) => {
+export const getSolutionStep = (
+    puzzleTree: Puzzle,
+    currentNode: MovesTreeNode
+) => {
     let index = 0;
     let node = currentNode;
     while (node !== puzzleTree.startingNode) {

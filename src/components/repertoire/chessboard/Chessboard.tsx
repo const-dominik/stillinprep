@@ -1,7 +1,8 @@
 "use client";
 
-import Arrows from "@/components/board/Arrows";
+import Arrows, { Arrow } from "@/components/board/Arrows";
 import { isSameMove, useArrows } from "@/components/board/MoveHint";
+import { MovesTreeNode } from "@/components/utils/MovesTree";
 import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
 import {
     closestCenter,
@@ -36,11 +37,14 @@ const Chessboard = ({
     feedbackFunction,
     puzzleTree,
     feedback,
+    shownMove,
 }: {
     mode?: "puzzle" | "regular";
     feedbackFunction?: (feedback: PuzzleFeedback, nodeId?: string) => void;
     puzzleTree?: Puzzle;
     feedback?: PuzzleFeedback;
+    /** the answer to a puzzle, for someone who is stuck */
+    shownMove?: MovesTreeNode | null;
 }) => {
     const boardRef = useRef<HTMLDivElement>(null);
 
@@ -57,8 +61,12 @@ const Chessboard = ({
     const { isShown } = useMoveArrowsSetting();
     const moveArrows = useArrows(currentNode, isShown === true);
     const drawing = useDrawing(currentNode, color === "black");
-    // the arrows would give the puzzle away
-    const arrows = mode === "puzzle" ? [] : moveArrows;
+    const answer: Arrow[] =
+        shownMove && shownMove.parent === currentNode
+            ? [{ from: shownMove.from, to: shownMove.to, tone: "prep" }]
+            : [];
+    // the other arrows would give the puzzle away
+    const arrows = mode === "puzzle" ? answer : moveArrows;
     // what you drew covers the arrow of the same move
     const visibleArrows = [
         ...arrows.filter(

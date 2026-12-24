@@ -194,7 +194,7 @@ export type ExplorerOptions = {
 };
 
 export type PuzzleFeedback =
-    "other" | "correct" | "wrong" | "go" | "done" | "error";
+    "other" | "correct" | "wrong" | "shown" | "go" | "done" | "error";
 export type PuzzleMode = "global" | "spaced" | "repertoire";
 export type MyOption = { label: string; value: string };
 

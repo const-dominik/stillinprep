@@ -44,6 +44,8 @@ const PuzzlePage = ({
         currentPuzzle,
         feedback,
         handleFeedback,
+        shownMove,
+        showMove,
         nextPuzzle,
         autoSkip,
         setAutoSkip,
@@ -72,6 +74,12 @@ const PuzzlePage = ({
         handleFeedback(status, nodeId);
     };
 
+    const countShownMove = (move: MovesTreeNode) => {
+        setStreak(0);
+        setHasMissed(true);
+        showMove(move);
+    };
+
     return (
         <ConfirmProvider>
             <RepertoireProvider
@@ -89,12 +97,15 @@ const PuzzlePage = ({
                                 puzzleTree={puzzle}
                                 feedbackFunction={countFeedback}
                                 feedback={feedback}
+                                shownMove={shownMove}
                             />
                         </div>
                         <div className={styles["right-sidebar"]}>
                             <PuzzleInfo
                                 puzzle={currentPuzzle}
                                 feedback={feedback}
+                                shownMove={shownMove}
+                                showMove={countShownMove}
                                 autoSkip={autoSkip}
                                 setAutoSkip={setAutoSkip}
                                 streak={streak}

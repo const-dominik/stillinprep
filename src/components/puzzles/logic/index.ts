@@ -157,6 +157,9 @@ const getPuzzleMoveIdsByColor = (puzzle: Puzzle) => {
 
 type Mistakes = Record<string, number>;
 
+// Enough to practice the position again tomorrow: the move wasn't remembered
+const MISTAKES_WHEN_SHOWN = 3;
+
 const addMistakes = (a: Mistakes, b: Mistakes) => {
     const sum = { ...a };
     for (const [id, count] of Object.entries(b)) {
@@ -237,8 +240,8 @@ class SpacedRepetitionManager {
         return this.currentPosition >= this.spacedPuzzles.length;
     }
 
-    markWrongNode(nodeId: string) {
-        this.wrongNodes[nodeId] = (this.wrongNodes[nodeId] || 0) + 1;
+    markWrongNode(nodeId: string, mistakes = 1) {
+        this.wrongNodes[nodeId] = (this.wrongNodes[nodeId] || 0) + mistakes;
     }
 
     /** Moves on, and returns the number of mistakes made in each position. */
@@ -270,6 +273,7 @@ export const usePuzzleManager = (
     const [repertoire, setRepertoire] = useState<MyOption | null>(null);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [feedback, setFeedback] = useState<PuzzleFeedback>("go");
+    const [shownMove, setShownMove] = useState<MovesTreeNode | null>(null);
     const [puzzles, setPuzzles] = useState<Puzzle[]>([]);
     const [loading, setLoading] = useState(false);
     const [autoSkip, setAutoSkip] = useState(false);
@@ -301,9 +305,25 @@ export const usePuzzleManager = (
     const handleFeedback = useCallback(
         (status: PuzzleFeedback, nodeId?: string) => {
             setFeedback(status);
+            if (status === "go" || status === "correct") setShownMove(null);
 
             if (status === "wrong" && nodeId && mode === "spaced") {
                 spacedManager.markWrongNode(nodeId);
+            }
+        },
+        [mode, spacedManager]
+    );
+
+    const showMove = useCallback(
+        (move: MovesTreeNode) => {
+            setFeedback("shown");
+            setShownMove(move);
+
+            if (mode === "spaced") {
+                spacedManager.markWrongNode(
+                    move.parent.getMoveHash(),
+                    MISTAKES_WHEN_SHOWN
+                );
             }
         },
         [mode, spacedManager]
@@ -353,6 +373,7 @@ export const usePuzzleManager = (
             setLoading(true);
             setHasLoaded(true);
             setFeedback("go");
+            setShownMove(null);
             setCurrentIndex(0);
 
             try {
@@ -431,6 +452,8 @@ export const usePuzzleManager = (
         currentPuzzle,
         feedback,
         handleFeedback,
+        shownMove,
+        showMove,
         nextPuzzle,
         autoSkip,
         setAutoSkip,
