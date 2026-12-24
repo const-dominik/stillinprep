@@ -26,6 +26,10 @@ App should be launched at [http://localhost:3000](http://localhost:3000).
   `docker run --rm -p 7687:7687 -e NEO4J_AUTH=neo4j/testpassword neo4j:5-community`
 - `npm run lint` and `npm run typecheck`
 
+GitHub runs all of these, and a build, on every push
+([tests.yml](.github/workflows/tests.yml)). Before each commit, only the changed
+files are linted and formatted, and the unit tests run.
+
 ## Design
 
 Fonts, colors and layout rules are in [DESIGN.md](DESIGN.md).

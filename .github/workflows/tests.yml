@@ -1,0 +1,97 @@
+name: Tests
+
+on: push
+
+permissions:
+    contents: read
+
+# A newer push to a branch replaces the run of the older one, except on main
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    code:
+        name: Types, lint and build
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm run typecheck
+            - run: npm run lint
+            - run: npm run build
+
+    unit:
+        name: Unit tests
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm run unit
+
+    database:
+        name: Database tests
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        services:
+            neo4j:
+                image: neo4j:5-community
+                env:
+                    NEO4J_AUTH: neo4j/testpassword
+                ports:
+                    - 7687:7687
+                options: >-
+                    --health-cmd "cypher-shell -u neo4j -p testpassword 'RETURN 1'"
+                    --health-interval 5s
+                    --health-timeout 10s
+                    --health-retries 20
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npm run test:db
+
+    browser:
+        name: Browser tests (${{ matrix.project }})
+        runs-on: ${{ matrix.os }}
+        timeout-minutes: 30
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - {
+                          project: chromium,
+                          browser: chromium,
+                          os: ubuntu-latest,
+                      }
+                    - { project: firefox, browser: firefox, os: ubuntu-latest }
+                    # WebKit on a Mac is the closest to the real Safari
+                    - { project: safari, browser: webkit, os: macos-latest }
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: npm
+            - run: npm ci
+            - run: npx playwright install --with-deps ${{ matrix.browser }}
+            - run: npm run e2e -- --project=${{ matrix.project }}
+            - uses: actions/upload-artifact@v7
+              if: failure()
+              with:
+                  name: playwright-report-${{ matrix.project }}
+                  path: playwright-report
+                  retention-days: 7
