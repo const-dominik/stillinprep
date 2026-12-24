@@ -7,7 +7,6 @@ import { DbGlobalRepertoire } from "@/lib/types/backend-types";
 import {
     Line,
     MyOption,
-    Pieces,
     Puzzle,
     PuzzleFeedback,
     PuzzleMode,
@@ -35,25 +34,21 @@ export const createPuzzlesFromTree = (
 
         for (const leaf of leaves) {
             if (!leaf || leaf.isClaimed()) continue;
-            if (leaf === leaf.parent) continue;
+            // White's first move answers nothing, so it isn't asked
+            if (leaf === root || leaf.parent === root) continue;
 
             const movesUp = getMovesUp();
             const startingNode = goUpMoves(leaf, movesUp);
+            const puzzle = createPuzzleFromLeaf(leaf, startingNode);
+            puzzles.push({ ...puzzle, color, root });
 
-            if (startingNode) {
-                const puzzle = createPuzzleFromLeaf(leaf, startingNode);
-                puzzles.push({ ...puzzle, color, root });
-
-                let current = leaf;
-                while (current !== startingNode.parent) {
-                    current.claim();
-                    current = current.parent;
-                }
-
-                if (startingNode.parent) {
-                    newLeaves.push(startingNode.parent);
-                }
+            let current = leaf;
+            while (current !== startingNode.parent) {
+                current.claim();
+                current = current.parent;
             }
+
+            newLeaves.push(startingNode.parent);
         }
 
         leaves = newLeaves;
@@ -120,8 +115,6 @@ const goUpMoves = (node: MovesTreeNode, moves: number) => {
 
         current = current.parent;
     }
-
-    if (current.piece === Pieces.EMPTY) return null;
 
     return current;
 };

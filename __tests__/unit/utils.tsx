@@ -9,6 +9,7 @@ import { SavedMovesProvider } from "@/lib/context/saved-moves/SavedMovesContext"
 import { DbRepertoire } from "@/lib/types/backend-types";
 import {
     AlgebraicPromotionPieces,
+    Line,
     MoveType,
     PiecePosition,
     Pieces,
@@ -357,3 +358,16 @@ export const user: SessionUser = {
     hasPassword: true,
     isVerified: true,
 };
+
+const toPosition = (square: string): PiecePosition => [
+    8 - Number(square[1]),
+    square.charCodeAt(0) - "a".charCodeAt(0),
+];
+
+/** A saved line without promotions, from moves such as "e2e4 e7e5 g1f3". */
+export const toLine = (moves: string): Line =>
+    moves.split(" ").map((move) => ({
+        from: toPosition(move.slice(0, 2)),
+        to: toPosition(move.slice(2, 4)),
+        promotion: "x",
+    }));
