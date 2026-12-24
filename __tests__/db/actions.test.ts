@@ -230,8 +230,9 @@ describe("repertoires", () => {
         await addMove(id, ["e2e4", "e7e5", "g1f3"]);
         await addMove(id, ["e2e4", "c7c5"]);
 
-        const { paths, canEdit, name } = await load(id);
+        const { paths, canEdit, isOwner, name } = await load(id);
         expect(canEdit).toBe(true);
+        expect(isOwner).toBe(true);
         expect(name).toBe("Test");
         expect(paths.map((line) => line.length).toSorted()).toEqual([2, 3]);
         expect(paths.find((line) => line.length === 2)).toEqual([
@@ -242,6 +243,19 @@ describe("repertoires", () => {
         const global = await getGlobalRepertoire();
         expect(global.success && global.value!.white).toHaveLength(2);
         expect(global.success && global.value!.black).toEqual([]);
+    });
+
+    it("cleans up after a move that wasn't saved", async () => {
+        await createUser("dana");
+        const id = await newRepertoire();
+
+        // e7e5 failed, and was saved together with the move after it
+        await addMove(id, ["e2e4"]);
+        await addMove(id, ["e2e4", "e7e5", "g1f3"]);
+        expect((await load(id)).paths).toHaveLength(1);
+
+        await manageLeaves(id, [hashOf("e2e4", "e7e5", "g1f3")], hashOf());
+        expect((await load(id)).paths).toEqual([]);
     });
 
     it("rejects illegal moves", async () => {
@@ -297,7 +311,7 @@ describe("repertoires", () => {
         expect((await addMove(id, ["d2d4"])).success).toBe(false);
 
         await share("edit");
-        expect((await load(id)).canEdit).toBe(true);
+        expect(await load(id)).toMatchObject({ canEdit: true, isOwner: false });
         expect((await addMove(id, ["d2d4"])).success).toBe(true);
         expect((await deleteRepertoire(id)).success).toBe(true);
         expect((await load(id)).paths).toHaveLength(2);

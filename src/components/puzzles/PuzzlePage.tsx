@@ -50,6 +50,8 @@ const PuzzlePage = ({
         loading,
         puzzlesNotLoaded,
         retry,
+        saveError,
+        saveAgain,
         spacedPuzzlesRemaining,
     } = usePuzzleManager(paths, spacedData);
 
@@ -98,6 +100,8 @@ const PuzzlePage = ({
                                 streak={streak}
                                 nextPuzzle={nextPuzzle}
                                 retry={retry}
+                                saveError={saveError}
+                                saveAgain={saveAgain}
                                 waiting={loading || puzzlesNotLoaded}
                                 needsRepertoire={
                                     mode === "repertoire" && !repertoire

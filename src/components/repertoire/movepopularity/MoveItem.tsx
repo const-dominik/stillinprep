@@ -1,9 +1,8 @@
 import { HintButton } from "@/components/board/MoveHint";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
-import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
 import { LichessPopularMove } from "@/lib/types/types";
 import { isInPrep, PrepMove } from "../InPrep";
-import { setLineOnClick } from "../repertoire-utils";
+import { usePlayMove } from "../usePlayMove";
 import { calculateMoveStats } from "./logic";
 import ResultsRatio from "./ResultsRatio";
 import styles from "./styles/MoveItem.module.scss";
@@ -23,8 +22,8 @@ const MoveItem = ({
         totalGames
     );
 
-    const { setCurrentNode, setLastNode, currentNode } = usePosition();
-    const { id: repertoireId } = useRepertoire();
+    const { currentNode } = usePosition();
+    const playMove = usePlayMove();
 
     return (
         <li>
@@ -32,15 +31,7 @@ const MoveItem = ({
                 node={currentNode}
                 san={move.san}
                 className={styles["popular-move"]}
-                onClick={() =>
-                    setLineOnClick(
-                        setCurrentNode,
-                        setLastNode,
-                        currentNode,
-                        move.san,
-                        repertoireId
-                    )
-                }
+                onClick={() => playMove(currentNode, move.san)}
             >
                 <PrepMove
                     san={move.san}

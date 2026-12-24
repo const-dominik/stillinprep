@@ -5,6 +5,7 @@ import {
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { ConfirmProvider } from "@/lib/context/confirm/ConfirmContext";
 import { RepertoireProvider } from "@/lib/context/repertoire/RepertoireContext";
+import { SavedMovesProvider } from "@/lib/context/saved-moves/SavedMovesContext";
 import { DbRepertoire } from "@/lib/types/backend-types";
 import {
     AlgebraicPromotionPieces,
@@ -308,6 +309,8 @@ export const TestProviders = ({
         depth: "15",
         paths: [],
         color: "white",
+        canEdit: true,
+        isOwner: true,
     };
 
     const root = new MovesTreeNode();
@@ -325,7 +328,7 @@ export const TestProviders = ({
                     mockSetLast={mockSetLast}
                 >
                     <MockStockfishProvider currentNode={current || root}>
-                        {children}
+                        <SavedMovesProvider>{children}</SavedMovesProvider>
                     </MockStockfishProvider>
                 </MockPositionProvider>
             </RepertoireProvider>

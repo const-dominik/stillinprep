@@ -1,7 +1,7 @@
 "use server";
 
 import { playUciLine } from "@/components/utils/uci";
-import { getActiveUser } from "@/lib/auth";
+import { getActiveUser, isTestMode } from "@/lib/auth";
 import { writeTransaction } from "@/lib/neo4j";
 import { LeavesArgs, LineArgs } from "../schema";
 import { ROOT_ID, writeMoves } from "../server/moves";
@@ -29,6 +29,8 @@ export const addMove = async (
     const parsed = LineArgs.safeParse({ repertoireId, line });
     if (!parsed.success) return failed;
 
+    if (isTestMode()) return { success: true };
+
     const user = await getActiveUser();
     if (!user) return { success: false, error: "Unauthorized" };
 
@@ -48,14 +50,18 @@ export const addMove = async (
             await run(
                 `${EDITABLE_REPERTOIRE}
                 MATCH (leaf:Move { id: $leafId })
-                OPTIONAL MATCH (r)-[old:LEAF]->(:Move { id: $parentId })
+                OPTIONAL MATCH (r)-[old:LEAF]->(earlier:Move)
+                WHERE earlier.id IN $earlierIds
                 DELETE old
                 WITH DISTINCT r, leaf
                 MERGE (r)-[:LEAF]->(leaf)`,
                 {
                     ...params,
                     leafId: lastNode.getMoveHash(),
-                    parentId: lastNode.parent.getMoveHash(),
+                    // Not just the move before: saving that one can have failed
+                    earlierIds: lastNode.parent
+                        .getAllMoves()
+                        .map((move) => move.getMoveHash()),
                 }
             );
 
@@ -75,6 +81,8 @@ export const manageLeaves = async (
 ): ServerActionResponse<never> => {
     const parsed = LeavesArgs.safeParse({ repertoireId, remove, add });
     if (!parsed.success) return failed;
+
+    if (isTestMode()) return { success: true };
 
     const user = await getActiveUser();
     if (!user) return { success: false, error: "Unauthorized" };

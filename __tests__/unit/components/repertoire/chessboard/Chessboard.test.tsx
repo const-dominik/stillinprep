@@ -7,7 +7,9 @@ import userEvent from "@testing-library/user-event";
 import { getSquareSelector } from "../../../../e2e/utils";
 import { TestProviders } from "../../../utils";
 
-jest.mock("@/lib/actions/move");
+jest.mock("@/lib/actions/move", () => ({
+    addMove: jest.fn(async () => ({ success: true })),
+}));
 
 describe("Chessboard", () => {
     it("renders the chessboard with the correct number of rows and columns", () => {

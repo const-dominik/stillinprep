@@ -1,9 +1,11 @@
 "use client";
 
+import SaveError from "@/components/ui/SaveError";
 import ui from "@/components/ui/ui.module.scss";
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useDrawings } from "@/lib/context/drawings/DrawingsContext";
+import { useSavedMoves } from "@/lib/context/saved-moves/SavedMovesContext";
 import BoardTools from "./BoardTools";
 import DeleteMove from "./DeleteMove";
 import { getGroupedMoves } from "./logic";
@@ -19,6 +21,7 @@ const MoveHistory = (
         usePosition();
 
     const drawingError = useDrawings()?.error;
+    const savedMoves = useSavedMoves();
 
     const groupedMoves = getGroupedMoves(lastNode);
 
@@ -68,6 +71,10 @@ const MoveHistory = (
                     </div>
                 ))}
             </div>
+            <SaveError
+                message={savedMoves?.error ?? null}
+                onRetry={savedMoves?.retry}
+            />
             {drawingError && (
                 <p className={ui.note} role="alert">
                     {drawingError}

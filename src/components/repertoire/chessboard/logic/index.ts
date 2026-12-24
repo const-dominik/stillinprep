@@ -1,20 +1,11 @@
-import { MovesTreeNode } from "@/components/utils/MovesTree";
-import { addMove } from "@/lib/actions/move";
 import {
     PendingPromotion,
     PiecePosition,
     Pieces,
     Player,
 } from "@/lib/types/types";
-import {
-    blackPromotionPieces,
-    moveToMoveHistory,
-    whitePromotionPieces,
-} from "@/lib/utils";
+import { blackPromotionPieces, whitePromotionPieces } from "@/lib/utils";
 import styles from "../styles/Square.module.scss";
-
-export const addMoveToDb = (node: MovesTreeNode, repertoireId: string) =>
-    addMove(repertoireId, moveToMoveHistory(node).split(" "));
 
 export const getSquareClasses = (
     isDark: boolean,

@@ -14,6 +14,7 @@ export type DbRepertoire = {
     color: "white" | "black";
     name?: string;
     canEdit?: boolean;
+    isOwner?: boolean;
     drawings?: Drawings;
 };
 

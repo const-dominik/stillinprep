@@ -2,6 +2,7 @@ import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { mergePathsIntoTree } from "@/components/utils/parseDbResponse";
 import { saveSpacedRepetitionData } from "@/lib/actions/puzzles";
 import { getRepertoire } from "@/lib/actions/repertoire";
+import { trySave } from "@/lib/trySave";
 import { DbGlobalRepertoire } from "@/lib/types/backend-types";
 import {
     Line,
@@ -13,7 +14,7 @@ import {
     SpacedPuzzleData,
 } from "@/lib/types/types";
 import { getOppositePlayer, getTreeLeaves, shuffle } from "@/lib/utils";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const getMovesUp = () => (Math.floor(Math.random() * 3) + 1) * 2 - 1;
 
@@ -154,10 +155,41 @@ const getPuzzleMoveIdsByColor = (puzzle: Puzzle) => {
     return ids;
 };
 
+type Mistakes = Record<string, number>;
+
+const addMistakes = (a: Mistakes, b: Mistakes) => {
+    const sum = { ...a };
+    for (const [id, count] of Object.entries(b)) {
+        sum[id] = (sum[id] ?? 0) + count;
+    }
+    return sum;
+};
+
+/** Saves how puzzles went. What wasn't saved is sent again with the next one. */
+const useSaveResults = () => {
+    const unsavedRef = useRef<Mistakes>({});
+    const [error, setError] = useState<string | null>(null);
+
+    const save = useCallback(async (mistakes: Mistakes = {}) => {
+        // Every save counts as another review, so nothing is sent twice
+        const results = addMistakes(unsavedRef.current, mistakes);
+        unsavedRef.current = {};
+        if (Object.keys(results).length === 0) return;
+
+        const advice = await trySave(() => saveSpacedRepetitionData(results));
+        if (advice) {
+            unsavedRef.current = addMistakes(unsavedRef.current, results);
+        }
+        setError(advice && `Your puzzle progress wasn't saved. ${advice}`);
+    }, []);
+
+    return { save, error };
+};
+
 class SpacedRepetitionManager {
     private spacedPuzzles: Puzzle[] = [];
     private currentPosition = 0;
-    private wrongNodes: Record<string, number> = {};
+    private wrongNodes: Mistakes = {};
 
     constructor(
         private spacedData: SpacedPuzzleData,
@@ -209,19 +241,19 @@ class SpacedRepetitionManager {
         this.wrongNodes[nodeId] = (this.wrongNodes[nodeId] || 0) + 1;
     }
 
-    completeCurrentPuzzle(): boolean {
+    /** Moves on, and returns the number of mistakes made in each position. */
+    completeCurrentPuzzle(): Mistakes {
         const currentPuzzle = this.getCurrentPuzzle();
-        if (!currentPuzzle) return false;
+        if (!currentPuzzle) return {};
 
         getPuzzleMoveIdsByColor(currentPuzzle).forEach((id) => {
             this.wrongNodes[id] ??= 0;
         });
-        // Sent once per puzzle: every save counts as another review
-        saveSpacedRepetitionData(this.wrongNodes);
+        const mistakes = this.wrongNodes;
         this.wrongNodes = {};
 
         this.currentPosition++;
-        return true;
+        return mistakes;
     }
 
     reset() {
@@ -256,6 +288,8 @@ export const usePuzzleManager = (
         () => new SpacedRepetitionManager(spacedData, globalPuzzles)
     );
 
+    const { save: saveResults, error: saveError } = useSaveResults();
+
     const currentPuzzle = useMemo(() => {
         if (mode === "spaced") {
             return spacedManager.getCurrentPuzzle();
@@ -278,7 +312,7 @@ export const usePuzzleManager = (
     const nextPuzzle = useCallback(() => {
         if (mode === "spaced") {
             if (feedback === "correct") {
-                spacedManager.completeCurrentPuzzle();
+                saveResults(spacedManager.completeCurrentPuzzle());
             }
 
             if (spacedManager.isComplete()) {
@@ -296,7 +330,14 @@ export const usePuzzleManager = (
                 setFeedback("done");
             }
         }
-    }, [mode, feedback, currentIndex, puzzles.length, spacedManager]);
+    }, [
+        mode,
+        feedback,
+        currentIndex,
+        puzzles.length,
+        spacedManager,
+        saveResults,
+    ]);
 
     useEffect(() => {
         if (feedback === "correct" && autoSkip) {
@@ -396,6 +437,8 @@ export const usePuzzleManager = (
         loading,
         puzzlesNotLoaded,
         retry,
+        saveError,
+        saveAgain: () => saveResults(),
         spacedPuzzlesRemaining:
             // Puzzles are random, so the server would render another number
             hasLoaded ? spacedManager.getRemainingCount() : 0,

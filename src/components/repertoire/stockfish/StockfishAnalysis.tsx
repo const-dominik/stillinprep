@@ -1,26 +1,23 @@
 "use client";
 
 import { HintButton } from "@/components/board/MoveHint";
+import SaveError from "@/components/ui/SaveError";
 import ui from "@/components/ui/ui.module.scss";
-import { updateRepertoireField } from "@/lib/actions/repertoire";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
-import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
 import { useStockfishContext } from "@/lib/context/stockfish/StockfishContext";
-import useChange from "@/lib/hooks/useChange";
+import { useSaveSetting } from "@/lib/hooks/useSaveSetting";
 import { isInPrep, PrepMove } from "../InPrep";
-import { setLineOnClick } from "../repertoire-utils";
+import { usePlayMove } from "../usePlayMove";
 import DepthControl from "./DepthControl";
 import { parseStockfishResponse, parseStockfishScore } from "./logic";
 import styles from "./styles/StockfishAnalysis.module.scss";
 
 const StockfishAnalysis = () => {
-    const { id: repertoireId } = useRepertoire();
     const { multiPV, setDepth, depth } = useStockfishContext();
-    const { currentNode, setCurrentNode, setLastNode } = usePosition();
+    const { currentNode } = usePosition();
+    const playMove = usePlayMove();
 
-    useChange(() => {
-        updateRepertoireField(repertoireId, "depth", String(depth));
-    }, [depth, repertoireId]);
+    const { error, retry } = useSaveSetting("depth", String(depth));
 
     const currentStockfishLines = multiPV.filter(
         (node) =>
@@ -35,6 +32,7 @@ const StockfishAnalysis = () => {
                 <h2 className={ui["panel-title"]}>Best moves</h2>
                 <DepthControl setDepth={setDepth} depth={depth} />
             </div>
+            <SaveError message={error} onRetry={retry} />
 
             <ol className={styles["stockfish-lines-list"]}>
                 {currentStockfishLines.map((analysisNode, index) => {
@@ -48,15 +46,7 @@ const StockfishAnalysis = () => {
                                 node={currentNode}
                                 san={san}
                                 className={styles["stockfish-line"]}
-                                onClick={() =>
-                                    setLineOnClick(
-                                        setCurrentNode,
-                                        setLastNode,
-                                        currentNode,
-                                        san,
-                                        repertoireId
-                                    )
-                                }
+                                onClick={() => playMove(currentNode, san)}
                             >
                                 <span data-testid="stockfish-move">
                                     <PrepMove

@@ -6,20 +6,15 @@ import { useDebouncedRequest } from "@/lib/hooks/useDebouncedRequest";
 import { MovePopualritySettings } from "@/lib/types/types";
 import { avgRatingsToRatings } from "@/lib/utils";
 import { useCallback } from "react";
-import { setLineOnClick } from "../repertoire-utils";
+import { usePlayMove } from "../usePlayMove";
 import styles from "./HolesAnalysis.module.scss";
 import { getRepertoireFeedback } from "./logic";
 
 const HolesAnalysis = ({ settings }: { settings: MovePopualritySettings }) => {
     const { timeControls, ratings } = settings;
-    const {
-        currentNode,
-        analysisNode,
-        setAnalysisNode,
-        setCurrentNode,
-        setLastNode,
-    } = usePosition();
-    const { id: repertoireId, color } = useRepertoire();
+    const { currentNode, analysisNode, setAnalysisNode } = usePosition();
+    const { color } = useRepertoire();
+    const playMove = usePlayMove();
 
     const loadLines = useCallback(
         async (signal: AbortSignal) => {
@@ -97,12 +92,9 @@ const HolesAnalysis = ({ settings }: { settings: MovePopualritySettings }) => {
                                     type="button"
                                     className={styles.line}
                                     onClick={() =>
-                                        setLineOnClick(
-                                            setCurrentNode,
-                                            setLastNode,
+                                        playMove(
                                             lineData.fromNode,
-                                            lineData.move,
-                                            repertoireId
+                                            lineData.move
                                         )
                                     }
                                 >

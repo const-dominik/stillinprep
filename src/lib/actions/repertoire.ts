@@ -148,7 +148,11 @@ export const getRepertoire = async (
     if (isTestMode()) {
         return {
             success: true,
-            value: { ...getBaseDbRepertoire("white"), canEdit: true },
+            value: {
+                ...getBaseDbRepertoire("white"),
+                canEdit: true,
+                isOwner: true,
+            },
         };
     }
 
@@ -185,7 +189,8 @@ export const getRepertoire = async (
                 r.depth AS depth,
                 coalesce(r.color, "white") AS color,
                 any(a IN access
-                    WHERE a IN ["OWNS", "HAS_EDIT_ACCESS"]) AS canEdit`,
+                    WHERE a IN ["OWNS", "HAS_EDIT_ACCESS"]) AS canEdit,
+                "OWNS" IN access AS isOwner`,
             { repertoireId: parsedId.data, userId: user.id, rootId: ROOT_ID }
         );
 
@@ -283,6 +288,8 @@ export const updateRepertoireField = async (
 ): ServerActionResponse<never> => {
     const parsed = RepertoireFieldArgs.safeParse({ id, field, value });
     if (!parsed.success) return failed("save this setting");
+
+    if (isTestMode()) return { success: true };
 
     const user = await getActiveUser();
     if (!user) return unauthorized;

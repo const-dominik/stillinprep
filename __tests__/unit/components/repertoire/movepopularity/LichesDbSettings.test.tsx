@@ -9,16 +9,7 @@ import "@testing-library/jest-dom";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TestProviders } from "../../../utils";
 
-jest.mock("@/lib/actions/repertoire", () => ({
-    updateRepertoireField: jest.fn(),
-}));
-
-jest.mock("@/lib/hooks/useChange", () => ({
-    __esModule: true,
-    default: (callback: () => void) => {
-        callback();
-    },
-}));
+jest.mock("@/lib/actions/move", () => ({ addMove: jest.fn() }));
 
 const initialSettings: MovePopualritySettings = {
     timeControls: ["rapid"],

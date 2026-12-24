@@ -2,6 +2,7 @@ import { Puzzle, PuzzleFeedback } from "@/lib/types/types";
 import Link from "next/link";
 import { Dispatch, SetStateAction } from "react";
 import { LuCheck, LuX } from "react-icons/lu";
+import SaveError from "../ui/SaveError";
 import ui from "../ui/ui.module.scss";
 import styles from "./styles/PuzzleInfo.module.scss";
 
@@ -22,6 +23,8 @@ const PuzzleInfo = ({
     streak,
     nextPuzzle,
     retry,
+    saveError,
+    saveAgain,
     waiting,
     needsRepertoire,
     hasLines,
@@ -33,6 +36,8 @@ const PuzzleInfo = ({
     streak: number;
     nextPuzzle: () => void;
     retry: () => void;
+    saveError: string | null;
+    saveAgain: () => void;
     waiting: boolean;
     needsRepertoire: boolean;
     hasLines: boolean;
@@ -125,6 +130,7 @@ const PuzzleInfo = ({
                     </label>
                 )}
             </div>
+            <SaveError message={saveError} onRetry={saveAgain} />
         </section>
     );
 };

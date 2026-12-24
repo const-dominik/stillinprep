@@ -111,6 +111,21 @@ export class MovesTreeNode {
         );
     }
 
+    /** Puts a removed move back, unless it was played again since. */
+    public restore() {
+        const wasPlayedAgain = this.parent.children.some(
+            (child) => child.getUci() === this.getUci()
+        );
+        if (!wasPlayedAgain) this.parent.children.push(this);
+    }
+
+    /** False when this move, or one before it, was removed. */
+    public isInTree(): boolean {
+        return this.getAllMoves().every((move) =>
+            move.parent.children.includes(move)
+        );
+    }
+
     public getCurrentPlayer() {
         return getOppositePlayer(this.player);
     }

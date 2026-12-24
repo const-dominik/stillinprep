@@ -1,6 +1,8 @@
+import SaveError from "@/components/ui/SaveError";
 import ui from "@/components/ui/ui.module.scss";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useDebouncedRequest } from "@/lib/hooks/useDebouncedRequest";
+import { useSaveSetting } from "@/lib/hooks/useSaveSetting";
 import { DbType, MovePopualritySettings } from "@/lib/types/types";
 import { Dispatch, SetStateAction, useCallback, useState } from "react";
 import { LuSettings2 } from "react-icons/lu";
@@ -21,6 +23,13 @@ const MovePopularity = ({
     const [db, setDb] = useState<DbType>("players");
 
     const [toggleSettings, setToggleSettings] = useState(false);
+
+    // here and not in the form, which can be closed before they're saved
+    const timeControls = useSaveSetting(
+        "timeControls",
+        settings.timeControls.join(",")
+    );
+    const ratings = useSaveSetting("ratings", settings.ratings.join(","));
 
     const loadMoves = useCallback(
         (signal: AbortSignal) =>
@@ -81,6 +90,11 @@ const MovePopularity = ({
                     </button>
                 </div>
             </div>
+            <SaveError
+                message={timeControls.error}
+                onRetry={timeControls.retry}
+            />
+            <SaveError message={ratings.error} onRetry={ratings.retry} />
             {showSettings && (
                 <LichessDbSettings
                     settings={settings}

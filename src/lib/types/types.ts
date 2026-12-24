@@ -128,6 +128,8 @@ export type RepertoireData = {
     paths: Line[];
     drawings: Drawings;
     canEdit: boolean;
+    /** Only owners can change the settings of a repertoire. */
+    isOwner: boolean;
     color: "white" | "black";
 };
 

@@ -25,6 +25,7 @@ export const RepertoireProvider = ({
             paths: repertoireData.paths,
             drawings: repertoireData.drawings ?? {},
             canEdit: repertoireData.canEdit ?? false,
+            isOwner: repertoireData.isOwner ?? false,
             timeControls: getTimeControls(repertoireData.timeControls),
             ratings: getRatings(repertoireData.ratings),
             depth: getDepth(repertoireData.depth),

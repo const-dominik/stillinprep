@@ -1,6 +1,3 @@
-import { updateRepertoireField } from "@/lib/actions/repertoire";
-import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
-import useChange from "@/lib/hooks/useChange";
 import {
     LiDbAvgRating,
     MovePopualritySettings,
@@ -31,24 +28,6 @@ const LichessDbSettings = ({
     settings,
     setSettings,
 }: LichessDbSettingsProps) => {
-    const { id: repertoireId } = useRepertoire();
-
-    useChange(() => {
-        updateRepertoireField(
-            repertoireId,
-            "timeControls",
-            settings.timeControls.join(",")
-        );
-    }, [settings.timeControls, repertoireId]);
-
-    useChange(() => {
-        updateRepertoireField(
-            repertoireId,
-            "ratings",
-            settings.ratings.join(",")
-        );
-    }, [settings.ratings, repertoireId]);
-
     const handleChangeTimeControls = (control: TimeControl) => {
         setSettings((prev) => {
             if (isSingleItem(control, prev.timeControls)) return prev;

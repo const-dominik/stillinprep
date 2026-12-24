@@ -14,6 +14,7 @@ import {
     RepertoireProvider,
     useRepertoire,
 } from "@/lib/context/repertoire/RepertoireContext";
+import { SavedMovesProvider } from "@/lib/context/saved-moves/SavedMovesContext";
 import { StockfishProvider } from "@/lib/context/stockfish/StockfishContext";
 import { DbRepertoire } from "@/lib/types/backend-types";
 import { GameStats, MovePopualritySettings } from "@/lib/types/types";
@@ -46,10 +47,12 @@ const RepertoireWithProviders = ({
                         <StockfishProvider>
                             <MoveHintProvider>
                                 <DrawingsProvider>
-                                    <Repertoire
-                                        name={repertoireData.name}
-                                        isPublic={isPublic}
-                                    />
+                                    <SavedMovesProvider>
+                                        <Repertoire
+                                            name={repertoireData.name}
+                                            isPublic={isPublic}
+                                        />
+                                    </SavedMovesProvider>
                                 </DrawingsProvider>
                             </MoveHintProvider>
                         </StockfishProvider>

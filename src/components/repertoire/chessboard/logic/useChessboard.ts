@@ -9,6 +9,7 @@ import {
 import { MovesTreeNode } from "@/components/utils/MovesTree";
 import { usePosition } from "@/lib/context/current-position/PositionContext";
 import { useRepertoire } from "@/lib/context/repertoire/RepertoireContext";
+import { useSavedMoves } from "@/lib/context/saved-moves/SavedMovesContext";
 import {
     PendingPromotion,
     PiecePosition,
@@ -22,7 +23,6 @@ import {
     getOppositePlayer,
     includesMove,
 } from "@/lib/utils";
-import { addMoveToDb } from ".";
 import { SquareRenderer } from "../SquareRenderer";
 
 const baseSelectedPieceData = { position: null, legalMoves: [] };
@@ -58,7 +58,8 @@ export const useChessboard = (
 ) => {
     const { currentNode, lastNode, setCurrentNode, setLastNode } =
         usePosition();
-    const { id: repertoireId, color } = useRepertoire();
+    const { color } = useRepertoire();
+    const savedMoves = useSavedMoves();
 
     const board = currentNode.board;
     const currentPlayer = getOppositePlayer(currentNode.player);
@@ -161,9 +162,7 @@ export const useChessboard = (
 
         changeSelectedPiece(null);
 
-        if (isNew) {
-            addMoveToDb(node, repertoireId);
-        }
+        if (isNew) savedMoves?.save(node);
     };
 
     const handleMove = (x: number, y: number) => {

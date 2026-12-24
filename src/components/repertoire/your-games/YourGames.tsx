@@ -7,11 +7,11 @@ import { capitalize } from "@/lib/utils";
 import { useState } from "react";
 import { LuSettings2 } from "react-icons/lu";
 import { isInPrep, PrepMove } from "../InPrep";
-import { setLineOnClick } from "../repertoire-utils";
 import {
     parseStockfishResponse,
     parseStockfishScore,
 } from "../stockfish/logic";
+import { usePlayMove } from "../usePlayMove";
 import LoadGamesForm from "./LoadGamesForm";
 import { PlayedMove } from "./logic/gamePositions";
 import { judgeMove, verdictTexts } from "./logic/judgeMove";
@@ -68,8 +68,9 @@ const UsualMove = ({ move }: { move: PlayedMove }) => {
 
 /** What the user, or their opponents, played here in their own games. */
 const YourGames = () => {
-    const { id: repertoireId, color } = useRepertoire();
-    const { currentNode, setCurrentNode, setLastNode } = usePosition();
+    const { color } = useRepertoire();
+    const { currentNode } = usePosition();
+    const playMove = usePlayMove();
     const inGames = useGamePosition(currentNode);
     const [isFormOpen, setIsFormOpen] = useState(false);
 
@@ -140,13 +141,7 @@ const YourGames = () => {
                                             san={san}
                                             className={styles.move}
                                             onClick={() =>
-                                                setLineOnClick(
-                                                    setCurrentNode,
-                                                    setLastNode,
-                                                    currentNode,
-                                                    san,
-                                                    repertoireId
-                                                )
+                                                playMove(currentNode, san)
                                             }
                                         >
                                             <PrepMove
