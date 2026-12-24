@@ -61,3 +61,56 @@
         background: var(--line-strong);
     }
 }
+
+// A page with the board in the middle and a column on each side, or everything
+// under each other on a phone. `$fit` is the size of a square that fits.
+@mixin board-page($side, $fit) {
+    --side: #{$side};
+    --fit: #{$fit};
+    --sq: var(--fit);
+
+    // Whole squares: with a fraction of a pixel their edges are blurred. Phone
+    // screens are too sharp for that to show.
+    @media (width >= 1080px) {
+        @supports (width: round(down, 1px, 1px)) {
+            --sq: round(down, var(--fit), 2px);
+        }
+    }
+
+    display: grid;
+    grid-template-columns: var(--side) auto var(--side);
+    grid-template-rows: calc(8 * var(--sq));
+    justify-content: center;
+    align-items: start;
+    gap: 1.75rem;
+    padding: 1.25rem 1.75rem 1rem;
+
+    @media (width < 1080px) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        margin: 0 auto;
+    }
+}
+
+// Where a part of that page goes: 1 is left, 2 is the board, 3 is right
+@mixin board-page-column($column) {
+    grid-area: 1 / #{$column};
+
+    @media (width < 1080px) {
+        grid-area: auto;
+    }
+}
+
+@mixin board-page-side($column) {
+    @include board-page-column($column);
+
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    height: 100%;
+
+    @media (width < 1080px) {
+        height: auto;
+    }
+}
