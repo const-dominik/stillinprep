@@ -66,20 +66,15 @@ jobs:
 
     browser:
         name: Browser tests (${{ matrix.project }})
-        runs-on: ${{ matrix.os }}
+        runs-on: ubuntu-latest
         timeout-minutes: 30
         strategy:
             fail-fast: false
             matrix:
                 include:
-                    - {
-                          project: chromium,
-                          browser: chromium,
-                          os: ubuntu-latest,
-                      }
-                    - { project: firefox, browser: firefox, os: ubuntu-latest }
-                    # WebKit on a Mac is the closest to the real Safari
-                    - { project: safari, browser: webkit, os: macos-latest }
+                    - { project: chromium, browser: chromium }
+                    - { project: firefox, browser: firefox }
+                    - { project: safari, browser: webkit }
         steps:
             - uses: actions/checkout@v7
             - uses: actions/setup-node@v7
